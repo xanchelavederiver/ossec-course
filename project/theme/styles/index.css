@@ -490,7 +490,7 @@
 .t-callout-num .co-ball-tag-bl { bottom: -0.45em; right: calc(100% - 0.72em); }
 
 /* ---------------------------------------------------------------------------
- * Slide furniture: page number (theme global-bottom) and the per-slide
+ * Slide furniture: page number (theme slide-bottom) and the per-slide
  * references footer «Источники: [n], …» (Refs component).
  * ------------------------------------------------------------------------- */
 .slide-pageno {

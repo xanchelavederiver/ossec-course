@@ -11,12 +11,16 @@ PASSWORD ?=
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export LAB
 
-.PHONY: labs labs-html labs-pdf labs-image labs-list labs-ruby lectures lectures-slides lecture-dev help
+.PHONY: labs labs-html labs-pdf labs-image labs-list labs-ruby lectures lectures-slides lectures-export lecture-dev help
 
 lectures: lectures-slides
 
 lectures-slides:
 	$(NPM) --prefix "$(ROOT)/project" run build:all
+	$(NPM) --prefix "$(ROOT)/project" run copy:slides
+
+lectures-export:
+	$(NPM) --prefix "$(ROOT)/project" run export:all
 	$(NPM) --prefix "$(ROOT)/project" run copy:slides
 
 # Example: make lecture-dev LECTURE=02-identity-and-access-management/03-pam HOST=0.0.0.0 PORT=3031
@@ -58,6 +62,7 @@ labs-ruby: labs-image
 help:
 	@echo 'make lectures-slides      Build all lecture slides and copy to public/lectures/slides/'
 	@echo 'make lectures             Alias for lectures-slides'
+	@echo 'make lectures-export      Export all lectures to portable HTML, PDF, and demos; copy to public/'
 	@echo 'make lecture-dev LECTURE=<topic>/<lecture>  Run Slidev dev server for one lecture'
 	@echo '                 [HOST=0.0.0.0] [PORT=3030] [PASSWORD=...]  Listen address, port, remote-control password'
 	@echo 'make labs                 Export every lab to HTML and PDF (default)'

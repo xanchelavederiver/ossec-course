@@ -5,7 +5,8 @@ import { refState, sources } from '../composables/sources'
 /**
  * SourcesList — the numbered reference list for the «Источники» slide(s),
  * fed by the deck's `sources.json`. A click on `[n]` in a slide's Refs
- * footer navigates here and highlights the cited entry.
+ * footer navigates here and highlights the cited entry. Row IDs provide
+ * targets for the footer's fragment links in PDF exports.
  *
  *   <SourcesList />            — all sources, two columns
  *   <SourcesList :from="1" :to="9" :cols="1" />
@@ -28,6 +29,7 @@ const items = computed(() => {
     <div
       v-for="s in items"
       :key="s.id"
+      :id="`source-${s.id}`"
       class="src-item"
       :class="{ 'src-active': refState.active === s.id }"
     >

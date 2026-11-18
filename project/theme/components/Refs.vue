@@ -9,7 +9,8 @@ import { refState, sourceIndex } from '../composables/sources'
  * Numbers come from the deck's `sources.json` (see composables/sources.js).
  * Each `[n]` is clickable: it jumps to the slide with `routeAlias: refs`
  * and highlights the cited source there (SourcesList reacts to the shared
- * state). Place once per slide, demo slides go without it:
+ * state). Its fragment href also becomes an internal link to the source row
+ * in PDF export. Place once per slide, demo slides go without it:
  *   <Refs ids="man-credentials debian-policy" />
  */
 const props = defineProps({
@@ -54,6 +55,7 @@ function goTo(id) {
       :key="id"
       class="sr-link"
       :title="id"
+      :href="`#source-${id}`"
       @click.prevent="goTo(id)"
     >[{{ sourceIndex.get(id) ?? '?' }}]</a>
   </div>

@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +8,7 @@ const catalog = JSON.parse(readFileSync(join(root, 'lectures.json'), 'utf8'))
 const [command = 'list', ...args] = process.argv.slice(2)
 const valueOptions = ['--format', '--host', '--port', '--password']
 const isAll = args.includes('--all')
+const withNotes = args.includes('--with-notes')
 function option(name) {
   const index = args.indexOf(name)
   return index >= 0 ? args[index + 1] : undefined
@@ -30,14 +31,14 @@ const lectures = catalog.topics.flatMap((topic) => topic.lectures.map((lecture) 
 
 function usage(message) {
   if (message) console.error(`Error: ${message}\n`)
-  console.log('Usage: node scripts/lectures.mjs <list|dev|build|export|copy> [<topic>/<lecture>|--all] [--format html|pdf|all] [--host <ip>] [--port <n>] [--password <secret>]')
+  console.log('Usage: node scripts/lectures.mjs <list|dev|build|export|copy> [<topic>/<lecture>|--all] [--format html|pdf|all] [--with-notes] [--host <ip>] [--port <n>] [--password <secret>]')
   process.exit(message ? 1 : 0)
 }
 
-function slidev(arguments_) {
+function slidev(arguments_, env = {}) {
   const executable = process.platform === 'win32' ? 'slidev.cmd' : 'slidev'
   const binary = join(root, 'node_modules', '.bin', executable)
-  const result = spawnSync(binary, arguments_, { cwd: root, stdio: 'inherit' })
+  const result = spawnSync(binary, arguments_, { cwd: root, stdio: 'inherit', env: { ...process.env, ...env } })
   if (result.error) throw result.error
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
@@ -78,16 +79,35 @@ for (const lecture of select()) {
   if (command === 'copy') {
     if (!existsSync(join(outputDir, 'index.html'))) usage(`Missing build for ${lecture.key}. Run npm run build:all first.`)
     const publicDir = resolve(root, '../public/lectures/slides', lecture.topicId, lecture.id)
+    rmSync(publicDir, { recursive: true, force: true })
     cpSync(outputDir, publicDir, { recursive: true })
     console.log(`Copied ${lecture.key} to ${publicDir}`)
   }
   if (command === 'dev') slidev(devArguments(entry))
   if (command === 'build' || (command === 'export' && ['html', 'all'].includes(format))) {
     mkdirSync(outputDir, { recursive: true })
-    slidev(['build', entry, '--out', outputDir, '--base', './'])
+    const buildArguments = ['build', entry, '--out', outputDir, '--base', './']
+    if (command === 'export') {
+      buildArguments.push('--router-mode', 'hash')
+      if (!withNotes) buildArguments.push('--without-notes')
+    }
+    slidev(buildArguments, command === 'export' ? { OSSEC_SINGLE_FILE: '1' } : {})
   }
   if (command === 'export' && ['pdf', 'all'].includes(format)) {
     mkdirSync(outputDir, { recursive: true })
     slidev(['export', entry, '--output', join(outputDir, `${lecture.id}.pdf`), '--with-toc'])
+  }
+  if (command === 'export') {
+    rmSync(join(outputDir, '404.html'), { force: true })
+    rmSync(join(outputDir, '_redirects'), { force: true })
+    const sourceDemos = join(dirname(entry), 'assets', 'demos')
+    const outputDemos = join(outputDir, 'demos')
+    rmSync(outputDemos, { recursive: true, force: true })
+    if (existsSync(sourceDemos)) {
+      cpSync(sourceDemos, outputDemos, {
+        recursive: true,
+        filter: (source) => source !== join(sourceDemos, 'README.md'),
+      })
+    }
   }
 }
