@@ -1,0 +1,30 @@
+#version=RHEL10
+text
+poweroff
+lang en_US.UTF-8
+keyboard us
+timezone UTC --utc
+network --bootproto=dhcp --device=link --activate --hostname=ossec-rocky
+rootpw --lock
+user --name=rocky --groups=wheel --shell=/bin/bash --password="@PASSWORD_HASH@" --iscrypted
+sshkey --username=rocky "@SSH_PUBKEY@"
+services --enabled=sshd
+firewall --enabled --service=ssh
+firstboot --disabled
+bootloader --location=mbr
+ignoredisk --only-use=vda
+zerombr
+clearpart --all --initlabel --drives=vda
+autopart --type=plain --fstype=ext4
+
+%packages
+@core
+authselect
+openssh-server
+%end
+
+%post --erroronfail
+authselect select local --force
+printf '%s\n' 'rocky ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-ossec-lab
+chmod 0440 /etc/sudoers.d/90-ossec-lab
+%end

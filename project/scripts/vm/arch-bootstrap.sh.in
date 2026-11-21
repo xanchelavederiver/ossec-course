@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+export LC_ALL=C
+
+printf 'label: dos\ntype=83, bootable\n' | sfdisk /dev/vda
+mkfs.ext4 -F /dev/vda1
+mount /dev/vda1 /mnt
+
+printf 'Server = @ARCH_SNAPSHOT_URL@/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist
+sed -i -e 's/^ParallelDownloads.*/ParallelDownloads = 1/' \
+  -e '/^\[options\]/a XferCommand = /run/ossec/arch-download.sh %o %u' /etc/pacman.conf
+pacstrap -K /mnt base linux linux-firmware grub openssh sudo
+cp /etc/pacman.d/mirrorlist /mnt/etc/pacman.d/mirrorlist
+install -D -m 0755 /run/ossec/arch-download.sh /mnt/usr/local/sbin/ossec-arch-download
+sed -i -e 's/^ParallelDownloads.*/ParallelDownloads = 1/' \
+  -e '/^\[options\]/a XferCommand = /usr/local/sbin/ossec-arch-download %o %u' /mnt/etc/pacman.conf
+genfstab -U /mnt >> /mnt/etc/fstab
+
+printf 'ossec-arch\n' > /mnt/etc/hostname
+printf '127.0.0.1 localhost\n::1 localhost\n127.0.1.1 ossec-arch\n' > /mnt/etc/hosts
+printf 'LANG=en_US.UTF-8\n' > /mnt/etc/locale.conf
+sed -i 's/^#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /mnt/etc/locale.gen
+arch-chroot /mnt locale-gen
+ln -sf /usr/share/zoneinfo/UTC /mnt/etc/localtime
+
+arch-chroot /mnt useradd -m -G wheel -s /bin/bash arch
+printf '%s\n' 'arch:@PASSWORD_HASH@' | arch-chroot /mnt chpasswd -e
+arch-chroot /mnt passwd -l root
+printf '%s\n' 'arch ALL=(ALL) NOPASSWD:ALL' > /mnt/etc/sudoers.d/90-ossec-lab
+chmod 0440 /mnt/etc/sudoers.d/90-ossec-lab
+install -d -m 0700 -o 1000 -g 1000 /mnt/home/arch/.ssh
+printf '%s\n' '@SSH_PUBKEY@' > /mnt/home/arch/.ssh/authorized_keys
+chmod 0600 /mnt/home/arch/.ssh/authorized_keys
+chown -R 1000:1000 /mnt/home/arch/.ssh
+
+cat > /mnt/etc/systemd/network/20-wired.network <<'EOF'
+[Match]
+Name=e*
+
+[Network]
+DHCP=yes
+EOF
+arch-chroot /mnt ssh-keygen -A
+arch-chroot /mnt systemctl enable sshd systemd-networkd systemd-resolved
+ln -sf /run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
+
+arch-chroot /mnt grub-install --target=i386-pc /dev/vda
+arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg
+sync
+echo OSSEC_ARCH_INSTALL_OK
+poweroff -f
