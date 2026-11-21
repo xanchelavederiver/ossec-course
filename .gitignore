@@ -1,7 +1,8 @@
 .idea/
 .DS_Store
+
 .sources/
 .tmp/
-.claude/prompts/tmp.md
+.agents/prompts/tmp.md
 
 .vm/
