@@ -3,7 +3,7 @@ set -Eeuo pipefail
 DEMO_DESCRIPTION='pam_pwquality + pam_pwhistory: password quality rules and reuse ban'
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-need apt-get grep sed passwd
+need apt-get cat grep ls sed passwd
 cleanup() {
   restore_files
   remove_user
@@ -11,10 +11,12 @@ cleanup() {
 new_user
 echo "$DEMO_USER:Winter#2026x" | chpasswd
 
-printf '\n--- 1. installing libpam-pwquality adds its line (pam-auth-update) ---\n'
-run grep -Ev '^#|^$' /etc/pam.d/common-password
-apt-get install -y libpam-pwquality >/dev/null
+printf '\n--- 1. installing libpam-pwquality adds its profile and PAM line ---\n'
+run ls /usr/share/pam-configs/
+run apt-get install -y libpam-pwquality
 backup_file /etc/pam.d/common-password
+run ls /usr/share/pam-configs/
+run cat /usr/share/pam-configs/pwquality
 run grep -Ev '^#|^$' /etc/pam.d/common-password
 
 printf '\n--- 2. policy as module arguments ---\n'

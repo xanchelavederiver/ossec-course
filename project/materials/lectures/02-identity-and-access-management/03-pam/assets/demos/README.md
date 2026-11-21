@@ -22,7 +22,8 @@ sudo apt-get install openssh-server gcc libpam0g-dev libpam-pwquality \
 `/etc/ssh/sshd_config` (демо 11 делает это само), для входа root –
 `PermitRootLogin yes`; после правки – `systemctl reload ssh`. Сценарии проверены
 17.11.2026 на установленной Ubuntu Server 26.04.1 (эталонная ВМ
-`project/scripts/vm/`).
+`project/scripts/vm/`). Обновлённые сценарии 09–10 повторно проверены 21.11.2026
+на чистом оверлее эталонной ВМ, включая интерактивные проверки `passwd` и `su`.
 
 Запуск:
 
@@ -45,8 +46,8 @@ sudo env OSSEC_DEMO_VM=1 bash 01-nologin.sh
 | 06 | `06-exec-hook.sh` | pam_exec: сценарий при открытии сеанса | `captures/19-exec-hook.txt` |
 | 07 | `07-mkhomedir.sh` | pam_mkhomedir через `pam-auth-update` | `captures/20-mkhomedir.txt` |
 | 08 | `08-safe-edit.sh` | порядок правки: копия, `pamtester`, вход по ключу и по паролю, опечатка в имени модуля | `captures/21-safe-edit.txt` |
-| 09 | `09-password-policy.sh` | pam_pwquality, pam_pwhistory | `captures/08-password-policy.txt` |
-| 10 | `10-faillock.sh` | pam_faillock | `captures/09-faillock.txt` |
+| 09 | `09-password-policy.sh` | установка и профиль pam_pwquality, pam_pwhistory | `captures/08-password-policy.txt` |
+| 10 | `10-faillock.sh` | pam_faillock; политика ФСТЭК: pam_pwquality, pam_pwhistory, `chage` | `captures/09-faillock.txt` |
 | 11 | `11-totp-ssh.sh` | pam_google_authenticator | `captures/10-totp.txt` |
 | 12 | `12-authprint.sh` | libpam-приложение (`src/authprint.c`) | `captures/11-authprint.txt` |
 | 13 | `13-pam-math.sh` | собственный модуль (`src/pam_math.c`) | `captures/12-pam-math.txt` |

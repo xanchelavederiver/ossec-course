@@ -1,0 +1,10 @@
+# /etc/pam.d/common-password
+password  requisite                    pam_pwquality.so retry=3
+password  requisite                    pam_pwhistory.so remember=5 use_authtok enforce_for_root
+password  [success=1 default=ignore]   pam_unix.so obscure use_authtok try_first_pass yescrypt
+
+# /etc/security/pwhistory.conf – альтернатива аргументам модуля
+remember = 5
+enforce_for_root
+
+# хеши прежних паролей: /etc/security/opasswd (0600, root)

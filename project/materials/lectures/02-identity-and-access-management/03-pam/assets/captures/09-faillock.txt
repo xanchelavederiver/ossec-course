@@ -10,14 +10,13 @@ auth    [default=die]                   pam_faillock.so authfail
 auth    requisite                       pam_deny.so
 auth    required                        pam_permit.so
 auth    optional                        pam_faillock.so authsucc
-auth    optional                        pam_cap.so
 
 ===== Блокировка после пяти неудач =====
 
-$ su - bob -c id      # 5 попыток с неверным паролем – ответ одинаковый
+$ su - ossec-demo -c id      # 5 попыток с неверным паролем – ответ одинаковый
 Password:
 su: Permission denied
-$ su - bob -c id      # теперь с ВЕРНЫМ паролем
+$ su - ossec-demo -c id      # теперь с ВЕРНЫМ паролем
 The account is locked due to 5 failed logins.
 (15 minutes left to unlock)
 Password:
@@ -25,15 +24,55 @@ su: Authentication failure
 
 ===== Администратор: счётчик и сброс =====
 
-# faillock --user bob
-bob:
+# faillock --user ossec-demo
+ossec-demo:
 When                Type  Source                                           Valid
-2026-11-17 19:14:23 TTY   /dev/pts/1                                           V
-2026-11-17 19:14:27 TTY   /dev/pts/1                                           V
-2026-11-17 19:14:31 TTY   /dev/pts/1                                           V
-2026-11-17 19:14:35 TTY   /dev/pts/1                                           V
-2026-11-17 19:14:38 TTY   /dev/pts/1                                           V
-# faillock --user bob --reset
-$ su - bob -c id
+2026-11-21 10:37:06 TTY   /dev/pts/2                                           V
+2026-11-21 10:37:09 TTY   /dev/pts/2                                           V
+2026-11-21 10:37:13 TTY   /dev/pts/2                                           V
+2026-11-21 10:37:17 TTY   /dev/pts/2                                           V
+2026-11-21 10:37:22 TTY   /dev/pts/2                                           V
+# faillock --user ossec-demo --reset
+$ su - ossec-demo -c id
 Password:
-uid=1001(bob) gid=1001(bob) groups=1001(bob)
+uid=1001(ossec-demo) gid=1001(ossec-demo) groups=1001(ossec-demo)
+
+===== Политика ФСТЭК: применённые параметры =====
+
+# grep -Ev '^#|^$' /etc/security/pwquality.conf
+minlen = 12
+dcredit = -1
+ucredit = -1
+lcredit = -1
+ocredit = -1
+enforce_for_root
+# grep -Ev '^#|^$' /etc/security/pwhistory.conf
+remember = 5
+enforce_for_root
+# grep -E '^(deny|unlock_time)' /etc/security/faillock.conf
+deny = 5
+unlock_time = 900
+# chage -M 90 ossec-demo
+# chage -l ossec-demo | grep Maximum
+Maximum number of days between password change : 90
+
+===== Политика ФСТЭК: слабые пароли и повтор отклонены =====
+
+$ passwd      # пароли по порядку: Buh2026!, отчётбухгалтерии, Отчёт-Buh#2026
+Changing password for ossec-demo.
+Current password:
+New password:
+BAD PASSWORD: The password is shorter than 12 characters
+New password:
+BAD PASSWORD: The password contains less than 1 digits
+New password:
+Retype new password:
+passwd: password updated successfully
+$ passwd      # позже: попытка вернуть прежний пароль Отчёт-Buh#2026
+Changing password for ossec-demo.
+Current password:
+New password:
+Retype new password:
+Password has been already used. Choose another.
+passwd: Have exhausted maximum number of retries for service
+passwd: password unchanged

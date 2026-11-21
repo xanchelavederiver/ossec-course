@@ -1,0 +1,10 @@
+# grep -E 'pam_(pwquality|unix)' /etc/pam.d/common-password
+password  requisite                    pam_pwquality.so retry=7 minlen=10 dcredit=-2 ucredit=-2 lcredit=-2 ocredit=-2 dictcheck=0
+password  [success=1 default=ignore]   pam_unix.so obscure use_authtok try_first_pass yescrypt
+
+# /etc/security/pwquality.conf – центральные параметры
+minlen = 12
+minclass = 3
+dictcheck = 1
+usercheck = 1
+enforce_for_root

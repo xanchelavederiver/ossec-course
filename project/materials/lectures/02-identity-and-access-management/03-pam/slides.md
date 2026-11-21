@@ -5852,24 +5852,172 @@ layout: section
 
 ---
 
+# Пароль – фактор аутентификации «знание»
+
+<div>
+
+**Пароль** – секретное значение, которое пользователь выбирает и запоминает или записывает.
+При аутентификации система проверяет знание этого секрета, чтобы подтвердить принадлежность
+пользователю предъявленного идентификатора.
+
+</div>
+
+<div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] gap-3 items-center mt-5 text-center text-sm">
+  <div class="p-3 border border-sky-500/40 bg-sky-500/10 rounded">
+    <div class="text-xs opacity-70">ИДЕНТИФИКАЦИЯ</div>
+    <div class="font-bold mt-1">Имя: <code>bob</code></div>
+    <div class="text-xs mt-1">какая учётная запись?</div>
+  </div>
+  <div class="text-xl opacity-50">→</div>
+  <div class="p-3 border border-amber-500/40 bg-amber-500/10 rounded">
+    <div class="text-xs opacity-70">АУТЕНТИФИКАЦИЯ</div>
+    <div class="font-bold mt-1">Пароль</div>
+    <div class="text-xs mt-1">известен ли секрет?</div>
+  </div>
+  <div class="text-xl opacity-50">→</div>
+  <div class="p-3 border border-teal-500/40 bg-teal-500/10 rounded">
+    <div class="text-xs opacity-70">РЕЗУЛЬТАТ</div>
+    <div class="font-bold mt-1">Сеанс пользователя <code>bob</code></div>
+    <div class="text-xs mt-1">при успехе всего стека PAM</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 gap-4 mt-5 text-sm">
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>Что подтверждает пароль.</b> Только знание общего секрета. Для системы любой,
+кто предъявил верный пароль, неотличим от владельца учётной записи.
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>Как хранится пароль.</b> В <code>/etc/shadow</code> сохраняется не сам пароль, а его
+хеш с солью; при входе вычисляется и сравнивается новый хеш (лекция 2).
+</div>
+</div>
+
+<div class="mt-4 p-2 border-l-4 border-red-500 bg-red-500/10 text-xs">
+Пароль может быть подобран, перехвачен с помощью фишинга или повторно использован после утечки.
+Поэтому парольную политику дополняют ограничением попыток и многофакторной аутентификацией (раздел 7).
+</div>
+
+<Refs ids="nist-63b4 gost-58833" />
+
+<!--
+Сначала отделяем пароль от имени пользователя. Имя отвечает на вопрос «какая
+учётная запись», пароль – «известен ли связанный с ней секрет». NIST называет
+пароль фактором «something you know»: это может быть строка символов, парольная
+фраза или PIN. Важное ограничение: верный пароль подтверждает знание секрета, а
+не личность человека. Поэтому последствия компрометации ограничивают вторым
+фактором. Хранение и проверку хеша мы разбирали в лекции 2; здесь нас интересует
+политика выбора, смены и повторного использования пароля.
+-->
+
+---
+
+# Современные рекомендации: длина и блок-листы вместо обязательной «сложности»
+
+<div class="t-table text-xs mt-2">
+
+| Практика <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#implement-proper-password-strength-controls" target="_blank" rel="noopener" class="underline">OWASP</a> и <a href="https://pages.nist.gov/800-63-4/sp800-63b.html#passwords" target="_blank" rel="noopener" class="underline">NIST</a> | Мотивировка |
+|---|---|
+| **Длина:** не менее 15 символов для пароля как единственного фактора; не менее 8 – в составе MFA; максимальная длина – разрешать не менее 64 | Длинная парольная фраза расширяет пространство перебора; большой предел позволяет использовать менеджер паролей |
+| **Уникальность и блок-листы:** отклонять распространённые, утёкшие и связанные с контекстом пароли | Нарушитель начинает со словарей и известных пар; уникальность ограничивает последствия утечки из другого сервиса |
+| **Любые символы, вставка из менеджера паролей; без обязательных классов** | Правила «прописная + цифра + спецсимвол» порождают предсказуемые замены и одинаковые шаблоны |
+| **Без периодической смены:** менять при компрометации или по желанию пользователя | Вынужденная регулярная смена часто приводит к предсказуемым вариантам прежнего пароля |
+| **Ограничение числа попыток и MFA** | Первое замедляет интерактивный подбор; второе уменьшает последствия компрометации пароля |
+
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+Выше приведены общие рекомендации для паролей. Обязательные
+требования конкретной организации определяются также её регулятором – сравнение на следующем слайде.
+</div>
+
+<Refs ids="owasp-authentication owasp-asvs5 nist-63b4" />
+
+<style>
+.t-table { font-size: 0.72rem !important; }
+.t-table td, .t-table th { padding-top: 0.25em !important; padding-bottom: 0.25em !important; }
+</style>
+
+<!--
+Современные рекомендации OWASP и NIST исходят из реальных способов подбора.
+Длина важнее формального разнообразия символов, а менеджер паролей позволяет не
+запоминать длинные уникальные значения. Блок-листы закрывают пароли, которые уже
+есть у нарушителя: распространённые, утёкшие и содержащие имя сервиса или
+пользователя. Обязательные классы и регулярная смена убраны не ради удобства:
+на практике пользователи отвечают предсказуемыми заменами и нумерацией. При этом
+ограничение попыток и MFA остаются необходимыми. Следующий слайд показывает, что
+нормативные требования не во всём совпадают с этими рекомендациями.
+-->
+
+---
+
+# Требования к паролям: ФСТЭК, NIST и OWASP
+
+<div class="t-table text-xs mt-2">
+
+| Критерий | ФСТЭК России · МД 12.04.2026, ИАФ.3 | NIST SP 800-63B-4 · 2025 | OWASP ASVS 5.0 · V6.2–V6.3 |
+|---|---|---|---|
+| **Длина** | не менее 12 символов | ≥15 для единственного фактора; ≥8 в составе MFA; разрешать max ≥64 | ≥8; настоятельно рекомендовано ≥15; разрешать max ≥64 |
+| **Состав** | алфавит не менее 70 символов | запрещено требовать смесь типов символов | любой состав; без минимального числа букв, цифр и спецсимволов |
+| **Неудачные попытки** | 5 попыток → блокировка на 15 минут | не более 100 подряд; допустим более строгий предел | защита от автоматического подбора; многофакторная проверка с уровня <a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md#v63-general-authentication-security" target="_blank" rel="noopener" class="underline">ASVS L2</a> |
+| **Смена** | не реже одного раза в 90 дней | не периодически; обязательно при компрометации | действует до компрометации или смены пользователем |
+| **Повторы и утечки** | повторное использование запрещено | блок-лист распространённых, ожидаемых и скомпрометированных паролей | ≥3000 распространённых; контекстные слова; список утёкших паролей |
+
+</div>
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-3 text-xs">
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
+<b><a href="https://www.cisecurity.org/controls/cis-controls-navigator/v8" target="_blank" rel="noopener" class="underline">CIS Controls v8, safeguard 5.2</a>:</b> уникальные пароли для всех активов;
+минимум 8 символов при MFA и 14 без MFA.
+</div>
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+<b>Выбор политики зависит от контура применения.</b> Для ГИС в России обязательны
+требования ФСТЭК; рекомендации NIST и OWASP не заменяют их.
+</div>
+</div>
+
+<Refs ids="fstec-md2026 nist-63b4 owasp-asvs5 cis-controls-v8" />
+
+<style>
+.t-table { font-size: 0.68rem !important; }
+.t-table td, .t-table th { padding-top: 0.2em !important; padding-bottom: 0.2em !important; }
+</style>
+
+<!--
+Сравнение построено по одним критериям. ФСТЭК формализует длину, алфавит,
+блокировку, срок смены и запрет повторов. NIST и OWASP делают ставку на длину,
+блок-листы и MFA и отказываются от обязательного состава и периодической смены.
+CIS Controls добавляет требование уникальности и собственные минимальные длины.
+Это разные нормативные контуры, а не варианты, из которых можно произвольно
+выбрать удобные пункты. Для государственных информационных систем применяем
+требования ФСТЭК; их реализацию в Linux покажем после разбора трёх модулей PAM.
+-->
+
+---
+
 # Демо 09: установка pam_pwquality
 
 <div class="grid grid-cols-[1.45fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/08-password-policy.txt" section="1" title="demo 09 · до и после установки" fontSize="0.5rem">
-  <TCallout :line="6" :col="12" :span="22" :n="1" />
-  <TCallout :line="8" :col="49" :span="24" :n="2" />
-  <TCallout :line="9" :col="69" :span="26" :n="3" />
+<TerminalCapture src="captures/08-password-policy.txt" section="1" title="demo 09 · профиль и стек после установки" fontSize="0.4rem">
+  <TCallout :line="1" :col="1" :span="28" :n="1" />
+  <TCallout :line="6" :col="1" :span="37" :n="2" />
+  <TCallout :line="11" :col="1" :span="9" :n="3" />
+  <TCallout :line="21" :col="9" :span="56" :n="4" />
+  <TCallout :line="25" :col="49" :span="24" :n="5" />
+  <TCallout :line="26" :col="69" :span="26" :n="5" />
 </TerminalCapture>
 
 </div>
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
-<div><span class="co-ball">1</span> ставим пакет <code>libpam-pwquality</code> – модуль проверки качества паролей</div>
-<div><span class="co-ball">2</span> строка <code>pam_pwquality.so retry=3</code> появилась в <code>common-password</code> <b>сама</b>: пакет принёс профиль для <code>pam-auth-update</code> (раздел 4.1)</div>
-<div><span class="co-ball">3</span> у <Man p="pam_unix(8)" /> добавились <code>use_authtok try_first_pass</code>: пароль, уже запрошенный и проверенный <DebianMan p="pam_pwquality(8)" pkg="libpam-pwquality" />, передаётся дальше по стеку – пользователя не спрашивают дважды</div>
+<div><span class="co-ball">1</span> до установки в <code>/usr/share/pam-configs/</code> профиль <code>pwquality</code> отсутствует</div>
+<div><span class="co-ball">2</span> устанавливаем пакет <code>libpam-pwquality</code> – модуль проверки качества нового пароля</div>
+<div><span class="co-ball">3</span> пакет создаёт профиль <code>pwquality</code>; он включён по умолчанию (<code>Default: yes</code>)</div>
+<div><span class="co-ball">4</span> профиль содержит правило <code>requisite pam_pwquality.so retry=3</code> в секциях <code>Password</code> и <code>Password-Initial</code></div>
+<div><span class="co-ball">5</span> <code>pam-auth-update</code> вставляет модуль перед <Man p="pam_unix(8)" /> и добавляет <code>use_authtok try_first_pass</code>: проверенный пароль передаётся дальше, пользователь не вводит его дважды</div>
 </div>
 
 <v-click>
@@ -5889,106 +6037,133 @@ layout: section
 </SrcRef>
 
 <!--
-Переходим к парольной политике – главной практической теме. Установка пакета
-libpam-pwquality демонстрирует механизм pam-auth-update вживую: строка модуля
-появляется в common-password автоматически, причём в правильном месте – перед
-pam_unix, с requisite. Заодно у pam_unix появились use_authtok и
-try_first_pass – конвенция передачи пароля по стеку: запрашивает и проверяет
+Переходим от нормативных требований к реализации. Сначала показываем исходное
+содержимое /usr/share/pam-configs, затем устанавливаем libpam-pwquality. После
+установки появляется профиль pwquality; cat показывает секции Password и
+Password-Initial, откуда берутся флаг requisite и аргумент retry=3.
+pam-auth-update автоматически вставляет это правило
+в common-password перед pam_unix. Заодно у pam_unix появились use_authtok и
+try_first_pass – соглашение передачи пароля по стеку: запрашивает и проверяет
 качество pwquality, а pam_unix берёт уже готовый токен; пользователь вводит
 новый пароль один раз (плюс подтверждение).
 -->
 
 ---
 
-# Параметры pam_pwquality
+# pam_pwquality: проверка качества нового пароля
 
-Два способа настройки: **аргументы модуля** в строке правила – или центральный файл
-`/etc/security/pwquality.conf`; **аргументы имеют приоритет**
-(<Man p="pam_pwquality(8)" href="https://manpages.ubuntu.com/manpages/noble/en/man8/pam_pwquality.8.html" />).
+<div>
 
-<div class="t-table text-xs mt-2">
-
-| Параметр | Что проверяет |
-|---|---|
-| `minlen=N` | минимальная длина пароля (по умолчанию 8, с учётом «кредитов» классов) |
-| `minclass=N` | минимум **классов** символов: строчные, прописные, цифры, прочие |
-| `dcredit` / `ucredit` / `lcredit` / `ocredit` | отрицательное значение – «не менее N» цифр / прописных / строчных / прочих символов |
-| `dictcheck`, `usercheck` | словарная проверка (cracklib); пароль не содержит имени пользователя |
-| `retry=N` | сколько раз предлагать ввести приемлемый пароль (по умолчанию 1) |
-| `enforce_for_root` | применять политику и к root (по умолчанию root может задать любой пароль) |
+Модуль <DebianMan p="pam_pwquality(8)" pkg="libpam-pwquality" /> проверяет новый пароль
+на предмет соответствия заданной политике.
+Параметры политики задают **аргументами в правиле** или в `/etc/security/pwquality.conf`;
+аргументы модуля имеют приоритет.
 
 </div>
 
-<v-click>
+<div class="grid grid-cols-[1.15fr_1fr] gap-4 mt-2 items-start">
+<div>
 
-<div class="mt-3 grid grid-cols-2 gap-3 text-xs">
+<CodeSnippet src="snippets/mod-pwquality.txt" lang="text" title="два способа задать параметры" tag="пример" :numbers="false" fontSize="0.43rem" class="!mt-0">
+  <TCallout :line="2" :col="11" :span="9" :n="1" />
+  <TCallout :line="2" :col="57" :span="73" :n="2" />
+  <TCallout :line="3" :col="60" :span="15" :n="3" />
+  <TCallout :line="6" :col="1" :rows="2" :span="12" :n="4" />
+  <TCallout :line="10" :col="1" :span="16" :n="5" />
+</CodeSnippet>
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+<b>«Кредиты» классов.</b> Отрицательное значение <code>*credit=-N</code> требует
+не менее N символов класса; положительное даёт «скидку» к <code>minlen</code>,
+а не задаёт обязательный состав.
+</div>
+
+</div>
+<div class="text-[0.67rem] leading-snug">
+
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<b>Пример политики</b> (демо 09): не короче 10 символов, минимум по 2 цифры,
-прописных, строчных и спецсимвола; словарная проверка отключена ради
-предсказуемости демонстрации: <code>retry=7 minlen=10 dcredit=-2 ucredit=-2
-lcredit=-2 ocredit=-2 dictcheck=0</code>
-</div>
-<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-<b>Требования ФСТЭК</b> (мера ИАФ.3) выражаются теми же параметрами:
-длина ≥ 12 – <code>minlen=12</code>; алфавит ≥ 70 символов – все четыре
-класса (26+26+10+спецсимволы): четыре «кредита» по −1.
+<div class="space-y-1">
+<div><span class="co-ball">1</span> <code>requisite</code>: слабый пароль сразу отклоняется, <code>pam_unix</code> не вызывается</div>
+<div><span class="co-ball">2</span> параметры заданы непосредственно в строке модуля</div>
+<div><span class="co-ball">3</span> <code>pam_unix</code> принимает уже проверенный пароль через <code>use_authtok</code></div>
 </div>
 </div>
 
-</v-click>
+<div class="t-table mt-2">
 
-<Refs ids="man-pam-pwquality fstec-md2026" />
+| Параметр | Проверка |
+|---|---|
+| <span class="co-ball">4</span> `minlen=N` · `minclass=N` | длина · число классов символов |
+| `dcredit`, `ucredit`, `lcredit`, `ocredit` | цифры, прописные, строчные, прочие символы |
+| `dictcheck`, `usercheck` | словарь · имя пользователя в пароле |
+| `retry=N` | попытки ввода нового пароля (по умолчанию 1) |
+| <span class="co-ball">5</span> `enforce_for_root` | применять политику и при смене пароля суперпользователем |
+
+</div>
+
+</div>
+</div>
+
+<SrcRef>
+В демо 09: <code>minlen=10</code>, по два символа каждого класса;
+<code>dictcheck=0</code> отключён ради предсказуемости примеров.
+</SrcRef>
+
+<Refs ids="man-pam-pwquality" />
+
+<style>
+.t-table { font-size: 0.60rem !important; }
+.t-table td, .t-table th { padding-top: 0.12em !important; padding-bottom: 0.12em !important; }
+</style>
 
 <!--
-Параметры модуля. Семейство «кредитов»: отрицательное значение – жёсткое
-требование «не менее N символов класса»; положительные значения дают скидку к
-minlen – отсюда оговорка «с учётом кредитов». dictcheck и usercheck включены по
-умолчанию. enforce_for_root важен: без него root не ограничен политикой.
-Связка с нормативкой: требования меры ИАФ.3 методического документа ФСТЭК
-ложатся на эти параметры напрямую; блокировку и срок смены пароля закрывают
-faillock (далее) и chage из лекции 2.
+pam_pwquality работает только в стеке password и проверяет новый пароль до
+pam_unix. Пример слева показывает оба способа настройки; аргументы правила
+перекрывают значения центрального файла. Отдельно объясняем знак «кредитов»:
+отрицательный задаёт минимум символов класса, положительный уменьшает
+эффективную требуемую длину. В демонстрации словарная проверка отключена, чтобы
+отказы зависели только от разобранных правил. Требования ФСТЭК здесь не
+смешиваем с учебным примером: отдельная настройка будет после pam_faillock.
 -->
 
 ---
 
 # Демо 09: политика в действии
 
-<div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-1 items-start">
 <div>
+<div class="min-w-0">
 
-<TerminalCapture src="captures/08-password-policy.txt" section="3" title="demo 09 · passwd (пароли перечислены в комментарии)" fontSize="0.5rem">
-  <TCallout :line="5" :col="15" :span="51" :n="1" />
-  <TCallout :line="11" :col="15" :span="40" :n="2" />
-  <TCallout :line="13" :col="15" :span="42" :n="3" />
-  <TCallout :line="16" :col="1" :span="37" :n="4" />
+<TerminalCapture src="captures/08-password-policy.txt" section="3" title="demo 09 · passwd (пароли перечислены в комментарии)" fontSize="0.48rem">
+  <TCallout :line="8" :col="15" :span="51" :n="1" />
+  <TCallout :line="14" :col="15" :span="40" :n="2" />
+  <TCallout :line="16" :col="15" :span="42" :n="3" />
+  <TCallout :line="19" :col="1" :span="37" :n="4" />
 </TerminalCapture>
 
 </div>
-<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<b>Читаем демонстрацию</b> (ввод пароля не отображается – значения в комментарии):
-<div class="mt-1 space-y-1.5">
+<div class="mt-3 p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs min-w-0">
+<b>Читаем демонстрацию</b> (ввод пароля не экранируется, вводимые значения – в комментарии):
+<div class="mt-1 grid grid-cols-2 gap-x-4 gap-y-2">
 <div><span class="co-ball">1</span> <code>1234567890</code>: длина достаточна, но нет прописных – отклонён; модуль называет <b>первую</b> непройденную проверку</div>
 <div><span class="co-ball">2</span> <code>ABcd%^yuio</code>: нет двух цифр – отклонён</div>
 <div><span class="co-ball">3</span> <code>AAbb##44</code>: все классы есть, но короче 10 – отклонён</div>
 <div><span class="co-ball">4</span> <code>ABcd%^7890</code>: удовлетворяет всем правилам – принят</div>
 </div>
 
+</div>
+</div>
+
 <v-click>
 
 <div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10">
-<b>Вывод:</b> мы не меняли ни <code>passwd</code>, ни <code>login</code>,
-ни <code>sshd</code> – политика настроена один раз в <code>common-password</code>
-и действует на любую смену пароля в системе.
+Политика, настроенная в <code>common-password</code>, применяется везде – в <code>login</code>,
+<code>sshd</code>, <code>passwd</code> и др.
 </div>
 
 </v-click>
 
-</div>
-</div>
-
 <SrcRef>
-См. <code>demos/09-password-policy.sh</code>; последовательность паролей –
-из методички (PAM.pptx, пример 5).
+См. <code>demos/09-password-policy.sh</code>.
 </SrcRef>
 
 <!--
@@ -6002,48 +6177,76 @@ common-password и действует на passwd, chpasswd, смену паро
 
 ---
 
-# Демо 09: pam_pwhistory – история паролей
+# pam_pwhistory: запрет повторного использования паролей
 
-<div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/08-password-policy.txt" section="4" title="demo 09 · история паролей" fontSize="0.47rem">
-  <TCallout :line="3" :col="49" :span="39" :n="1" />
-  <TCallout :line="17" :col="1" :span="47" :n="2" />
-  <TCallout :line="24" :col="1" :span="17" :n="3" />
-</TerminalCapture>
-
-<v-click>
-
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-История наполняется <b>при сменах пароля</b>, пока модуль включён; хеши старых
-паролей в <code>opasswd</code> защищают так же строго, как <code>/etc/shadow</code>.
-</div>
-
-</v-click>
+Модуль <Man p="pam_pwhistory(8)" /> сохраняет хеши прежних паролей и отклоняет новый пароль,
+если он уже встречается в истории. Предоставляет только тип <code>password</code>.
 
 </div>
-<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<b>Читаем демонстрацию:</b>
-<div class="mt-1 space-y-1.5">
-<div><span class="co-ball">1</span> <code>pam_pwhistory remember=3</code> – хранить три последних пароля; строка вставлена перед <Man p="pam_unix(8)" /> (<Man p="pam_pwhistory(8)" />)</div>
-<div><span class="co-ball">2</span> попытка вернуть прежний пароль отклонена: «Password has been already used»</div>
-<div><span class="co-ball">3</span> хеши старых паролей – в <code>/etc/security/opasswd</code> (0600, root)</div>
+
+<div class="grid grid-cols-[1.1fr_1fr] gap-4 mt-2 items-start">
+<div>
+
+<CodeSnippet src="snippets/mod-pwhistory.txt" lang="text" title="модуль между проверкой качества и записью пароля" tag="пример" :numbers="false" fontSize="0.46rem" class="!mt-0">
+  <TCallout :line="3" :col="57" :span="39" :n="1" />
+  <TCallout :line="4" :col="40" :span="11" :n="2" />
+  <TCallout :line="7" :col="1" :span="12" :n="3" />
+  <TCallout :line="10" :col="25" :span="34" :n="4" />
+</CodeSnippet>
+
+<div class="mt-2 p-2 border-l-4 border-red-500 bg-red-500/10 text-xs">
+<b>Граница применения:</b> история локальна. Модуль не работает с Kerberos и не
+имеет общей истории для NIS или LDAP – в сетевом каталоге политику настраивают отдельно.
 </div>
+
+</div>
+<div class="text-[0.67rem] leading-snug">
+
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
+<div class="space-y-1">
+<div><span class="co-ball">1</span> <code>remember=5</code> – хранить пять прежних паролей; <code>enforce_for_root</code> распространяет запрет на суперпользователя;
+<code>use_authtok</code> – принять новый пароль от предыдущего модуля, не запрашивая его повторно</div>
+<div><span class="co-ball">2</span> модуль стоит перед <code>pam_unix</code>: повторное использование пароля отклоняется до изменения <code>/etc/shadow</code></div>
 </div>
 </div>
 
-<SrcRef>
-См. <code>demos/09-password-policy.sh</code>.
-</SrcRef>
+<div class="t-table mt-2">
+
+| Параметр | Умолчание | Назначение |
+|---|---|---|
+| <span class="co-ball">3</span> `remember=N` | 10 | глубина истории; 0 – не изменять файл |
+| `retry=N` | 1 | число попыток ввода нового пароля |
+| `enforce_for_root` | выключено | проверять и действия суперпользователя |
+| `file=...` · `conf=...` | `opasswd` · `pwhistory.conf` | другой файл истории · конфигурации |
+
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
+<span class="co-ball">4</span> В <code>/etc/security/opasswd</code> хранятся хеши; файл принадлежит root с правами 0600
+– аналогично <code>/etc/shadow</code>. История наполняется при сменах, пока модуль включён.
+</div>
+
+</div>
+</div>
+
+<Refs ids="man-pam-pwhistory man-pam-conf" />
+
+<style>
+.t-table { font-size: 0.58rem !important; }
+.t-table td, .t-table th { padding-top: 0.12em !important; padding-bottom: 0.12em !important; }
+</style>
 
 <!--
-Второй модуль политики – pam_pwhistory, запрет повторного использования.
-Вставляется между pwquality и pam_unix, remember=3 – глубина истории. Смена на
-новый пароль проходит, попытка вернуть прежний – отклоняется. Хранилище –
-/etc/security/opasswd: хеши старых паролей, права 0600; компрометация файла
-даёт материал для перебора старых паролей пользователя, которые люди любят
-переиспользовать в других местах, – защищать как shadow.
+pam_pwhistory решает отдельную задачу: не оценивает качество, а запрещает
+повторы. Он ставится после проверки качества и перед pam_unix, принимает уже
+введённый новый пароль через use_authtok. Параметры можно вынести в
+pwhistory.conf; аргументы правила имеют приоритет. История появляется не
+задним числом: в opasswd попадают пароли при сменах, выполненных с включённым
+модулем. Файл содержит хеши, но они всё равно дают материал для офлайн-перебора,
+поэтому права 0600 обязательны. Для Kerberos модуль не работает, а для NIS/LDAP
+локальная история не имеет смысла: на другом узле она недоступна.
 -->
 
 ---
@@ -6054,10 +6257,11 @@ common-password и действует на passwd, chpasswd, смену паро
 <div>
 
 <TerminalCapture src="captures/09-faillock.txt" section="1" title="demo 10 · faillock.conf и common-auth" fontSize="0.5rem">
-  <TCallout :line="2" :col="1" :span="8" :n="1" />
+  <TCallout :line="2" :col="1" :rows="2" :span="17" :n="1" />
   <TCallout :line="5" :col="41" :span="23" :n="2" />
   <TCallout :line="6" :col="10" :span="9" :n="3" />
   <TCallout :line="7" :col="41" :span="24" :n="4" />
+  <TCallout :line="10" :col="41" :span="24" :n="5" />
 </TerminalCapture>
 
 </div>
@@ -6065,15 +6269,16 @@ common-password и действует на passwd, chpasswd, смену паро
 <b>Читаем конфигурацию:</b>
 <div class="mt-1 space-y-1.5">
 <div><span class="co-ball">1</span> параметры – в <code>/etc/security/faillock.conf</code>: 5 неудач → блокировка на 900 с (<Man p="pam_faillock(8)" />) – защита от подбора пароля (<MitreAttack t="T1110.001" />)</div>
-<div><span class="co-ball">2</span> <code>preauth</code> – <b>до</b> <Man p="pam_unix(8)" />: не заблокирован ли пользователь уже</div>
+<div><span class="co-ball">2</span> <code>preauth</code> – <b>до</b> <Man p="pam_unix(8)" />: проверка, не заблокирован ли пользователь уже</div>
 <div><span class="co-ball">3</span> прыжок <code>pam_unix</code> вырос: <code>success=2</code> – верный пароль перепрыгивает <b>и</b> <code>authfail</code>, <b>и</b> <Man p="pam_deny(8)" /></div>
-<div><span class="co-ball">4</span> <code>authfail</code> – <b>после</b>: записать неудачную попытку</div>
+<div><span class="co-ball">4</span> <code>authfail</code> – <b>после</b> <Man p="pam_unix(8)" />: записать неудачную попытку</div>
+<div><span class="co-ball">5</span> <code>authsucc</code>:  обнуляет счётчик после успешного входа.</div>
 </div>
 
 <v-click>
 
 <div class="mt-2 p-2 border-l-4 border-red-500 bg-red-500/10">
-<b>Ловушка:</b> вставив строку в стек, <b>пересчитайте прыжки</b>: со старым
+<b>Подвох:</b> вставив строку в стек, <b>пересчитайте прыжки</b>: со старым
 <code>success=1</code> верный пароль упирался бы в <code>pam_deny</code> –
 не вошёл бы ни один пользователь.
 </div>
@@ -6084,8 +6289,7 @@ common-password и действует на passwd, chpasswd, смену паро
 </div>
 
 <SrcRef>
-См. <code>demos/10-faillock.sh</code>. Строка <code>authsucc</code> обнуляет
-счётчик после успешного входа.
+См. <code>demos/10-faillock.sh</code>.
 </SrcRef>
 
 <Refs ids="man-pam-faillock" />
@@ -6115,23 +6319,26 @@ pam_unix проверяет, не заблокирован ли пользова
 <div class="mt-2" />
 
 <TerminalCapture src="captures/09-faillock.txt" section="3" title="demo 10 · счётчик и сброс" lines="1-9" fontSize="0.47rem">
-  <TCallout :line="1" :col="3" :span="19" :n="3" />
+  <TCallout :line="1" :col="3" :span="26" :n="3" />
+  <TCallout :line="9" :col="3" :span="34" :n="4" />
 </TerminalCapture>
 
 </div>
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
-<div><span class="co-ball">1</span> пять неудач – пять одинаковых «Permission denied»: модуль ничего не рассказывает атакующему</div>
+<div><span class="co-ball">1</span> пять неудач – пять одинаковых «Permission denied»: модуль не раскрывает причину неудачи атакующему</div>
 <div><span class="co-ball">2</span> шестая попытка – с <b>верным</b> паролем: «The account is locked due to 5 failed logins» – блокировка остановила перебор</div>
-<div><span class="co-ball">3</span> администратор видит журнал попыток: <code>faillock --user bob</code>; сброс – <code>--reset</code></div>
+<div><span class="co-ball">3</span> администратор видит журнал попыток: <code>faillock --user ossec-demo</code></div>
+<div><span class="co-ball">4</span> администратор выполняет сброс счётчика попыток – <br/><code>--reset</code></div>
 </div>
 
 <v-click>
 
 <div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10">
-<b>Вывод:</b> верный пароль во время блокировки <b>не помогает</b> – именно это
-обесценивает перебор. root по умолчанию не блокируется: иначе атакующий мог бы
+<b>Вывод:</b> введение верного пароля во время блокировки <b>не приводит к разблокировке</b>
+– только так можно по-настоящему защититься от перебора.
+root по умолчанию не блокируется: иначе атакующий мог бы
 намеренно «запереть» администратора (отказ в обслуживании).
 </div>
 
@@ -6152,8 +6359,121 @@ pam_unix проверяет, не заблокирован ли пользова
 перебор. Администратор смотрит счётчик faillock --user и сбрасывает --reset.
 Умолчание «root не блокируется» – защита от отказа в обслуживании: атакующий не
 должен уметь запереть администратора; even_deny_root включает блокировку и для
-root. Вместе pwquality + pwhistory + faillock + chage (лекция 2) покрывают
-парольную политику ФСТЭК целиком.
+root. Далее соберём pwquality, pwhistory, faillock и chage в единую политику по
+требованиям ФСТЭК.
+-->
+
+---
+
+# Демо 10: политика по требованиям ФСТЭК
+
+<div class="grid grid-cols-[1fr_1.15fr] gap-4 mt-2 items-start">
+<div class="t-table text-xs">
+
+| Требование <a href="https://fstec.ru/dokumenty/vse-dokumenty/spetsialnye-normativnye-dokumenty/metodicheskij-dokument-ot-12-aprelya-2026-g" target="_blank" rel="noopener" class="underline">ИАФ.3</a> | Реализация в Ubuntu |
+|---|---|
+| <span class="co-ball">1</span> длина не менее 12 символов | `pwquality.conf`: `minlen = 12` |
+| <span class="co-ball">2</span> алфавит не менее 70 символов | `dcredit = ucredit = lcredit = ocredit = -1` |
+| <span class="co-ball">3</span> запрет повторного использования | `pwhistory.conf`: `remember = 5` |
+| <span class="co-ball">4</span> 5 неудач → блокировка на 15 минут | `faillock.conf`: `deny = 5`, `unlock_time = 900` |
+| <span class="co-ball">5</span> смена не реже чем раз в 90 дней | `chage -M 90 ossec-demo` |
+
+<div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10">
+Обязательные четыре класса задают алфавит <b>26 + 26 + 10 + спецсимволы</b>.
+Глубина истории 5 – выбранный для демонстрации параметр, а не отдельная норма ИАФ.3.
+</div>
+
+</div>
+<div>
+
+<TerminalCapture src="captures/09-faillock.txt" section="4" title="demo 10 · применённые параметры" fontSize="0.46rem">
+  <TCallout :line="2" :col="1" :span="11" :n="1" />
+  <TCallout :line="3" :col="1" :span="12" :rows="4" :n="2" />
+  <TCallout :line="9" :col="1" :span="12" :n="3" />
+  <TCallout :line="12" :col="1" :span="17" :rows="2" :n="4" />
+  <TCallout :line="16" :col="1" :span="51" :n="5" />
+</TerminalCapture>
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+<code>enforce_for_root</code> в обоих файлах не позволяет суперпользователю обойти
+требования к качеству и истории при смене чужого пароля.
+</div>
+
+</div>
+</div>
+
+<SrcRef>
+См. <code>demos/10-faillock.sh</code>. Срок смены задаётся для каждой учётной записи;
+для новых учётных записей используют <code>PASS_MAX_DAYS</code> в <code>/etc/login.defs</code>.
+</SrcRef>
+
+<Refs ids="fstec-md2026 man-pam-pwquality man-pam-pwhistory man-pam-faillock" />
+
+<style>
+.t-table { font-size: 0.68rem !important; }
+.t-table td, .t-table th { padding-top: 0.22em !important; padding-bottom: 0.22em !important; }
+</style>
+
+<!--
+Сопоставляем каждое требование ИАФ.3 с конкретным механизмом. Длина и алфавит –
+pwquality, повторы – pwhistory, блокировка – faillock, срок – chage. Все четыре
+класса обязательны: прописные и строчные буквы, цифры и спецсимволы; это даёт
+алфавит более 70 символов. Значение remember=5 выбрано для примера: документ
+запрещает повторное использование, но не задаёт здесь конкретную глубину. Срок
+90 дней применяем к существующей учётной записи через chage; для будущих –
+PASS_MAX_DAYS. Теперь проверим, как настроенная политика проявляется в диалоге.
+-->
+
+---
+
+# Демо 10: политика ФСТЭК – слабые пароли не проходят
+
+<div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-2 items-start">
+<div>
+
+<TerminalCapture src="captures/09-faillock.txt" section="5" title="demo 10 · passwd: длина, состав и история" fontSize="0.48rem">
+  <TCallout :line="5" :col="15" :span="42" :n="1" />
+  <TCallout :line="7" :col="15" :span="42" :n="2" />
+  <TCallout :line="10" :col="1" :span="37" :n="3" />
+  <TCallout :line="16" :col="1" :span="47" :n="4" />
+</TerminalCapture>
+
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<b>Читаем демонстрацию</b> (ввод пароля не экранируется, вводимые значения – в комментарии):
+<div class="mt-1 space-y-2">
+<div><span class="co-ball">1</span> <code>Buh2026!</code> короче 12 символов – отказ по <code>minlen</code></div>
+<div><span class="co-ball">2</span> <code>отчётбухгалтерии</code> достаточно длинный, но нет цифр, прописных и спецсимволов – отказ по первой непройденной проверке</div>
+<div><span class="co-ball">3</span> <code>Отчёт-Buh#2026</code> содержит все классы и имеет достаточную длину – принят</div>
+<div><span class="co-ball">4</span> после последующей смены вернуть <code>Отчёт-Buh#2026</code> нельзя – его хеш сохранён в истории <code>pam_pwhistory</code></div>
+</div>
+
+<v-click>
+
+<div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10">
+Проверка выполняется в <code>common-password</code>, поэтому одинаково действует
+на все службы, использующие общий стек смены пароля.
+</div>
+
+</v-click>
+
+</div>
+</div>
+
+<SrcRef>
+См. <code>demos/10-faillock.sh</code>.
+</SrcRef>
+
+<Refs ids="fstec-md2026 man-pam-pwquality man-pam-pwhistory" />
+
+<!--
+Первый пароль слишком короткий. Второй длинный, но состоит только из строчных
+букв; pwquality сообщает о первой непройденной проверке – отсутствии цифры.
+Третий удовлетворяет длине и всем классам, поэтому принят. Для проверки истории
+после этого пароль ещё раз меняют, а затем пытаются вернуть прежний:
+pam_pwhistory отклоняет его. Блокировку после пяти неудачных попыток мы только
+что наблюдали отдельно. Так четыре механизма закрывают разные требования одной
+политики; ни один из них не заменяет остальные.
 -->
 
 ---
