@@ -50,7 +50,7 @@ layout: default
 
 6. **Парольная политика** – `pam_pwquality`, `pam_pwhistory`, `pam_faillock`
 7. **Двухфакторная аутентификация** – TOTP, аппаратные ключи
-8. **PAM в собственных программах** – `libpam` API, программа `authprint`
+8. **PAM в собственных программах** – сценарии, `libpam` API, `authprint`, сравнение реализаций `login` и `passwd`, типичные ошибки
 9. **Разработка модуля PAM** – интерфейс модуля, `pam_math.so`
 10. **Реализация Linux-PAM** – структуры, разбор конфигурации, исполнение стека
 
@@ -6767,17 +6767,143 @@ layout: section
 ---
 
 # 8. PAM в собственных программах
-## Интерфейс приложения: libpam API и программа authprint
+
+<SectionTOC prefix="8" :current="1" :items="[
+  'Типовые сценарии и границы ответственности приложения',
+  'Транзакция PAM и функция диалога',
+  'Минимальное PAM-aware приложение: authprint',
+  'login: от getpass/crypt к жизненному циклу сеанса',
+  'passwd: смена пароля через pam_chauthtok',
+  'Типичные ошибки и ложные предположения',
+  'Контрольный список PAM-aware приложения',
+]" />
+
+---
+
+# Приложение определяет используемый интерфейс libpam
+
+<div>
+
+Не существует единого универсального сценария аутентификации и настройки окружения –
+конкретные правила и их последовательность определяются функциональными требованиями
+и логикой работы приложения (<Man p="pam(3)" />):
+
+</div>
+
+<div class="t-table text-xs mt-3">
+
+| Сценарий | Операции PAM | Ответственность приложения |
+|---|---|---|
+| Повторная аутентификация перед операцией: `sudo`, блокировка экрана | auth, account | решить, разрешена ли сама операция |
+| Вход в систему: консоль, display manager | auth, account, credentials, session | NSS, UID/GID, группы, терминал, запуск оболочки |
+| Смена пароля: `passwd` | passwd | определить вызывающего пользователя и целевую учётную запись, проверить полномочия |
+| Пользователь уже аутентифицирован другим протоколом: ключ SSH | account, credentials, session | корректно проверить внешний метод и связать его с пользователем |
+
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10 text-xs">
+Графический или сетевой интерфейс меняет <b>реализацию функции диалога</b>,
+но не интерфейс libpam: сообщения модулей преобразуются в элементы GUI или протокола.
+</div>
+
+<Refs ids="man-pam3 pam-adg man-pam-session" />
+
+<!--
+Открываем раздел не с сигнатур, а с выбора сценария. Для повторной проверки
+пользователя перед операцией достаточно auth и account; для полного входа нужны
+также credentials и session; passwd вызывает только password-стек. Если OpenSSH
+уже проверил ключ, pam_authenticate для этого метода не нужен, но account и
+session остаются. Последняя строка таблицы не означает, что PAM сам проверяет
+ключ: внешний метод целиком остаётся на стороне приложения. GUI и сетевые службы
+отличаются способом показа сообщений, поэтому используют собственную функцию
+диалога. Далее сначала разбираем общий API, затем минимальный authprint и две
+настоящие системные утилиты.
+-->
+
+---
+
+# Границы ответственности приложения
+
+<div>
+
+PAM не заменяет NSS, авторизацию операции и управление идентификаторами процесса.
+
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-3 text-sm">
+<div class="p-3 border border-slate-400/40 rounded">
+<b>Идентификационные данные – NSS</b><br/>
+<code>getpwnam</code>, <code>getpwuid</code>: UID, GID, домашний каталог, оболочка.
+Источник может быть локальным файлом или службой каталога через SSSD.
+</div>
+<div class="p-3 border border-slate-400/40 rounded">
+<b>Аутентификация и политика – PAM</b><br/>
+Модули проверяют аутентификатор, состояние учётной записи, ограничения входа
+и выполняют настройку окружения для нового сеанса.
+</div>
+<div class="p-3 border border-slate-400/40 rounded">
+<b>Разрешение на операцию – приложение</b><br/>
+PAM аутентифицирует пользователя, но не решает, какую команду ему можно выполнить
+или чей пароль изменить.
+</div>
+<div class="p-3 border border-slate-400/40 rounded">
+<b>Атрибуты процесса – приложение и ядро</b><br/>
+<code>initgroups</code>, <code>setgid</code>, <code>setuid</code>, <code>execve</code>
+остаются в коде программы входа.
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-4 text-xs">
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
+<code>sudo</code>: PAM аутентифицирует пользователя; <b>sudoers</b> разрешает или запрещает команду.
+</div>
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
+<code>login</code>: PAM проверяет вход; программа получает UID/GID через NSS и изменяет идентификаторы процесса.
+</div>
+</div>
+
+<Refs ids="pam-adg man-pam-session man-nsswitch" />
+
+<!--
+Четыре контура необходимо различать. NSS отвечает на вопрос «какие атрибуты у
+этого имени», PAM – «подтверждена ли личность и допустим ли вход по правилам
+службы», авторизация конкретной операции принадлежит приложению, а числовые
+идентификаторы процесса изменяют системные вызовы. Даже pam_setcred не заменяет
+initgroups и setuid: руководство прямо относит стандартные UID/GID к обязанностям
+приложения. Поэтому фраза «переведём программу на PAM» не означает удаление
+getpwnam или проверок полномочий. Примеры sudo и login будут подтверждены
+исходным кодом ниже.
+-->
+
+---
+layout: section
+---
+
+# 8. PAM в собственных программах
+
+<SectionTOC prefix="8" :current="2" :items="[
+  'Типовые сценарии и границы ответственности приложения',
+  'Транзакция PAM и функция диалога',
+  'Минимальное PAM-aware приложение: authprint',
+  'login: от getpass/crypt к жизненному циклу сеанса',
+  'passwd: смена пароля через pam_chauthtok',
+  'Типичные ошибки и ложные предположения',
+  'Контрольный список PAM-aware приложения',
+]" />
 
 ---
 
 # Жизненный цикл PAM-транзакции
 
-Приложение общается с PAM через **транзакцию**: контекст `pam_handle_t`
-создаётся `pam_start()`, живёт до `pam_end()` и передаётся в каждый вызов
+<div>
+
+Приложение выполняет вызовы функций libpam в рамках **транзакции**: контекст `pam_handle_t`
+создаётся `pam_start()`, живёт до уничтожения с помощью `pam_end()` и передаётся в каждый вызов
 (<Man p="pam(3)" />).
 
-<BlockFlow class="mt-3 mb-2" size="0.8em" :blocks="[
+</div>
+
+<BlockFlow class="mt-3 mb-2" size="0.72em" :blocks="[
   { head: 'pam_start()', mono: true, sub: 'служба, пользователь,\nфункция диалога' },
   { head: 'pam_authenticate()', mono: true, fill: 'accent', sub: 'стек auth:\nкто вы?' },
   { head: 'pam_acct_mgmt()', mono: true, fill: 'accent', sub: 'стек account:\nможно ли сейчас?' },
@@ -6793,7 +6919,7 @@ layout: section
 | `pam_setcred(pamh, flags)` | auth | выдать/отозвать «удостоверения» (группы, билеты Kerberos) |
 | `pam_acct_mgmt(pamh, flags)` | account | срок действия, ограничения доступа |
 | `pam_chauthtok(pamh, flags)` | password | смена аутентификатора |
-| <Man p="pam_open_session(3)" /> / `pam_close_session` | session | открыть и закрыть сеанс |
+| `pam_open_session(pamh, flags)` / <br/>`pam_close_session(pamh, flags)` | session | открыть и закрыть сеанс |
 
 </div>
 
@@ -6812,7 +6938,7 @@ authenticate + acct_mgmt.
 
 ---
 
-# Порядок вызовов приложения при входе
+# Порядок вызовов при входе в систему
 
 <div class="grid grid-cols-[1fr_1.1fr] gap-5 items-start">
 <div>
@@ -6840,27 +6966,28 @@ authenticate + acct_mgmt.
 
 <div class="p-2 border-l-4 border-teal-500 bg-teal-500/10">
 Последовательность <b>иллюстративна, а не обязательна</b>: приложение вправе опускать операции,
-менять порядок некоторых из них или аутентифицировать пользователя <b>другим протоколом</b>,
+менять порядок некоторых из них или аутентифицировать пользователя с помощью <b>другого протокола</b>,
 обращаясь к PAM только за account и session, – как OpenSSH при входе по ключу.
 </div>
 
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Каждый вызов исполняет <b>только свой стек</b>: правила auth не исполняются оттого, что открыт
-сеанс; стек password вызывается лишь при смене пароля – поэтому четыре стека службы
+Каждый вызов исполняет <b>только свой стек</b>: правила auth или session не исполняются во время вызова
+<code>pam_chauthtok()</code>, только password – четыре стека службы
 независимы и работают в разное время.
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-Код возврата <code>new_authtok_reqd</code> из стека account («пароль истёк») – не отказ: приложение
+Код возврата <code>new_authtok_reqd</code> из стека account («пароль истёк») – не отказ, однако и не
+безусловное разрешение продолжить работу: приложение
 обязано вызвать <code>pam_chauthtok</code> и лишь затем продолжить вход (<code>login</code>
-так и делает; раздел 4.1).
+так и делает; см. раздел 8.4).
 </div>
 
-<div class="opacity-80">
+</div>
+</div>
+
+<div class="mt-3 mb-2 opacity-80">
 Эту последовательность (без смены пароля) реализует программа <code>authprint</code> далее в разделе.
-</div>
-
-</div>
 </div>
 
 <Refs ids="man-pam3 man-pam-start man-pam-authenticate man-pam-session pam-adg" />
@@ -6913,7 +7040,7 @@ Linux-PAM v1.7.0:
 <div class="text-xs space-y-1.5">
 
 <div class="p-2 border border-slate-400/40 rounded">
-<span class="co-ball">1</span> <b><code>service_name</code></b> – имя службы: по нему libpam откроет
+<span class="co-ball">1</span> <b><code>service_name</code></b> – название службы: по нему libpam откроет
 <code>/etc/pam.d/&lt;имя&gt;</code> (раздел 2.2). Компонент пути запрещён;
 имя приводится к нижнему регистру. Нет файла – действует <code>other</code>.
 </div>
@@ -6922,13 +7049,13 @@ Linux-PAM v1.7.0:
 тогда модуль запросит имя через диалог (<Man p="pam_get_user(3)" />, раздел 9).
 </div>
 <div class="p-2 border border-slate-400/40 rounded">
-<span class="co-ball">3</span> <b><code>pam_conversation</code></b> – функция диалога: <b>обратный вызов</b>,
+<span class="co-ball">3</span> <b><code>pam_conversation</code></b> – функция диалога: <b>обратный вызов</b> (<i>callback</i>-функция),
 через который модули задают вопросы пользователю (следующий слайд).
 </div>
 <div class="p-2 border border-slate-400/40 rounded">
-<span class="co-ball">4</span> <b><code>pamh</code></b> – непрозрачный контекст транзакции; передаётся
+<span class="co-ball">4</span> <b><code>pamh</code></b> – непрозрачный (<i>opaque</i>) контекст транзакции; передаётся
 во все последующие вызовы. <Man p="pam_end(3)" /> получает итоговый статус –
-его видят модули при выгрузке.
+его видят модули при завершении работы.
 </div>
 
 </div>
@@ -6961,16 +7088,20 @@ Linux-PAM v1.7.0:
 
 # Диалог: struct pam_conv
 
-Модуль не читает терминал сам – **вопросы пользователю задаёт приложение**
-через функцию диалога (conversation function, <Man p="pam_conv(3)" />):
+<div>
+
+Общение с пользователем не выполняется модулями непосредственно – **вопросы пользователю задаёт приложение**
+через функцию диалога (_conversation function_, <Man p="pam_conv(3)" />):
+
+</div>
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
 
 <CodeSnippet src="snippets/pam_types-conv.h" title="security/_pam_types.h" tag="Linux-PAM 1.7.0" fontSize="0.5rem">
-  <TCallout :line="2" :col="5" :span="14" :n="1" />
+  <TCallout :line="2" :col="5" :rows="2" :span="16" :n="1" />
   <TCallout :line="7" :col="5" :span="11" :n="2" />
-  <TCallout :line="14" :col="5" :span="11" :n="3" />
+  <TCallout :line="14" :col="5" :rows="2" :span="59" :n="3" />
   <TCallout :line="16" :col="5" :span="18" :n="4" />
 </CodeSnippet>
 
@@ -7029,10 +7160,97 @@ libpam_misc делает ровно это; им и воспользуемся.
 
 ---
 
+# `PAM_AUTHTOK` позволяет следующему модулю не спрашивать пароль снова
+
+<div class="grid grid-cols-[1fr_1.2fr] gap-4 mt-2 items-start">
+<div>
+
+<CodeSnippet code="auth  required  pam_unix.so
+auth  required  pam_unix.so  use_first_pass" lang="text" title="учебный стек auth" tag="один пароль – два модуля" :numbers="false" fontSize="0.52rem" />
+
+<div class="mt-2 text-xs space-y-1">
+<div><span class="co-ball">1</span> первый модуль через <code>pam_get_authtok</code> инициирует диалог; libpam сохраняет ответ в элементе транзакции <code>PAM_AUTHTOK</code>;</div>
+<div><span class="co-ball">2</span> второй модуль вызывает <Man p="pam_get_authtok(3)" /> и получает <b>уже сохранённый</b> пароль – функция диалога повторно не вызывается.</div>
+</div>
+
+</div>
+<div>
+
+<BlockFlow class="mt-1" size="0.72em" :blocks="[
+  { head: 'pam_unix №1', mono: true, flex: 2, sub: 'PAM_AUTHTOK пуст' },
+  { head: 'conv()', mono: true, fill: 'accent', flex: 3.4, sub: 'PAM_PROMPT_ECHO_OFF\nприложение запрашивает пароль' },
+  { head: 'PAM_AUTHTOK', mono: true, fill: 'tint', flex: 2.2, sub: 'секрет сохранён\nв транзакции' },
+  { head: 'pam_unix №2', mono: true, flex: 1.7, sub: 'пароль получен из кеша\nбез повторного запроса' },
+]" :arrows="[true, true, true]" />
+
+<div class="t-table text-xs mt-3">
+
+| Аргумент следующего модуля | Поведение |
+|---|---|
+| `use_first_pass` | использовать только сохранённый пароль; если его нет – отказ без запроса ввода пароля |
+| `try_first_pass` | использовать сохранённый пароль; при его отсутствии разрешён запрос ввода пароля |
+
+</div>
+
+</div>
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+<b>Где вызывается <code>pam_get_authtok</code>:</b> это функция <code>libpam</code>, предназначенная
+для использования <b>внутри модулей PAM</b>, а не в прикладной программе. Приложение предоставляет
+функцию диалога <code>conv()</code>, через которую модуль получает ответ пользователя.
+</div>
+
+<div class="mt-1 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+Приложению не требуется (более того, запрещается) самостоятельно запрашивать и кешировать пароль «для всего стека».
+Механизм кеширования реализуют модули и <code>pam_get_authtok</code>; аргументы определяются
+<b>соглашением конкретных модулей</b>.
+</div>
+
+<Refs ids="man-pam-get-authtok man-pam-conv man-pam-unix" />
+
+<!--
+Этот слайд связывает функцию диалога приложения с передачей пароля между
+модулями. Первый pam_unix вызывает pam_get_authtok: кеш пуст, поэтому libpam
+через conv приложения задаёт PAM_PROMPT_ECHO_OFF, получает ответ и сохраняет
+PAM_AUTHTOK. Второй pam_unix снова вызывает pam_get_authtok, но теперь функция
+сразу возвращает указатель на сохранённый элемент; пользователь видит только
+один вопрос. use_first_pass запрещает следующему модулю спрашивать пароль, если
+кеш пуст. try_first_pass разрешает сначала взять сохранённое значение, а при его
+отсутствии – спросить. В Linux-PAM 1.7 pam_get_authtok по умолчанию использует
+существующий кеш, поэтому два pam_unix подряд задают один вопрос и без явного
+try_first_pass; это показано в разделе 3.3. Не обобщайте аргументы на любой
+сторонний модуль: поддержка опций – его собственная реализация. Главная ошибка
+разработчика приложения – попытка заранее прочитать пароль и передать его
+модулям в обход API.
+-->
+
+---
+layout: section
+---
+
+# 8. PAM в собственных программах
+
+<SectionTOC prefix="8" :current="3" :items="[
+  'Типовые сценарии и границы ответственности приложения',
+  'Транзакция PAM и функция диалога',
+  'Минимальное PAM-aware приложение: authprint',
+  'login: от getpass/crypt к жизненному циклу сеанса',
+  'passwd: смена пароля через pam_chauthtok',
+  'Типичные ошибки и ложные предположения',
+  'Контрольный список PAM-aware приложения',
+]" />
+
+---
+
 # authprint: приложение с парольной защитой
 
-Учебная программа `authprint` печатает строку **только после аутентификации** –
+<div>
+
+Демо-программа `authprint` печатает строку **только после аутентификации** –
 каркас любой «запароленной» операции (аналог проверки в `sudo`):
+
+</div>
 
 <div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -7048,32 +7266,33 @@ libpam_misc делает ровно это; им и воспользуемся.
 <div class="text-xs space-y-2">
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">1</span> <b>Функция диалога</b> – готовая <Man p="misc_conv(3)" />; второй член
-структуры – <code>appdata_ptr</code>, модулям он передаётся обратно
-в каждый вызов диалога.
+<span class="co-ball">1</span> <b>Функция диалога</b> – стандартная <Man p="misc_conv(3)" />; второй член
+структуры – <code>appdata_ptr</code> – хранит данные, передаваемые модулями обратно
+в приложение (в функцию диалога).
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
 <span class="co-ball">2</span> <b>Имя службы</b> по умолчанию – <code>authprint</code>; аргумент
 командной строки оставлен для учебных экспериментов со службами
-(демо 13) – в боевой программе имя фиксировано.
+(демо 13) – в реальных программах имя определено жёстко.
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">3</span> <b>Кого аутентифицируем:</b> владельца процесса – имя получаем
+<span class="co-ball">3</span> <b>Субъект аутентифиции:</b> пользователь, запустивший процесс – имя получаем
 по реальному UID (<code>getpwuid(getuid())</code>, лекция 2).
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">4</span> <Man p="pam_start(3)" /> связывает службу, пользователя и диалог
-в контекст <code>pamh</code>; при ошибке – текст через <Man p="pam_strerror(3)" />.
+<span class="co-ball">4</span> <Man p="pam_start(3)" /> создаёт контекст исполнения и инициирует PAM-сессию,
+служба, пользователь и диалоговая функция сохраняются в контексте <code>pamh</code>;
+в случае возникновения ошибки её код, возвращённый вызовом libpam, декодируется с помощью <Man p="pam_strerror(3)" />.
 </div>
 
 </div>
 </div>
 
 <SrcRef>
-Программа целиком – <code>assets/src/authprint.c</code>.
+Программа целиком – <code>src/authprint.c</code>.
 </SrcRef>
 
 <Refs ids="man-pam-start man-pam-conv pam-adg" />
@@ -7118,8 +7337,8 @@ pam_authenticated_printf из методички, переписана и про
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">3</span> <code>pam_strerror</code> переводит код возврата в текст
-(<Man p="pam_strerror(3)" />). Коды: <code>PAM_SUCCESS</code>,
+<span class="co-ball">3</span> <Man p="pam_strerror(3)" /> переводит код возврата в текст.
+Коды: <code>PAM_SUCCESS</code>,
 <code>PAM_AUTH_ERR</code>, <code>PAM_USER_UNKNOWN</code>,
 <code>PAM_PERM_DENIED</code>, <code>PAM_ACCT_EXPIRED</code>…
 </div>
@@ -7130,16 +7349,15 @@ pam_authenticated_printf из методички, переписана и про
 </div>
 
 <div class="p-2 border-l-4 border-red-500 bg-red-500/10">
-Диалог с пользователем – <b>внутри</b> <code>pam_authenticate</code>:
-приложение не видит пароль и не управляет числом вопросов –
-это определяют модули стека.
+Диалог происходит <b>внутри</b> <code>pam_authenticate</code>: <b>функция диалога приложения</b> получает
+ответ пользователя. Число вопросов определяют модули, а не приложение.
 </div>
 
 </div>
 </div>
 
 <SrcRef>
-Программа целиком – <code>assets/src/authprint.c</code>.
+Программа целиком – <code>src/authprint.c</code>.
 </SrcRef>
 
 <Refs ids="man-pam-authenticate man-pam-strerror pam-adg" />
@@ -7150,8 +7368,10 @@ auth – только здесь misc_conv получит от pam_unix вопр
 pam_acct_mgmt нельзя пропускать: верный пароль не означает действующую учётную
 запись – сроки и ограничения проверяет account-стек; забытый acct_mgmt – типовая
 ошибка самодельных PAM-приложений. pam_strerror даёт человекочитаемый текст
-кода. Красная карточка: приложение никогда не видит сам пароль – диалог идёт
-между модулем и функцией диалога; это сознательный дизайн.
+кода. Красная карточка уточняет границу: основная логика не может прочитать
+PAM_AUTHTOK через pam_get_item, однако функция диалога – код приложения – получает
+введённый пароль в pam_response и передаёт его модулю. Поэтому диалог должен
+бережно обращаться с секретом; число вопросов приложению неизвестно.
 -->
 
 ---
@@ -7177,27 +7397,27 @@ pam_acct_mgmt нельзя пропускать: верный пароль не 
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
-<div><span class="co-ball">1</span> сборка: заголовки из пакета <code>libpam0g-dev</code>, компоновка с <code>-lpam -lpam_misc</code></div>
-<div><span class="co-ball">2</span> файла <code>/etc/pam.d/authprint</code> ещё нет – применяются правила службы <code>other</code> (раздел 2.2): обычный пароль</div>
+<div><span class="co-ball">1</span> компоновка с <code>-lpam -lpam_misc</code></div>
+<div><span class="co-ball">2</span> вызов указания названия службы через аргумент, файла <code>/etc/pam.d/authprint</code> ещё нет – применяются правила службы <code>other</code> (раздел 2.2)</div>
 <div><span class="co-ball">3</span> пароль верен → <Man p="pam_authenticate(3)" /> и <Man p="pam_acct_mgmt(3)" /> вернули <code>PAM_SUCCESS</code> – строка напечатана</div>
 <div><span class="co-ball">4</span> неверный пароль → <code>PAM_AUTH_ERR</code>; текст дал <Man p="pam_strerror(3)" /></div>
+</div>
+
+</div>
 </div>
 
 <v-click>
 
 <div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10">
 <b>Вывод:</b> ~50 строк кода – и программа получает «настоящую» парольную
-проверку: с <code>/etc/shadow</code> работает <Man p="pam_unix(8)" /> (его
+проверку: с <code>/etc/shadow</code> работает <Man p="pam_unix(8)" /> (+ его
 SGID-помощник <Man p="unix_chkpwd(8)" />), а не наш код.
 </div>
 
 </v-click>
 
-</div>
-</div>
-
 <SrcRef>
-См. <code>demos/12-authprint.sh</code>; исходный код – <code>assets/src/authprint.c</code>.
+См. <code>demos/12-authprint.sh</code>; исходный код – <code>src/authprint.c</code>.
 </SrcRef>
 
 <!--
@@ -7212,7 +7432,7 @@ pam_unix через свой SGID-помощник unix_chkpwd; программ
 
 ---
 
-# Демо 12: собственная служба authprint
+# Демо 12: собственный сценарий authprint
 
 <div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-1 items-start">
 <div>
@@ -7221,7 +7441,7 @@ pam_unix через свой SGID-помощник unix_chkpwd; программ
   <TCallout :line="3" :col="37" :span="58" :n="1" />
   <TCallout :line="4" :col="1" :span="20" :n="2" />
   <TCallout :line="13" :col="1" :span="40" :n="3" />
-  <TCallout :line="16" :col="55" :span="18" :n="4" />
+  <TCallout :line="16" :col="55" :span="40" :n="4" />
 </TerminalCapture>
 
 </div>
@@ -7234,6 +7454,9 @@ pam_unix через свой SGID-помощник unix_chkpwd; программ
 <div><span class="co-ball">4</span> отказ записан в syslog: видно модуль, службу и тип стека</div>
 </div>
 
+</div>
+</div>
+
 <v-click>
 
 <div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10">
@@ -7243,9 +7466,6 @@ login и sshd: ей можно назначить любой стек – спи
 </div>
 
 </v-click>
-
-</div>
-</div>
 
 <SrcRef>
 См. <code>demos/12-authprint.sh</code>.
@@ -7259,6 +7479,655 @@ login и sshd: ей можно назначить любой стек – спи
 Теперь программа - полноправный гражданин PAM: администратор может добавить ей
 TOTP из раздела 7 одной строкой. Это и есть смысл использования libpam вместо
 самодельной проверки пароля.
+-->
+
+---
+
+# `authprint` – приложение с повторной аутентификацией
+
+<div>
+
+`authprint` демонстрирует повторную аутентификацию – всего лишь один из возможных сценариев.
+
+</div>
+
+<div class="grid grid-cols-3 gap-3 mt-3 text-xs">
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>Служба и конфигурация</b><br/><br/>
+В приложениях название службы фиксировано, а файл службы устанавливается
+вместе с ней. Отсутствие файла означает переход к <code>other</code>, а не отмену
+проверки и не гарантированный отказ.
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>Кого проверяет pam_unix</b><br/><br/>
+Непривилегированный процесс использует <Man p="unix_chkpwd(8)" /> – помощник
+предназначен для проверки <b>текущего пользователя</b>. Проверка произвольной
+учётной записи – отдельная привилегированная задача.
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>Что остаётся за приложением</b><br/><br/>
+<code>authprint</code> не открывает сеанс и не меняет UID/GID: он лишь разрешает
+печать после auth и account. Например, для входа в систему от имени дургого
+пользователя потребовались бы session, NSS и настройка процесса.
+</div>
+</div>
+
+<div class="mt-4 p-3 border-l-4 border-teal-500 bg-teal-500/10 text-sm">
+<b>Вывод:</b> минимальный пример показывает интерфейс, но не является полноценным
+шаблоном приложения. В ходе разработки сначала определяются сценарии, затем – необходимые
+стеки и операции, выполняемые в самом приложении.
+</div>
+
+<Refs ids="man-pam-start man-pam-session man-unix-chkpwd pam-adg" />
+
+<!--
+Три ограничения учебного примера. Первое: выбор службы аргументом оставлен только
+для демонстраций; реальная программа использует постоянное имя и устанавливает
+собственную политику. На Ubuntu отсутствие файла приводит к common-* через other,
+в консервативной конфигурации – к отказу, поэтому нельзя полагаться на конкретный
+результат. Второе: pam_unix не даёт непривилегированной программе универсального
+оракула для проверки чужих паролей; unix_chkpwd проверяет текущего пользователя,
+а root может проверять другие записи. Третье: authprint не создаёт сеанс и не
+изменяет идентификаторы процесса. Следующие два примера показывают, как эти
+обязанности распределены в настоящих login и passwd.
+-->
+
+---
+layout: section
+---
+
+# 8. PAM в собственных программах
+
+<SectionTOC prefix="8" :current="4" :items="[
+  'Типовые сценарии и границы ответственности приложения',
+  'Транзакция PAM и функция диалога',
+  'Минимальное PAM-aware приложение: authprint',
+  'login: от getpass/crypt к жизненному циклу сеанса',
+  'passwd: смена пароля через pam_chauthtok',
+  'Типичные ошибки и ложные предположения',
+  'Контрольный список PAM-aware приложения',
+]" />
+
+---
+
+# Классический `login` читал и вычислял хеш с помощью функций libc / libcrypt
+
+<div>
+
+Вспомним реализацию из **shadow 4.17.4**, разобранную в лекции 2, раздел 5.4
+(версия сборки без PAM):
+
+</div>
+
+<BlockFlow class="mt-4" size="0.82em" :blocks="[
+  { head: 'getpwnam', mono: true, sub: 'запись passwd\nпо имени' },
+  { head: 'getspnam', mono: true, sub: 'хеш и политика\nиз shadow' },
+  { head: 'agetpass', mono: true, fill: 'accent', sub: 'пароль\nбез эха' },
+  { head: 'crypt', mono: true, fill: 'accent', sub: 'хеширование\nс хранимой солью' },
+  { head: 'strcmp', mono: true, sub: 'сравнение\nрезультата и хеша' },
+]" :arrows="[true, true, true, true]" />
+
+<div class="grid grid-cols-3 gap-3 mt-4 text-xs">
+<div class="p-2 border border-slate-400/40 rounded">
+До проверки обрабатываются <code>!</code>, <code>*</code> и пустое поле пароля;
+блокировка и беспарольный вход – логика приложения.
+</div>
+<div class="p-2 border border-slate-400/40 rounded">
+Даже при неизвестном имени диалог продолжается: различие в поведении не должно
+облегчать перечисление пользователей.
+</div>
+<div class="p-2 border border-slate-400/40 rounded">
+После проверки <code>login</code> настраивает группы, UID/GID, окружение,
+терминал и запускает оболочку.
+</div>
+</div>
+
+<Refs ids="shadow-src pam-adg" />
+
+<!--
+Это краткое напоминание, а не повтор лекции 2. Классическая ветвь shadow сама
+находит passwd- и shadow-записи, запрашивает пароль, вызывает crypt и сравнивает
+строки. Отдельно обрабатываются маркеры блокировки и пустой хеш; диалог при
+неизвестном имени продолжается против перечисления пользователей. Важно сохранить
+полную картину: проверка пароля – лишь середина login, после неё следует большая
+работа с процессом. Сейчас сопоставим эту реализацию с PAM-only login из
+util-linux, установленным в Ubuntu 26.04.
+-->
+
+---
+
+# `login` передаёт в PAM название службы и контекст входа
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/login-pam-start.c" title="login-utils/login.c · init_loginpam" tag="util-linux 2.41.2" fontSize="0.43rem">
+  <TCallout :line="10" :col="14" :rows="2" :span="44" :n="1" />
+  <TCallout :line="13" :col="14" :span="45" :n="2" />
+  <TCallout :line="17" :col="22" :span="43" :n="3" />
+  <TCallout :line="20" :col="14" :span="62" :n="3" />
+  <TCallout :line="25" :col="9" :span="21" :n="4" />
+</CodeSnippet>
+
+</div>
+<div class="text-xs space-y-2">
+
+<div><span class="co-ball">1</span> <code>pam_start</code> выбирает название службы
+<code>login</code> или <code>remote</code>; диалоговая функция – <code>misc_conv</code></div>
+<div><span class="co-ball">2</span> <code>PAM_RHOST</code> – удалённый источник,
+если он известен; его используют правила доступа и журналирование</div>
+<div><span class="co-ball">3</span> <code>PAM_TTY</code> – терминал входа;
+<code>PAM_USER_PROMPT</code> ниже задаёт локализованное приглашение</div>
+<div><span class="co-ball">4</span> исходное имя больше не используется напрямую:
+после вызовов PAM программа получит окончательный <code>PAM_USER</code></div>
+
+<div class="p-2 border-l-4 border-teal-500 bg-teal-500/10">
+В демо-программе <code>authprint</code> работа с контекстом не выполняется, так как он локален;
+сетевая или терминальная служба должна передать известные ей атрибуты соединения.
+</div>
+
+</div>
+</div>
+
+<SrcRef>util-linux 2.41.2: <a href="https://github.com/util-linux/util-linux/blob/v2.41.2/login-utils/login.c#L889">login-utils/login.c#L889</a>.</SrcRef>
+<Refs ids="util-linux-login-src man-pam-start man-pam-set-item" />
+
+<!--
+В PAM-only login из util-linux инициализация сложнее, чем в authprint. Имя службы
+зависит от локального или удалённого режима, но не от произвольного ввода. Через
+pam_set_item передаются RHOST, TTY и приглашение имени пользователя: эти данные
+нужны pam_access, pam_time, pam_securetty и журналированию. Каждый результат
+проверяется. После pam_start исходное cxt.username обнуляют: далее приложение
+обязано следовать значению PAM_USER, которое может быть получено или изменено
+модулями. Это первый пример производственного контекста вокруг минимального API.
+-->
+
+---
+
+# `login`: за стеком auth следует исполнение стека account
+
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/login-pam-auth.c" title="login.c · loginpam_auth" tag="auth" fontSize="0.43rem">
+  <TCallout :line="1" :col="14" :span="25" :n="1" />
+  <TCallout :line="3" :col="9" :span="34" :n="2" />
+</CodeSnippet>
+
+<div class="mt-1 text-xs space-y-1">
+<div><span class="co-ball">1</span> пароль и другие факторы проверяет стек auth</div>
+<div><span class="co-ball">2</span> повторные попытки и их предел задаёт приложение;
+при новом имени оно сбрасывает <code>PAM_USER</code></div>
+</div>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/login-pam-acct.c" title="login.c · loginpam_acct" tag="account → password" fontSize="0.43rem">
+  <TCallout :line="1" :col="14" :span="23" :n="3" />
+  <TCallout :line="3" :col="9" :rows="2" :span="61" :n="4" />
+  <TCallout :line="9" :col="14" :span="44" :n="5" />
+</CodeSnippet>
+
+<div class="mt-1 text-xs space-y-1">
+<div><span class="co-ball">3</span> account проверяется после успешной аутентификации</div>
+<div><span class="co-ball">4</span> истёкший пароль → <code>pam_chauthtok</code>
+с <code>PAM_CHANGE_EXPIRED_AUTHTOK</code></div>
+<div><span class="co-ball">5</span> имя пользователя забирается из контекста PAM: <code>loginpam_get_username</code> вызывает
+<code>pam_get_item(PAM_USER)</code>; это необоходимо, так как изначально введённое имя могло быть ошибочным – в этом случае модуль запрашивает имя повторно</div>
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+Указатель, возвращённый <code>pam_get_item</code>, принадлежит PAM: его нельзя
+изменять или освобождать.
+</div>
+
+</div>
+</div>
+
+<SrcRef>util-linux 2.41.2: <a href="https://github.com/util-linux/util-linux/blob/v2.41.2/login-utils/login.c#L839">login.c#L839</a>, <a href="https://github.com/util-linux/util-linux/blob/v2.41.2/login-utils/login.c#L935">#L935</a>, <a href="https://github.com/util-linux/util-linux/blob/v2.41.2/login-utils/login.c#L1021">#L1021</a>.</SrcRef>
+<Refs ids="util-linux-login-src man-pam-authenticate man-pam-get-item man-pam-session" />
+
+<!--
+Слева auth: pam_authenticate выполняет стек, а приложение организует ограниченное
+число повторов. При PAM_USER_UNKNOWN имя сбрасывается, сообщения снаружи остаются
+общими – это продолжает тему перечисления пользователей из лекции 2. Справа после
+auth обязательно вызывается account. PAM_NEW_AUTHTOK_REQD не является успехом для
+входа: login вызывает pam_chauthtok с флагом смены только истёкшего пароля. Затем
+через обёртку loginpam_get_username читается фактический PAM_USER. Модуль мог
+спросить имя или отобразить его на другую учётную запись, поэтому нельзя продолжать
+с исходной строкой. Значение pam_get_item принадлежит библиотеке и живёт до конца
+транзакции; при долгом использовании приложение копирует строку.
+-->
+
+---
+
+# `login`: PAM управляет сеансом, но не UID/GID процесса
+
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/login-pam-session.c" title="login.c · loginpam_session" tag="credentials + session" fontSize="0.42rem">
+  <TCallout :line="6" :col="14" :span="38" :n="1" />
+  <TCallout :line="10" :col="14" :span="52" :n="2" />
+  <TCallout :line="18" :col="17" :span="27" :n="3" />
+</CodeSnippet>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/login-pam-main.c" title="login.c · main" tag="приложение" fontSize="0.42rem">
+  <TCallout :line="9" :col="19" :span="37" :n="4" />
+  <TCallout :line="11" :col="41" :rows="2" :span="51" :n="5" />
+  <TCallout :line="16" :col="12" :span="40" :n="6" />
+  <TCallout :line="21" :col="12" :span="40" :n="6" />
+</CodeSnippet>
+
+</div>
+</div>
+
+<div class="grid grid-cols-3 gap-x-4 gap-y-1 mt-2 text-xs">
+<div><span class="co-ball">1</span> сначала устанавливаются удостоверения PAM</div>
+<div><span class="co-ball">2</span> затем открывается сеанс; ошибка не игнорируется</div>
+<div><span class="co-ball">3</span> при ошибке последующего шага сеанс закрывается</div>
+<div><span class="co-ball">4</span> NSS всё ещё даёт запись пользователя</div>
+<div><span class="co-ball">5</span> стандартные группы инициализирует приложение</div>
+<div><span class="co-ball">6</span> <code>setgid</code>/<code>setuid</code> выполняет приложение</div>
+</div>
+
+<SrcRef>util-linux 2.41.2: <a href="https://github.com/util-linux/util-linux/blob/v2.41.2/login-utils/login.c#L1064">login.c#L1064</a>, <a href="https://github.com/util-linux/util-linux/blob/v2.41.2/login-utils/login.c#L1448">#L1448</a>.</SrcRef>
+<Refs ids="util-linux-login-src man-pam-session pam-adg" />
+
+<!--
+Слева полный PAM-сеанс: establish credentials, open session, reinitialize
+credentials. Ветви ошибок отзывают удостоверения или закрывают уже открытый сеанс.
+Родитель позже ждёт завершения оболочки и выполняет close/delete – в сокращённый
+фрагмент это не вошло. Справа видно, что PAM не заменил системную часть: даже при
+login -f account вызывается; xgetpwnam получает UID/GID, дом и оболочку через NSS;
+initgroups формирует вторичные группы до pam_setcred; setgid и setuid изменяет
+само приложение. Поэтому успешный PAM-стек не означает, что процесс уже работает
+от имени пользователя.
+-->
+
+---
+
+# Переход `login` на PAM перемещает точку конфигурации политики
+
+<div class="t-table text-xs mt-2">
+
+| Критерий | Классическая версия shadow | PAM-only `login` util-linux |
+|---|---|---|
+| Учётная запись, UID/GID, дом, оболочка | `getpwnam` | остаётся `getpwnam`/NSS |
+| Диалог | `agetpass` в коде проверки | `misc_conv`, вызываемый модулями |
+| Проверка пароля | `getspnam` → `crypt` → `strcmp` | `pam_authenticate` → настроенные модули |
+| Состояние учётной записи | проверки в приложении | `pam_acct_mgmt` |
+| Истёкший пароль | логика приложения | `pam_chauthtok(pamh, PAM_CHANGE_EXPIRED_AUTHTOK)` |
+| Удостоверения и сеанс | преимущественно код приложения | `pam_setcred`, `pam_open_session`/`close` |
+| Группы, UID/GID процесса, запуск оболочки | приложение | остаются в приложении |
+| Основная политика входа | код и `login.defs` | `/etc/pam.d/login` + остальная конфигурация системы |
+
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10 text-sm">
+PAM устраняет <b>необходимость выполнять аутентификацию самостоятельно</b> и делает политику
+настраиваемой; идентификационные данные, полномочия операции и жизненный цикл
+процесса по-прежнему должны быть реализованы в коде приложения.
+</div>
+
+<Refs ids="shadow-src util-linux-login-src pam-adg" />
+
+<!--
+Сравнение проводим по одинаковым критериям. Главное различие – место проверки
+пароля и политики: непосредственные getspnam/crypt заменены вызовами стеков.
+Главное сходство – NSS и процессные атрибуты остались. Нельзя сказать, что PAM
+«заменяет login.defs» целиком: util-linux продолжает читать параметры терминала,
+повторов, окружения и другие настройки. Нельзя и свести переход к одной строке:
+полный login реализует account, смену истёкшего пароля, credentials и session.
+-->
+
+---
+layout: section
+---
+
+# 8. PAM в собственных программах
+
+<SectionTOC prefix="8" :current="5" :items="[
+  'Типовые сценарии и границы ответственности приложения',
+  'Транзакция PAM и функция диалога',
+  'Минимальное PAM-aware приложение: authprint',
+  'login: от getpass/crypt к жизненному циклу сеанса',
+  'passwd: смена пароля через pam_chauthtok',
+  'Типичные ошибки и ложные предположения',
+  'Контрольный список PAM-aware приложения',
+]" />
+
+---
+
+# Классический `passwd` сочетал проверку полномочий и запись нового хеша
+
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10 text-sm">
+Сначала утилита определяет вызывающего по <b>реальному UID</b>: setuid-бит даёт
+euid 0 для записи, но не делает вызывающего суперпользователем. Не-root может
+менять только собственный пароль (лекция 2, раздел 5.4).
+</div>
+
+<BlockFlow class="mt-4" size="0.8em" :blocks="[
+  { head: 'старое значение', mono: false, sub: 'getspnam\nхранимый хеш' },
+  { head: 'проверка старого', mono: false, fill: 'accent', sub: 'agetpass + crypt\nтолько для не-root' },
+  { head: 'новая соль', mono: false, fill: 'accent', sub: 'алгоритм и параметры\nиз login.defs' },
+  { head: 'новый хеш', mono: false, sub: 'crypt пароля\nс новой солью' },
+  { head: 'update_shadow', mono: true, sub: 'sp_pwdp\nsp_lstchg = сегодня' },
+]" :arrows="[true, true, true, true]" />
+
+<div class="grid grid-cols-2 gap-3 mt-4 text-xs">
+<div class="p-2 border border-slate-400/40 rounded">
+Прежняя соль нужна для <b>проверки старого пароля</b>; новый хеш строится с
+независимо сгенерированной солью.
+</div>
+<div class="p-2 border border-slate-400/40 rounded">
+Проверка целевого пользователя по реальному UID и setuid-запись относятся к приложению – они нужны
+и в PAM-сборке.
+</div>
+</div>
+
+<Refs ids="shadow-src pam-adg" />
+
+<!--
+Напоминаем две разные стороны passwd. Авторизация: getuid определяет вызывающего,
+не-root работает только со своей записью, хотя euid уже равен нулю. Механика смены:
+не-root подтверждает старый пароль через crypt с хранимой солью; затем создаётся
+новая соль, новый хеш, обновляются sp_pwdp и дата sp_lstchg. В PAM-сборке вторая
+часть делегируется password-стеку, а первая остаётся. Это другой сценарий, чем
+login: не нужно создавать сеанс или запускать процесс пользователя.
+-->
+
+---
+
+# PAM-aware `passwd` вызывает только password-стек
+
+<div class="grid grid-cols-[0.9fr_1.1fr] gap-3 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/passwd-pam-chauthtok.c" title="lib/pam_pass.c · do_pam_passwd" tag="shadow 4.17.4" fontSize="0.42rem">
+  <TCallout :line="10" :col="17" :span="35" :n="2" />
+  <TCallout :line="12" :col="15" :span="41" :n="3" />
+  <TCallout :line="19" :col="15" :span="28" :n="4" />
+  <TCallout :line="28" :col="9" :span="35" :n="5" />
+</CodeSnippet>
+
+<!-- <div class="mt-1 text-xs">
+<span class="co-ball">1</span> обычная интерактивная смена передана
+<code>do_pam_passwd</code>; отдельная ветвь <code>--stdin</code> использует
+неинтерактивную функцию диалога.
+</div> -->
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/passwd-pam-main.c" title="src/passwd.c · main" tag="shadow 4.17.4" fontSize="0.42rem">
+  <TCallout :line="14" :col="25" :span="33" :n="1" />
+</CodeSnippet>
+
+<div class="gap-3 mt-2 text-xs">
+<span class="co-ball">1</span> обычная интерактивная смена передана
+<code>do_pam_passwd</code>; отдельная ветвь <code>--stdin</code> использует
+неинтерактивную функцию диалога.
+<div><span class="co-ball">2</span> флаги: тихий режим или смена только истёкшего пароля</div>
+<div><span class="co-ball">3</span> служба <code>passwd</code>, целевой пользователь, диалог</div>
+<div><span class="co-ball">4</span> весь цикл смены выполняет password-стек</div>
+<div><span class="co-ball">5</span> транзакция завершается при успехе или ошибке</div>
+</div>
+
+</div>
+</div>
+
+<SrcRef>shadow 4.17.4: <a href="https://github.com/shadow-maint/shadow/blob/4.17.4/src/passwd.c#L1083">src/passwd.c#L1083</a>, <a href="https://github.com/shadow-maint/shadow/blob/4.17.4/lib/pam_pass.c#L28">lib/pam_pass.c#L28</a>.</SrcRef>
+<Refs ids="shadow-src man-pam-session man-pam-conv" />
+
+<!--
+В main PAM-ветвь вызывается до классического update_shadow. Для обычного диалога
+do_pam_passwd формирует flags, запускает службу passwd и вызывает pam_chauthtok.
+При --stdin используется другая conversation-функция, которая возвращает заранее
+полученную строку вместо чтения терминала; это подтверждает, что именно приложение
+адаптирует диалог к интерфейсу. Во время pam_chauthtok модули сами запрашивают
+старый и новый пароли, проверяют политику и обновляют хранилище. Отдельный вызов
+pam_authenticate не нужен. Все ошибки приводят к сообщению password unchanged и
+pam_end.
+-->
+
+---
+
+# В `passwd` PAM заменяет механику смены пароля, но не проверку целевого пользователя
+
+<div class="t-table text-xs mt-2">
+
+| Критерий | Классическая версия | PAM-aware версия |
+|---|---|---|
+| Кто вызывает | реальный UID | остаётся реальный UID |
+| Можно ли менять чужой пароль | проверка в `passwd` | остаётся проверкой в `passwd` |
+| Старый пароль | `agetpass` + `crypt` | запрашивают модули через диалог |
+| Качество и история нового пароля | код утилиты и локальные правила | `pam_pwquality`, `pam_pwhistory`, другие модули стека |
+| Новый хеш и запись | новая соль, `crypt`, `update_shadow` | реализация модулей, например `pam_unix` |
+| Другие хранилища | требуют отдельной реализации | определяются конфигурацией службы |
+| session и credentials | не требуются | также не вызываются |
+
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-red-500 bg-red-500/10 text-sm">
+Перед <code>pam_chauthtok</code> <b>не нужен</b> <code>pam_authenticate</code>:
+password-стек сам получает старый и новый аутентификаторы. Успех означает успех
+настроенного стека, а не обязательно непосредственную запись в <code>/etc/shadow</code>.
+</div>
+
+<Refs ids="shadow-src man-pam-session man-pam-pwquality man-pam-pwhistory" />
+
+<!--
+Сравнение passwd подчёркивает смену ответственности за механику. PAM-модули
+получают старый пароль, применяют pwquality и pwhistory, вычисляют новый хеш и
+обновляют выбранное хранилище. Приложение по-прежнему определяет вызывающего по
+ruid и проверяет цель; setuid остаётся необходимым для локальной записи. Отдельная
+аутентификация перед chauthtok была бы другим стеком и лишним диалогом. Наконец,
+успешный password-стек может обслуживать не только локальный shadow: не следует
+отождествлять API PAM с конкретным файлом.
+-->
+
+---
+layout: section
+---
+
+# 8. PAM в собственных программах
+
+<SectionTOC prefix="8" :current="6" :items="[
+  'Типовые сценарии и границы ответственности приложения',
+  'Транзакция PAM и функция диалога',
+  'Минимальное PAM-aware приложение: authprint',
+  'login: от getpass/crypt к жизненному циклу сеанса',
+  'passwd: смена пароля через pam_chauthtok',
+  'Типичные ошибки и ложные предположения',
+  'Контрольный список PAM-aware приложения',
+]" />
+
+---
+
+# Ошибки в последовательности вызовов пропускают политику или действия сеанса
+
+<div class="t-table text-xs mt-2">
+
+| Ошибка | Последствие | Правильное действие |
+|---|---|---|
+| Вызван только `pam_authenticate` | не проверены срок действия и ограничения account | перед предоставлением службы вызвать `pam_acct_mgmt` |
+| `PAM_NEW_AUTHTOK_REQD` принят за успех | вход с истёкшим паролем без его смены | вызвать `pam_chauthtok`; если это невозможно – отказать |
+| `PAM_NEW_AUTHTOK_REQD` принят за обычный отказ | пользователь не получает требуемую смену пароля | выполнить сценарий смены |
+| Открыт сеанс без пути закрытия | не выполняются журналирование и действия модулей при выходе | парные `pam_open_session`/`pam_close_session`, отзыв credentials |
+| Все стеки вызываются «на всякий случай» | лишние диалоги и побочные действия | выполнять вызовы по сценарию |
+
+</div>
+
+<Refs ids="man-pam-authenticate man-pam-session pam-adg" />
+
+<!--
+Первый класс ошибок – механическое копирование или урезание последовательности.
+auth без account пропускает политику. NEW_AUTHTOK_REQD требует отдельной ветви:
+login меняет пароль, а программа, не умеющая этого, обязана отказать. Для session
+нужны парные действия, включая аварийные пути после частично выполненной
+инициализации. Обратная ошибка – вызывать всё: passwd показывает, что session и
+credentials не относятся к его задаче. Поэтому контрольный список начинается со
+сценария, а не с универсального листинга.
+-->
+
+---
+
+# PAM не изменяет UID/GID процесса и не авторизует операцию
+
+<div class="t-table text-xs mt-2">
+
+| Ошибка | Что происходит на самом деле |
+|---|---|
+| «`PAM_SUCCESS` разрешает любую операцию» | успех относится к вызванному стеку; команду, ресурс и цель проверяет приложение |
+| «После PAM процесс уже имеет UID пользователя» | `initgroups`, `setgid`, `setuid` и запуск программы выполняет приложение |
+| «PAM заменяет NSS» | UID/GID, переход в домашнюю директорию и оболочку приложение получает через `getpwnam` (NSS) |
+| «Можно использовать исходное имя после auth» | модуль мог запросить или отобразить его; читается окончательный `PAM_USER` |
+| «Непривилегированная программа может проверить пароль любого пользователя» | `pam_unix` через `unix_chkpwd` предназначен для текущего пользователя; общий вход требует соответствующих привилегий |
+
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+Для долгого хранения <code>PAM_USER</code> приложение копирует строку: указатель
+<code>pam_get_item</code> принадлежит PAM и становится недействительным после
+<code>pam_end</code>.
+</div>
+
+<Refs ids="pam-adg man-pam-get-item man-pam-session man-unix-chkpwd" />
+
+<!--
+Второй класс – смешение четырёх понятий из начала раздела. Аутентификация не
+равна авторизации команды; PAM_SUCCESS не изменяет credentials процесса; NSS не
+становится частью PAM. Окончательный PAM_USER обязательно читается после вызовов,
+а указатели на элементы принадлежат библиотеке. Наконец, возможность authprint
+проверить текущего пользователя без root не означает возможность перебирать чужие
+пароли: unix_chkpwd ограничивает непривилегированный вызов. Для общего login
+приложение работает с необходимыми привилегиями и затем их сбрасывает.
+-->
+
+---
+
+# Функция диалога работает с секретами и не знает стек заранее
+
+<div class="t-table text-xs mt-2">
+
+| Ошибка | Почему это неверно |
+|---|---|
+| Ожидать ровно один вопрос «Password:» | модули могут запросить имя, пароль, второй фактор и выдать сообщения; число вызовов и сообщений заранее неизвестно |
+| Заранее читать пароль, чтобы самому передать его модулям | лишняя копия секрета и подмена диалога; модули должны вызывать диалоговую функцию сами |
+| Считать, что приложение никогда не видит пароль | диалоговая функция предоставляется приложением и получает ответ в `pam_response`; основная логика лишь не читает `PAM_AUTHTOK` через API |
+| Печатать ответы или включать эхо для `PAM_PROMPT_ECHO_OFF` | раскрытие пароля или одноразового кода |
+| Использовать `misc_conv` для GUI или сетевого протокола | это терминальный помощник; приложение должно преобразовать сообщения к своему интерфейсу |
+
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10 text-xs">
+Повторный вопрос следующему модулю обычно не нужен: <code>pam_get_authtok</code>
+возвращает кешированный <code>PAM_AUTHTOK</code>; <code>use_first_pass</code>
+запрещает новый вопрос, <code>try_first_pass</code> разрешает его при пустом кеше.
+</div>
+
+<Refs ids="man-pam-conv man-pam-get-authtok pam-adg" />
+
+<!--
+Третий класс ошибок относится к границе приложения и модуля. Приложение не
+управляет числом вопросов и не должно заранее читать пароль «для PAM». Если секрет
+уже получен по собственному неинтерактивному протоколу, его всё равно передают
+модулям через conversation – так работает passwd --stdin. Первый интерактивный
+модуль сам вызывает conversation; ответ сохраняется в PAM_AUTHTOK, а следующий
+может получить его через pam_get_authtok. Это и есть сценарий одного пароля для
+нескольких модулей. Но conversation остаётся кодом приложения и обрабатывает
+секрет: никакого журнала ответов, корректные массивы resp, скрытие ввода. При
+ошибке функция освобождает уже выделенные ответы; после успешного возврата память
+освобождает вызывающая сторона PAM. misc_conv уместен только для терминала.
+-->
+
+---
+
+# Конфигурация и ошибки должны приводить к отказу, а не к обходу PAM
+
+<div class="t-table text-xs mt-2">
+
+| Ошибка | Безопасное правило |
+|---|---|
+| Имя службы берётся из `argv[0]` или ввода пользователя | зафиксировать имя в коде: иначе вызывающий выбирает более слабую политику |
+| Собственный файл службы не установлен | помнить о fallback на `other`; установить и проверить явную конфигурацию |
+| Ошибка модуля или недоступность хранилища трактуется как «войти без PAM» | отказать: ошибка инфраструктуры не является успешной аутентификацией |
+| Проверяется код возврата только `pam_authenticate` | проверять код каждого вызова, включая `pam_set_item`, session и `pam_end` |
+| Не на всех путях вызывается `pam_end` | завершать каждую начатую транзакцию и передавать итоговый статус |
+| Подробный код ошибки показывается удалённому клиенту | снаружи – общее сообщение; подробности – в журнал без паролей и ответов |
+
+</div>
+
+<Refs ids="man-pam-start man-pam-conf pam-adg man-pam-authenticate" />
+
+<!--
+Четвёртый класс – выбор политики и обработка отказов. Имя службы фиксируется,
+поскольку оно выбирает файл правил. Отсутствие файла не является отказом: libpam
+применяет other, содержимое которого зависит от системы. Приложение не должно
+«деградировать» до доступа без проверки при ошибке модуля или сети. Проверяются
+все результаты, а транзакция завершается на каждом пути. Для недоверенного клиента
+сообщение делается общим, чтобы PAM_USER_UNKNOWN и PAM_AUTH_ERR не помогали
+перечислению; детали остаются в системном журнале без секретов.
+-->
+
+---
+layout: section
+---
+
+# 8. PAM в собственных программах
+
+<SectionTOC prefix="8" :current="7" :items="[
+  'Типовые сценарии и границы ответственности приложения',
+  'Транзакция PAM и функция диалога',
+  'Минимальное PAM-aware приложение: authprint',
+  'login: от getpass/crypt к жизненному циклу сеанса',
+  'passwd: смена пароля через pam_chauthtok',
+  'Типичные ошибки и ложные предположения',
+  'Контрольный список PAM-aware приложения',
+]" />
+
+---
+
+# Контрольный список PAM-aware приложения
+
+<div class="grid grid-cols-2 gap-x-6 gap-y-2 mt-2 text-xs">
+<div class="space-y-2">
+<div><b>1.</b> Определить сценарий: повторная аутентификация, вход в систему / новый сеанс, смена пароля или внешняя аутентификация.</div>
+<div><b>2.</b> Зафиксировать имя службы; установить и проверить её PAM-конфигурацию (<code>/etc/pam.d</code> или <code>/usr/lib/pam.d</code>).</div>
+<div><b>3.</b> Передать известный контекст: пользователь, источник запроса (хост, терминал).</div>
+<div><b>4.</b> Реализовать общий диалог для своего интерфейса; реализовывать в диалоговой функции поддержку различных запросов, не только пароля; не журналировать ответы.</div>
+<div><b>5.</b> Вызвать необходимые стеки; при реализации входа в систему не пропустить account, даже если auth выполнен другим способом.</div>
+</div>
+<div class="space-y-2">
+<div><b>6.</b> Обработать <code>PAM_NEW_AUTHTOK_REQD</code>: сменить аутентификатор или отказать.</div>
+<div><b>7.</b> Получить окончательный <code>PAM_USER</code>; найти его системную запись через NSS.</div>
+<div><b>8.</b> Выполнить авторизацию операции, группы, UID/GID и настройку процесса в приложении.</div>
+<div><b>9.</b> Закрыть сеанс, отозвать credentials и вызвать <code>pam_end</code> на соответствующих путях.</div>
+<div><b>10.</b> Проверять каждый код возврата и отказывать при ошибках; корректно обрабатывать неверный пароль, истёкшие записи, запрет доступа и сбой модулей.</div>
+</div>
+</div>
+
+<div class="mt-4 p-3 border-l-4 border-teal-500 bg-teal-500/10 text-sm">
+<b>Главный вывод:</b> libpam делает процедуру проверки и политику настраиваемыми, но не
+отменяет ответственность приложения за идентичность, полномочия, секреты в диалоге
+и корректное завершение транзакции.
+</div>
+
+<Refs ids="pam-adg man-pam3 man-pam-conv man-pam-session" />
+
+<!--
+Завершаем раздел практическим алгоритмом. Это не последовательность вызовов для
+копирования, а проверка проекта: сценарий, служба, контекст, диалог, стеки, коды,
+PAM_USER, собственные проверки и завершение. Для authprint часть пунктов не нужна,
+для login и passwd они реализованы по-разному. Отдельно повторить сценарий с
+несколькими модулями: первый получает пароль через диалог, следующие могут взять
+PAM_AUTHTOK через pam_get_authtok; приложение не кеширует секрет самостоятельно.
+При самопроверке полезно сопоставить каждый пункт с кодом authprint, login или passwd.
 -->
 
 ---
@@ -7370,7 +8239,7 @@ pam_error, pam_info – обёртки над функцией диалога; p
 # pam_math: задача и имя пользователя
 
 Учебный модуль: «аутентификация» арифметической задачей. Разбор
-`assets/src/pam_math.c` – первая половина:
+`src/pam_math.c` – первая половина:
 
 <div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -7411,7 +8280,7 @@ pam_error, pam_info – обёртки над функцией диалога; p
 </div>
 
 <SrcRef>
-Модуль целиком – <code>assets/src/pam_math.c</code>.
+Модуль целиком – <code>src/pam_math.c</code>.
 </SrcRef>
 
 <Refs ids="pam-mwg man-pam-get-user man-pam-sm-authenticate" />
@@ -7471,7 +8340,7 @@ pam_error, pam_info – обёртки над функцией диалога; p
 </div>
 
 <SrcRef>
-Модуль целиком – <code>assets/src/pam_math.c</code>.
+Модуль целиком – <code>src/pam_math.c</code>.
 </SrcRef>
 
 <Refs ids="pam-mwg man-pam-get-user man-pam-sm-authenticate" />
@@ -7531,7 +8400,7 @@ pam_error, pam_info – обёртки над функцией диалога; p
 </div>
 
 <SrcRef>
-См. <code>demos/13-pam-math.sh</code>; исходный код – <code>assets/src/pam_math.c</code>.
+См. <code>demos/13-pam-math.sh</code>; исходный код – <code>src/pam_math.c</code>.
 </SrcRef>
 
 <!--

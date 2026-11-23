@@ -3,9 +3,11 @@
 Verbatim excerpts shown via the `CodeSnippet` component (sections 7–9).
 Library snippets come from **Linux-PAM v1.7.0** – the version packaged in
 Ubuntu 26.04 (1.7.0-5ubuntu3.2); source tree: sparse clone in
-`.sources/linux-pam` (tag `v1.7.0`). Links on the slides point to
-`github.com/linux-pam/linux-pam/blob/v1.7.0/…`. Snippets of the lecture's own
-programs are cut from `assets/src/authprint.c` (demo 12) and
+`.sources/linux-pam` (tag `v1.7.0`). Application snippets in section 8 come from
+**util-linux v2.41.2** (`login-utils/login.c`) and **shadow 4.17.4**
+(`src/passwd.c`, `lib/pam_pass.c`; sparse clone in `.sources/shadow`). Links on
+the slides point to the corresponding tagged files on GitHub. Snippets of the
+lecture's own programs are cut from `assets/src/authprint.c` (demo 12) and
 `assets/src/pam_math.c` (demo 13).
 
 Format: lines are copied byte-for-byte; a marker line `@@ <n>` says the
@@ -24,6 +26,13 @@ count) and tab-expanded columns – recompute them if an excerpt changes.
 | `pam_modules-sm.h` | `libpam/include/security/pam_modules.h` | 34–35 |
 | `authprint-start.c` | `assets/src/authprint.c` | 12–13, 22–43 |
 | `authprint-end.c` | `assets/src/authprint.c` | 45–62 |
+| `login-pam-start.c` | util-linux `login-utils/login.c` | 889–899, 909–910, 913–915, 924–930 |
+| `login-pam-auth.c` | util-linux `login-utils/login.c` | 957–963, 983–990 |
+| `login-pam-acct.c` | util-linux `login-utils/login.c` | 1026–1032, 1037–1046 |
+| `login-pam-session.c` | util-linux `login-utils/login.c` | 1064–1084 |
+| `login-pam-main.c` | util-linux `login-utils/login.c` | 1448–1452, 1460–1462, 1486–1487, 1501, 1516, 1537–1540 |
+| `passwd-pam-main.c` | shadow `src/passwd.c` | 1083–1100 |
+| `passwd-pam-chauthtok.c` | shadow `lib/pam_pass.c` | 28–55 |
 | `pam_math-auth1.c` | `assets/src/pam_math.c` | 15–16, 25–31, 35–38, 42–50 |
 | `pam_math-auth2.c` | `assets/src/pam_math.c` | 52–70, 74–79 |
 | `pam_private-handle.h` | `libpam/pam_private.h` | 153–173, 183 |

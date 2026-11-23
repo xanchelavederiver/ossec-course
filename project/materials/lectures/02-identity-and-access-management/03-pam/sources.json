@@ -368,5 +368,30 @@
     "id": "cis-controls-v8",
     "text": "CIS Critical Security Controls v8. Safeguard 5.2: Use Unique Passwords.",
     "url": "https://www.cisecurity.org/controls/cis-controls-navigator/v8"
+  },
+  {
+    "id": "util-linux-login-src",
+    "text": "util-linux: исходный код login, версия 2.41.2, login-utils/login.c – PAM-only реализация входа.",
+    "url": "https://github.com/util-linux/util-linux/blob/v2.41.2/login-utils/login.c"
+  },
+  {
+    "id": "shadow-src",
+    "text": "shadow: исходный код, версия 4.17.4 – классические и PAM-aware ветви login и passwd.",
+    "url": "https://github.com/shadow-maint/shadow/tree/4.17.4"
+  },
+  {
+    "id": "man-pam-get-item",
+    "text": "pam_get_item(3) – Linux-PAM Manual: получение PAM_USER и владение возвращаемыми данными.",
+    "url": "https://man7.org/linux/man-pages/man3/pam_get_item.3.html"
+  },
+  {
+    "id": "man-pam-set-item",
+    "text": "pam_set_item(3) – Linux-PAM Manual: PAM_RHOST, PAM_TTY, PAM_USER_PROMPT и другие элементы транзакции.",
+    "url": "https://man7.org/linux/man-pages/man3/pam_set_item.3.html"
+  },
+  {
+    "id": "man-unix-chkpwd",
+    "text": "unix_chkpwd(8) – Linux-PAM Manual: привилегированный помощник pam_unix для проверки пароля текущего пользователя.",
+    "url": "https://man7.org/linux/man-pages/man8/unix_chkpwd.8.html"
   }
 ]
