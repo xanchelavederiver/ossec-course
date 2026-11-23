@@ -8141,8 +8141,12 @@ layout: section
 
 # Интерфейс модуля: функции pam_sm_*
 
+<div>
+
 Модуль – разделяемая библиотека, экспортирующая **сервисные функции** –
 зеркало вызовов приложения (<Man p="pam_sm_authenticate(3)" />):
+
+</div>
 
 <div class="t-table text-xs mt-2">
 
@@ -8194,19 +8198,23 @@ pam_sm_setcred. Аргументы argc/argv – слова из строки п
 
 # Сервисные функции для модулей
 
+<div>
+
 Модуль работает с транзакцией через API libpam (заголовки
 `pam_modules.h`, `pam_ext.h`):
+
+</div>
 
 <div class="t-table text-xs mt-2">
 
 | Функция | Назначение |
 |---|---|
-| `pam_get_user(pamh, &user, prompt)` | имя пользователя: из контекста – или вопросом через диалог (<Man p="pam_get_user(3)" />) |
-| `pam_get_item / pam_set_item` | элементы контекста: `PAM_USER`, `PAM_TTY`, `PAM_RHOST`, `PAM_AUTHTOK`… |
-| `pam_prompt(pamh, style, &resp, fmt, …)` | вопрос пользователю через функцию диалога приложения |
-| `pam_error / pam_info` | сообщение об ошибке / информационный текст |
+| <Man p="pam_get_user(3)" /> | имя пользователя: из контекста – или вопросом через диалог |
+| <Man p="pam_get_item(3)" /> / <Man p="pam_set_item(3)" /> | элементы контекста: `PAM_USER`, `PAM_TTY`, `PAM_RHOST`, `PAM_AUTHTOK`… |
+| <Man p="pam_prompt(3)" /> | вопрос пользователю через функцию диалога приложения |
+| <Man p="pam_error(3)" /> / <Man p="pam_info(3)" /> | сообщение об ошибке / информационный текст |
 | <Man p="pam_get_authtok(3)" /> | пароль: уже введённый выше по стеку – или запросить (конвенция `use_authtok`) |
-| `pam_get_data / pam_set_data` | приватные данные модуля внутри транзакции |
+| <Man p="pam_get_data(3)" /> / <Man p="pam_set_data(3)" /> | приватные данные модуля внутри транзакции |
 | <Man p="pam_syslog(3)" /> | запись в системный журнал от имени модуля |
 
 </div>
@@ -8238,8 +8246,12 @@ pam_error, pam_info – обёртки над функцией диалога; p
 
 # pam_math: задача и имя пользователя
 
+<div>
+
 Учебный модуль: «аутентификация» арифметической задачей. Разбор
 `src/pam_math.c` – первая половина:
+
+</div>
 
 <div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -8387,17 +8399,17 @@ pam_error, pam_info – обёртки над функцией диалога; p
 <div><span class="co-ball">5</span> неверный ответ – «Wrong answer.» и отказ</div>
 </div>
 
+</div>
+</div>
+
 <v-click>
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Разделы 7 и 8 сомкнулись: наше приложение и наш модуль общаются через libpam,
+Демо-примеры разделов 7 и 8 работают совместно: наше приложение и наш модуль общаются через libpam,
 не зная друг о друге.
 </div>
 
 </v-click>
-
-</div>
-</div>
 
 <SrcRef>
 См. <code>demos/13-pam-math.sh</code>; исходный код – <code>src/pam_math.c</code>.
@@ -8433,6 +8445,9 @@ Authentication failure. Приложение и модуль не знают д�
 <div><span class="co-ball">2</span> ssh задаёт пароль, затем вопрос модуля – диалог дошёл по сети через keyboard-interactive</div>
 </div>
 
+</div>
+</div>
+
 <v-click>
 
 <div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10">
@@ -8452,9 +8467,6 @@ Authentication failure. Приложение и модуль не знают д�
 
 </v-click>
 
-</div>
-</div>
-
 <SrcRef>
 См. <code>demos/13-pam-math.sh</code>.
 </SrcRef>
@@ -8471,9 +8483,13 @@ Authentication failure. Приложение и модуль не знают д�
 
 # Безопасность модулей PAM
 
-Модуль исполняется **в адресном пространстве привилегированного процесса**
+<div>
+
+Зачастую модуль исполняется **в адресном пространстве привилегированного процесса**
 (login, sshd работают от root) и **видит пароли** в открытом виде – это делает
 стек PAM привлекательной целью.
+
+</div>
 
 <div class="grid grid-cols-2 gap-4 mt-3 items-start">
 <div>
@@ -8483,9 +8499,9 @@ Authentication failure. Приложение и модуль не знают д�
 - троянизированный `pam_unix.so` или добавленный в стек
   модуль-бэкдор **перехватывает пароли** всех входящих
   и может впускать атакующего по мастер-паролю;
-- исследователи Unit 42 (2023) и Nextron (2025, бэкдор
-  Plague) описывают семейства вредоносных PAM-модулей,
-  годами остававшихся незамеченными;
+- исследователи <a href="https://unit42.paloaltonetworks.com/linux-pam-apis/" target="_blank" rel="noreferrer">Unit 42 (2023)</a> и
+  <a href="https://www.nextron-systems.com/2025/08/01/plague-a-newly-discovered-pam-based-backdoor-for-linux/" target="_blank" rel="noreferrer">Nextron (2025, бэкдор Plague)</a>
+  описывают семейства вредоносных PAM-модулей, годами остававшихся незамеченными;
 - установка модуля требует root – это инструмент
   **закрепления** (persistence, <MitreAttack t="T1556.003" />) после компрометации.
 
@@ -8498,7 +8514,7 @@ Authentication failure. Приложение и модуль не знают д�
 
 | Мера | Инструмент |
 |---|---|
-| контроль целостности `/etc/pam.d/`, каталога модулей | `dpkg -V`, AIDE, auditd-правила на запись |
+| контроль целостности `/etc/pam.d/`, каталога модулей | `dpkg -V`, <a href="https://aide.github.io/" target="_blank" rel="noreferrer">AIDE</a>, auditd-правила на запись |
 | модули только из пакетов дистрибутива | подпись репозиториев |
 | ревизия стеков после инцидентов | `pam-auth-update`, diff с эталоном |
 | журналирование | syslog/auditd: новые модули видны по отказам и записям |
@@ -8506,14 +8522,14 @@ Authentication failure. Приложение и модуль не знают д�
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-Правка стека PAM и каталога модулей должна быть <b>событием</b>,
-которое замечает мониторинг.
+Любое изменение стека PAM или каталога модулей должно <b>фиксироваться
+системой мониторинга</b> и вызывать оповещение администратора.
 </div>
 
 </div>
 </div>
 
-<Refs ids="unit42-pam pam-mwg" />
+<Refs ids="unit42-pam nextron-plague pam-mwg" />
 
 <!--
 Оборотная сторона расширяемости. Модуль получает управление внутри
