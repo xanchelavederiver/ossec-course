@@ -8553,8 +8553,17 @@ layout: section
   'Основные структуры',
   'Разбор конфигурации',
   'Исполнение стека',
-  'Применение результата',
+  'Агрегирование результата и инварианты',
 ]" />
+
+<BlockFlow class="mt-6" size="0.66em" :blocks="[
+  { head: 'pam_start()', mono: true, sub: 'pamh и загрузка\nконфигурации' },
+  { head: 'handlers', mono: true, sub: 'стеки и actions\nв структурах' },
+  { head: 'parser', mono: true, sub: 'строки → правила\nи действия' },
+  { head: 'dlopen + dlsym', mono: true, sub: 'модуль → h->func' },
+  { head: '_pam_dispatch', mono: true, sub: 'retval → action\n→ impression/status' },
+  { head: 'приложение', sub: 'единый статус\nвозврата' },
+]" :arrows="[true, true, true, true, true]" />
 
 ---
 
@@ -8576,16 +8585,19 @@ layout: section
 
 <div class="text-xs opacity-70 mt-1">
 Linux-PAM v1.7.0:
-<a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_private.h#L153">libpam/pam_private.h#L153</a>.
+<a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_private.h#L153">libpam/pam_private.h#L153</a> ·
+<a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_misc.c#L212">pam_misc.c#L212 (_pam_sanitize)</a> ·
+<a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_end.c#L45">pam_end.c#L45</a>.
 </div>
 
 </div>
 <div class="text-xs space-y-2">
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">1</span> <code>authtok</code> – тот самый пароль, который модули передают друг другу
-(<code>use_authtok</code>): он живёт в контексте и затирается по завершении
-стека.
+<span class="co-ball">1</span> <code>authtok</code> – элемент <code>PAM_AUTHTOK</code>: модули используют его
+через <code>try_first_pass</code>/<code>use_first_pass</code> (auth) и
+<code>use_authtok</code> (password). <code>_pam_sanitize</code> затирает токены
+до и после соответствующих вызовов, а <code>pam_end</code> – окончательно.
 </div>
 
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
@@ -8614,10 +8626,14 @@ Linux-PAM v1.7.0:
 Раздел для любознательных: читаем реализацию той версии, что стоит на нашем
 стенде. pam_handle – всё состояние транзакции: элементы (служба, пользователь,
 терминал…), пароль authtok, окружение, приватные данные модулей, и главное –
-handlers: разобранные стеки правил. former – сохранённое состояние для
-приложений, которые прерывают стек (PAM_INCOMPLETE) и возобновляют позже.
-caller_is охраняет границу приложение/модуль: например, pam_authenticate из
-модуля запрещён.
+handlers: разобранные стеки правил. В auth токен переходит между модулями по
+соглашениям try_first_pass/use_first_pass, в password – use_authtok.
+_pam_sanitize вызывает pam_set_item(PAM_AUTHTOK, NULL) и аналогичную очистку
+PAM_OLDAUTHTOK до и после pam_authenticate/pam_chauthtok; pam_end окончательно
+затирает и освобождает строки. former – сохранённое состояние для приложений,
+которые прерывают стек (PAM_INCOMPLETE) и возобновляют позже. caller_is
+охраняет границу приложение/модуль: например, pam_authenticate из модуля
+запрещён.
 -->
 
 ---
@@ -8640,7 +8656,7 @@ caller_is охраняет границу приложение/модуль: н�
 
 <div class="text-xs space-y-1">
 <div><span class="co-ball">1</span> функция модуля, найденная <Man p="dlsym(3)" /> (раздел 10.2)</div>
-<div><span class="co-ball">2</span> вместо текста флага – массив действий: <code>actions[i]</code> – действие на код возврата <code>i</code>; подробная форма флага хранится буквально</div>
+<div><span class="co-ball">2</span> и краткая, и подробная форма флага преобразуются в массив: <code>actions[i]</code> – действие на код возврата <code>i</code>; исходный текст флага в <code>struct handler</code> не сохраняется</div>
 <div><span class="co-ball">3</span> каждая строка конфигурации – узел <b>односвязного списка</b>: стек и есть список</div>
 <div><span class="co-ball">4</span> шесть голов списков – по одной на вызов API</div>
 <div><span class="co-ball">5</span> два набора стеков: правила службы и правила <code>other</code></div>
@@ -8666,7 +8682,7 @@ Linux-PAM v1.7.0:
 
 
 <!--
-Структура правила. func – найденная dlsym-ом функция pam_sm_* (как – в 9.2);
+Структура правила. func – найденная dlsym-ом функция pam_sm_* (как – в 10.2);
 argc/argv – слова аргументов; next – связь в список: стек буквально является
 односвязным списком. Главная идея – actions: массив, индексированный кодом
 возврата модуля; управляющий флаг строки разворачивается в заполнение этого
@@ -8685,57 +8701,58 @@ layout: section
   'Основные структуры',
   'Разбор конфигурации',
   'Исполнение стека',
-  'Применение результата',
+  'Агрегирование результата и инварианты',
 ]" />
 
 ---
 
-# Исходный код: где libpam ищет конфигурацию
+# `pam_start` загружает конфигурацию до первого вызова стека
 
-Стеки загружаются **лениво**: первый вызов <Man p="pam_authenticate(3)" /> (или другого
-диспетчера) вызывает `_pam_init_handlers`, та открывает конфигурацию службы:
+`pam_start` создаёт `pamh` и вызывает `_pam_init_handlers`: разбор конфигурации
+и загрузка модулей обычно происходят **уже здесь**, а не при первом `pam_authenticate`:
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2">
 <div>
 
-<CodeSnippet src="snippets/pam_private-config.h" title="libpam/pam_private.h" tag="Linux-PAM 1.7.0" fontSize="0.45rem">
-  <TCallout :line="1" :col="28" :span="15" :n="1" />
+<CodeSnippet src="snippets/pam_start-handlers.c" title="libpam/pam_start.c" tag="Linux-PAM 1.7.0" fontSize="0.43rem">
+  <TCallout :line="4" :col="5" :span="26" :n="1" />
+  <TCallout :line="9" :col="10" :span="24" :n="2" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/pam_handlers-open.c" title="libpam/pam_handlers.c" tag="Linux-PAM 1.7.0" fontSize="0.45rem" class="mt-1">
-  <TCallout :line="7" :col="37" :span="35" :n="2" />
-  <TCallout :line="19" :col="13" :span="19" :n="3" />
+<CodeSnippet src="snippets/pam_handlers-open.c" title="libpam/pam_handlers.c" tag="Linux-PAM 1.7.0" fontSize="0.43rem" class="mt-1">
+  <TCallout :line="2" :col="37" :span="35" :n="3" />
+  <TCallout :line="8" :col="13" :span="19" :n="4" />
 </CodeSnippet>
 
 </div>
 <div class="text-xs space-y-2">
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">1</span> <code>_pam_init_handlers</code> использует <code>/etc/pam.conf</code>, только
-если нет ни одного каталога <code>pam.d</code> (сборочная опция
-<code>PAM_READ_BOTH_CONFS</code> – читать оба).
+<span class="co-ball">1</span> <span class="co-ball">2</span> <code>_pam_start_handlers</code> инициализирует
+структуры, а <code>_pam_init_handlers</code> читает конфигурацию и загружает модули.
+Повторный вызов из диспетчера лишь проверяет <code>handlers_loaded</code>.
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">2</span> Приоритет каталогов из раздела 2.2 – это <b>порядок элементов массива</b>
-<code>pamd_dirs</code>: сначала <code>/etc/pam.d/%s</code>, затем
-<code>/usr/lib/pam.d/%s</code>; <span class="co-ball">3</span> побеждает первый открывшийся файл.
-</div>
-
-<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-После файла службы тем же путём разбирается служба
-<code>other</code> – заполняются оба набора стеков
-(<code>conf</code> и <code>other</code> из 9.1).
+<span class="co-ball">3</span> Приоритет из раздела 2.2 – <b>порядок массива</b> <code>pamd_dirs</code>:
+<code>/etc/pam.d/%s</code>, затем <code>/usr/lib/pam.d/%s</code>;
+<span class="co-ball">4</span> побеждает первый открывшийся файл.
 </div>
 
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Повторный вызов – без повторного разбора:
-<code>handlers_loaded</code> делает загрузку однократной
-на транзакцию.
+После попытки прочитать службу тем же путём загружается <code>other</code> (если он есть) –
+отсюда наборы <code>conf</code> и <code>other</code> из раздела 10.1.
+</div>
+
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+<code>/etc/pam.conf</code> читается при отсутствии каталогов <code>pam.d</code>;
+сборка с <code>PAM_READ_BOTH_CONFS</code> дополнительно обращается к нему,
+если файл службы в <code>pam.d</code> не найден.
 </div>
 
 <div class="text-xs opacity-70 mt-1">
 Linux-PAM v1.7.0:
+<a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_start.c#L153">pam_start.c#L153</a> ·
 <a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_private.h#L28">pam_private.h#L28</a> ·
 <a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_handlers.c#L292">pam_handlers.c#L292</a> ·
 <a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_handlers.c#L405">#L405 (_pam_init_handlers)</a>.
@@ -8748,14 +8765,17 @@ Linux-PAM v1.7.0:
 
 
 <!--
-Начало пути: pam_start конфигурацию не читает – только копирует имена; разбор
-происходит при первом диспетчерском вызове, в _pam_init_handlers. Пути из
-раздела 2.2 зашиты константами; приоритет /etc/pam.d над /usr/lib/pam.d – это
-буквально порядок массива pamd_dirs в цикле fopen. pam.conf используется только
-при отсутствии pam.d (или в сборке READ_BOTH_CONFS). После службы разбирается
-other – отсюда два набора стеков в struct service. handlers_loaded кеширует
-результат на время транзакции – но не между процессами: каждый вход читает
-конфигурацию заново, поэтому правки pam.d действуют немедленно.
+Начало пути: pam_start не ограничивается копированием имён. После инициализации
+полей _pam_start_handlers он вызывает _pam_init_handlers; последняя разбирает
+конфигурацию и загружает модули. Поэтому сообщение об ошибке в имени модуля
+может появиться уже из pam_start. _pam_dispatch повторно вызывает ту же функцию,
+но handlers_loaded возвращает успех сразу, пока имя службы не изменилось. При
+pam_set_item(PAM_SERVICE) флаг сбрасывается, и следующая диспетчеризация
+перезагружает правила. Пути из раздела 2.2 зашиты константами; приоритет
+/etc/pam.d над /usr/lib/pam.d – порядок массива pamd_dirs. После попытки
+прочитать службу библиотека ищет other, поэтому запасные правила не требуют
+собственного файла службы. Изменения pam.d действуют на новые транзакции,
+а не обязательно на уже существующие pamh.
 -->
 
 ---
@@ -8784,18 +8804,21 @@ Linux-PAM v1.7.0:
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
 Четыре типа из раздела 2.3 – четыре константы <code>PAM_T_*</code>;
-<span class="co-ball">1</span> дефис перед типом включает «тихую» загрузку (<code>-auth</code>).
+<span class="co-ball">1</span> дефис перед типом (<code>-auth</code>) подавляет только сообщения
+об ошибках загрузки модуля, не меняя результат стека.
 </div>
 
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-<span class="co-ball">2</span> Тип по умолчанию для сломанной строки – <code>PAM_T_AUTH</code>
-с комментарием «most sensitive»: самый чувствительный стек.
+<span class="co-ball">2</span> При полном разборе файла тип сломанной строки по умолчанию –
+<code>PAM_T_AUTH</code> («most sensitive»); при разборе файла для конкретного
+типа используется <code>requested_module_type</code>.
 </div>
 
 <div class="p-2 border-l-4 border-red-500 bg-red-500/10">
-<span class="co-ball">3</span> <b>Обещание «ошибка = отказ» выполняется здесь:</b> неизвестный тип
-создаёт правило <code>PAM_HT_MUST_FAIL</code> – при исполнении оно вернёт
-<code>PAM_PERM_DENIED</code>. Опечатка в <code>/etc/pam.d</code> ломает вход – в сторону запрета.
+<span class="co-ball">3</span> Неизвестный тип создаёт правило <code>PAM_HT_MUST_FAIL</code>:
+при исполнении оно возвращает <code>PAM_PERM_DENIED</code>. Далее действует обычный
+<code>actions</code>: с <code>required</code> стек неуспешен, а <code>optional</code> или
+<code>default=ignore</code> может пропустить ошибку. Ошибка не превращается в успех.
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
@@ -8811,13 +8834,15 @@ Linux-PAM v1.7.0:
 
 
 <!--
-Разбор строки. Поле type: четыре strcasecmp, дефис-префикс для тихой загрузки.
-Самое интересное – ветка else: нераспознанный тип не игнорируется, строка
-превращается в правило «обязан отказать» (PAM_HT_MUST_FAIL) в самом
-чувствительном стеке auth, с записью в syslog. Это реализация принципа
-fail-closed, который мы анонсировали в разделе 2.5: опечатка администратора
-ломает вход, а не молча открывает его. include/substack разворачиваются
-рекурсией с лимитом глубины 16.
+Разбор строки. Поле type: четыре strcasecmp, дефис-префикс подавляет журнал
+ошибок загрузки, но не ошибку исполнения. При полном разборе файла неизвестный
+тип получает PAM_T_AUTH, при разборе файла для конкретного типа – запрошенный
+тип. Строка помечается PAM_HT_MUST_FAIL и при диспетчеризации даёт
+PAM_PERM_DENIED, а затем обрабатывается через actions как любой другой код.
+Поэтому required/requisite приводят к отказу, но optional или явный ignore может
+пропустить ошибку: fail-closed здесь означает отсутствие молчаливого успеха,
+а не безусловный отказ всего стека. include/substack разворачиваются рекурсией
+с лимитом глубины 16.
 -->
 
 ---
@@ -8905,9 +8930,9 @@ _pam_set_default_control: bad у required, die у requisite, ignore у sufficien
 <div class="text-xs space-y-2">
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">1</span> <span class="co-ball">2</span> Модуль загружается <code>dlopen(3)</code> один раз на транзакцию
-(список <code>loaded_module</code>); относительное имя libpam
-дополняет путём каталога модулей (раздел 2.1).
+<span class="co-ball">1</span> <span class="co-ball">2</span> Модуль загружается <code>dlopen(3)</code> один раз
+для каждого пути за загрузку конфигурации (список <code>loaded_module</code>);
+относительное имя libpam дополняет путём каталога модулей (раздел 2.1).
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
@@ -8920,8 +8945,9 @@ _pam_set_default_control: bad у required, die у requisite, ignore у sufficien
 <div class="p-2 border-l-4 border-red-500 bg-red-500/10">
 Модуль не нашёлся или без нужного символа? Правило остаётся в стеке
 как <b>неисправное</b> (<span class="co-ball">4</span> <code>PAM_MT_FAULTY_MOD</code> /
-<span class="co-ball">5</span> <code>func == NULL</code>) – при исполнении оно даст отказ.
-Снова fail-closed.
+<span class="co-ball">5</span> <code>func == NULL</code>) и при исполнении возвращает
+<code>PAM_MODULE_UNKNOWN</code>. Далее решает <code>actions</code>: например,
+<code>module_unknown=ignore</code> может его пропустить.
 </div>
 
 <div class="text-xs opacity-70 mt-1">
@@ -8938,11 +8964,14 @@ Linux-PAM v1.7.0:
 
 <!--
 Последний шаг разбора – загрузка модуля. _pam_load_module ведёт список уже
-загруженных .so и вызывает dlopen один раз; ошибка загрузки не выбрасывает
-правило, а помечает модуль неисправным – исполнение даст отказ. Выбор символа
-по типу правила: auth → pam_sm_authenticate (и setcred вторым символом),
-account → pam_sm_acct_mgmt и т. д.; dlsym возвращает указатель, который ляжет
-в handler->func. Теперь понятно всё, что требовалось от pam_math: правильные
+загруженных .so и вызывает dlopen один раз для каждого пути за загрузку
+конфигурации; ошибка загрузки не выбрасывает правило, а помечает модуль
+неисправным. При func == NULL диспетчер получает PAM_MODULE_UNKNOWN, после чего
+обычный actions определяет итог: required отклонит, module_unknown=ignore
+пропустит – тот случай, который был показан в разделе 3.2. Выбор символа по
+типу правила: auth → pam_sm_authenticate (и setcred вторым символом), account →
+pam_sm_acct_mgmt и т. д.; dlsym возвращает указатель, который ляжет в
+handler->func. Теперь понятно всё, что требовалось от pam_math: правильные
 имена экспортируемых функций.
 -->
 
@@ -8956,7 +8985,7 @@ layout: section
   'Основные структуры',
   'Разбор конфигурации',
   'Исполнение стека',
-  'Применение результата',
+  'Агрегирование результата и инварианты',
 ]" />
 
 ---
@@ -8988,8 +9017,8 @@ layout: section
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <div class="grid grid-cols-2 gap-x-6 gap-y-0.5">
 <div><span class="co-ball">1</span> вызывать стек может только приложение, не модуль</div>
-<div><span class="co-ball">5</span> догрузить стеки (раздел 10.2)</div>
-<div><span class="co-ball">2</span> <span class="co-ball">4</span> время ответа при неудаче не зависит от того, какой модуль отказал</div>
+<div><span class="co-ball">5</span> проверить, что стеки уже загружены (раздел 10.2)</div>
+<div><span class="co-ball">2</span> <span class="co-ball">4</span> таймер сглаживает различия во времени неудачного ответа</div>
 <div><span class="co-ball">6</span> выбор головы списка по вызову API</div>
 <div><span class="co-ball">3</span> проход по стеку – в <code>_pam_dispatch</code></div>
 <div><span class="co-ball">7</span> у службы нет такого стека – стек <code>other</code></div>
@@ -8997,14 +9026,17 @@ layout: section
 </div>
 
 <div class="mt-1 text-xs">
-<code>_pam_await_timer</code> – защита от хронометража: libpam выдерживает
-паузу при неудаче (по умолчанию её просит <Man p="pam_unix(8)" />).
+<code>_pam_sanitize</code> затирает токены до и после диспетчеризации;
+<code>_pam_await_timer</code> замедляет перебор и <b>сглаживает</b> разницу во времени
+неудачи, но не гарантирует одинаковый ответ: работа модулей, диалог и
+<code>requisite</code> различаются. Задержку по умолчанию запрашивает <Man p="pam_unix(8)" />.
 </div>
 
 <div class="text-xs opacity-70 mt-1">
 Linux-PAM v1.7.0:
 <a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_auth.c#L14">pam_auth.c#L14</a> ·
-<a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_dispatch.c#L334">pam_dispatch.c#L334</a>.
+<a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_dispatch.c#L334">pam_dispatch.c#L334</a> ·
+<a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_delay.c#L105">pam_delay.c#L105</a>.
 </div>
 
 <Refs ids="linux-pam-src" />
@@ -9012,12 +9044,14 @@ Linux-PAM v1.7.0:
 
 <!--
 Путь вызова приложения. pam_authenticate: проверка «вызывает приложение, не
-модуль», очистка старого authtok, запуск таймера – и _pam_dispatch. Таймер
-реализует fail delay: при неудаче библиотека выдерживает запрошенную модулями
-паузу, выравнивая время ответа, – защита от перебора и от анализа времени.
-_pam_dispatch: догрузить стеки, выбрать голову списка по choice – это таблица
-«вызов API - стек» из раздела 8, в коде; при отсутствии стека у службы – стек
-other. Сам проход – в _pam_dispatch_aux.
+модуль», очистка старого authtok, запуск таймера – и _pam_dispatch. После
+диспетчеризации токены затираются повторно. Таймер реализует fail delay: при
+неудаче библиотека выжидает наибольшую запрошенную модулями паузу со случайной
+вариацией до ±50 %. Это замедляет перебор и сглаживает время ответа, но не
+делает его одинаковым: трудоёмкость модулей, число вопросов и ранний выход по
+requisite различаются. _pam_dispatch проверяет handlers_loaded, выбирает голову
+списка по choice – это таблица «вызов API - стек» из раздела 8 в коде; при
+отсутствии стека у службы – стек other. Сам проход – в _pam_dispatch_aux.
 -->
 
 ---
@@ -9045,28 +9079,22 @@ Linux-PAM v1.7.0:
 <div class="text-xs space-y-2">
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">1</span> <span class="co-ball">2</span> Исходное состояние итога – <b>отказ</b>: пустой стек, стек из одних
-<code>ignore</code>, битые строки – всё даёт
-<code>PAM_PERM_DENIED</code>.
+<span class="co-ball">1</span> <span class="co-ball">2</span> Начальный <code>status</code> – <code>PAM_PERM_DENIED</code>:
+пустой стек и стек из одних <code>ignore</code> его сохраняют. Неисправная строка
+не даёт молчаливого успеха, но её код обрабатывается через <code>actions</code>.
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
 <span class="co-ball">3</span> проход по односвязному списку правил;
 <span class="co-ball">4</span> вызов модуля – это вызов <code>h->func</code>: указателя, найденного
-<Man p="dlsym(3)" /> (9.2); на время вызова контекст получает имя модуля –
+<Man p="dlsym(3)" /> (10.2); на время вызова контекст получает имя модуля –
 для <Man p="pam_syslog(3)" />.
 </div>
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
 <span class="co-ball">5</span> Результат модуля превращается в действие <b>одним обращением
-к массиву</b> – вся семантика флагов уже разложена по ячейкам (9.2);
+к массиву</b> – вся семантика флагов уже разложена по ячейкам (10.2);
 в обычном стеке <code>cached_retval</code> равен <code>retval</code>.
-</div>
-
-<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-<code>PAM_INCOMPLETE</code> (диалог не может завершиться сейчас)
-сохраняет позицию в <code>pamh->former</code> – приложение
-повторит вызов, и стек продолжится с того же места.
 </div>
 
 </div>
@@ -9078,12 +9106,18 @@ Linux-PAM v1.7.0:
 <!--
 Сердце PAM – цикл по односвязному списку правил. Два аккумулятора: impression –
 «мнение» (не определено / положительное / отрицательное) и status – будущий код
-возврата, инициализированный отказом. Битые правила (must-fail, func==NULL)
-не вызываются – сразу получают код отказа. Нормальный вызов – h->func(...);
+возврата, инициализированный PAM_PERM_DENIED. Пустой список и все ignore не
+дают успеха уже благодаря начальному значению. Битые правила (must-fail,
+func==NULL) не вызываются – получают PAM_PERM_DENIED или PAM_MODULE_UNKNOWN,
+который затем проходит обычный actions. Нормальный вызов – h->func(...);
 mod_name на время вызова – для журналирования. Ключевая строка слайда:
-action = h->actions[retval] – семантика управляющих флагов исполняется одним
-индексированием массива. PAM_INCOMPLETE – механизм прерывания для событийных
-приложений (GDM): состояние прячется в former, повторный вызов продолжит стек.
+action = h->actions[cached_retval] – семантика управляющих флагов исполняется
+одним индексированием массива. В обычном проходе cached_retval равен retval.
+Проверка допустимости кода возврата показана на слайде с трассировкой далее.
+PAM_INCOMPLETE – механизм прерывания для событийных приложений (GDM):
+impression, status, depth и substates сохраняются в former. При повторном
+вызове исполнение возвращается к тому же правилу; модуль обязан сохранить
+собственное состояние, чтобы продолжить с эквивалентной точки.
 -->
 
 ---
@@ -9096,7 +9130,7 @@ layout: section
   'Основные структуры',
   'Разбор конфигурации',
   'Исполнение стека',
-  'Применение результата',
+  'Агрегирование результата и инварианты',
 ]" />
 
 ---
@@ -9108,17 +9142,15 @@ layout: section
 
 <CodeSnippet src="snippets/pam_dispatch-ok.c" title="libpam/pam_dispatch.c" tag="Linux-PAM 1.7.0" fontSize="0.43rem">
   <TCallout :line="6" :col="18" :span="24" :n="1" />
-  <TCallout :line="17" :col="21" :span="15" :n="4" />
   <TCallout :line="21" :col="21" :span="19" :n="3" />
 </CodeSnippet>
 
 <div class="mt-1 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs leading-snug">
 <div>
-<div><span class="co-ball">1</span> успех записывается, только пока мнение не отрицательное</div>
-<div><span class="co-ball">2</span> <b>неудача «липкая»</b>: первая неудача фиксирует мнение и статус – так <code>required</code> гарантирует отказ, продолжая стек</div>
-<div><span class="co-ball">3</span> <code>done</code>/<code>die</code> = <code>ok</code>/<code>bad</code> + немедленный выход; на них построены <code>sufficient</code> и <code>requisite</code></div>
-<div><span class="co-ball">4</span> <code>grantor</code> помечает правило, «давшее» успех, – след для аудита</div>
-<div><span class="co-ball">5</span> прыжок <code>N</code> учитывает <code>stack_level</code>: <code>substack</code> пропускается как одно правило</div>
+<div><span class="co-ball">1</span> <code>ok</code> учитывает <code>retval</code>, пока нет записанной неудачи; уже принятый ненулевой статус не перезаписывается</div>
+<div><span class="co-ball">2</span> <b>неудача «липкая»</b>: первая неудача фиксирует мнение и статус – <code>required</code> продолжает стек, но не отменяет её без последующего <code>reset</code></div>
+<div><span class="co-ball">3</span> <code>done</code> = <code>ok</code> + выход <b>только при положительном итоге</b>; <code>die</code> = <code>bad</code> + безусловный выход</div>
+<div>Границы прыжков и <code>reset</code> – следующий слайд</div>
 </div>
 </div>
 
@@ -9128,7 +9160,6 @@ layout: section
 <CodeSnippet src="snippets/pam_dispatch-bad.c" title="libpam/pam_dispatch.c" tag="Linux-PAM 1.7.0" fontSize="0.43rem">
   <TCallout :line="5" :col="17" :span="27" :n="2" />
   <TCallout :line="13" :col="17" :span="19" :n="3" />
-  <TCallout :line="21" :col="18" :span="27" :n="5" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
@@ -9143,13 +9174,154 @@ Linux-PAM v1.7.0:
 
 
 <!--
-Применение действия – switch. Ветка OK/DONE: успех записывается, только пока
-мнение не отрицательное; ветка BAD/DIE: первая неудача фиксирует и мнение, и
-статус – последующие успехи и неудачи статус не меняют. Отсюда вся семантика
-required: неудача учтена, но стек продолжается, и итог уже не изменить.
-done/die добавляют немедленный выход через goto. Прыжки учитывают stack_level –
-substack пропускается как единое целое. grantor – пометка правила, принёсшего
-успех: libpam может сообщить аудиту, кто именно впустил.
+Применение действия – switch. Ветка OK/DONE принимает retval, если impression
+не определено или уже положительно с status == PAM_SUCCESS. Поэтому записанная
+неудача не стирается, а ранее принятый PAM_NEW_AUTHTOK_REQD не заменяется
+более поздним PAM_SUCCESS. Ветка BAD/DIE фиксирует первую неудачу: последующие
+BAD/DIE статус не меняют. Единственный способ откатить накопленное состояние –
+reset, показанный на следующем слайде. done завершает стек только при
+положительном impression; die завершает его в любом случае. grantor помечает
+каждый модуль, вернувший PAM_SUCCESS при положительном итоге. При сборке с
+HAVE_LIBAUDIT _pam_list_grantors собирает их имена в поле grantors= записи
+Linux audit; это не универсальный журнальный механизм и не обязательно один
+модуль.
+-->
+
+---
+
+# `substack` ограничивает прыжки и `reset`
+
+<div>
+
+<code>substack</code> увеличивает <code>stack_level</code> и тем ограничивает прыжки и <code>reset</code>:
+
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/pam_handlers-substack.c" title="libpam/pam_handlers.c" tag="разбор include/substack" fontSize="0.4rem">
+  <TCallout :line="6" :col="17" :span="30" :n="1" />
+  <TCallout :line="13" :col="17" :span="39" :n="2" />
+  <TCallout :line="17" :col="10" :span="25" :n="3" />
+</CodeSnippet>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/pam_dispatch-substack.c" title="libpam/pam_dispatch.c" tag="reset и границы переходов" fontSize="0.4rem">
+  <TCallout :line="3" :col="6" :span="30" :n="4" />
+  <TCallout :line="8" :col="7" :span="21" :n="5" />
+  <TCallout :line="15" :col="9" :span="31" :n="6" />
+</CodeSnippet>
+
+</div>
+</div>
+
+<div class="grid grid-cols-3 gap-3 mt-2 text-xs">
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
+<span class="co-ball">1</span>–<span class="co-ball">3</span> <code>include</code> сохраняет уровень;
+<code>substack</code> создаёт маркер и добавляет 1.
+<a href="https://sources.debian.org/src/pam/latest/debian/patches/031_pam_include/"><code>@include</code></a> – отдельный Debian-патч.
+</div>
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+<span class="co-ball">4</span> при входе сохраняется состояние родителя;
+<span class="co-ball">5</span> <code>reset</code> восстанавливает состояние <b>начала текущего уровня</b>, а не обязательно всего стека.
+</div>
+<div class="p-2 border-l-4 border-teal-500 bg-teal-500/10">
+<span class="co-ball">6</span> прыжок и досрочный выход не пересекают границу уровня;
+для родителя весь подстек считается одним правилом.
+</div>
+</div>
+
+<Refs ids="linux-pam-src debian-pam-include" />
+
+<!--
+Сначала различие при разборе: include загружает файл с тем же stack_level,
+substack добавляет PAM_HT_SUBSTACK и увеличивает уровень на единицу. Во время
+исполнения маркер пропускается, а при входе на новый уровень impression/status
+родителя сохраняются в substates. RESET возвращает именно сохранённое для
+текущего stack_level состояние: поэтому reset внутри подстека не стирает
+историю родителя, а reset снаружи может отменить итог подстека. Цикл прыжка
+пропускает вложенные уровни как одно правило и не позволяет внутреннему
+прыжку выйти наружу. decision_made аналогично пропускает только текущий и
+вложенный уровни, возвращая управление родителю. Готовые проверки upstream:
+tst-pam_substack1 – sufficient внутри не отменяет внешний отказ;
+tst-pam_substack2 – внешний reset; tst-pam_substack3 – reset внутри;
+tst-pam_substack4 – подстек как одно правило для прыжка родителя. Ubuntu
+использует @include из Debian-патча, поэтому его реализацию нужно смотреть
+отдельно от upstream v1.7.0.
+-->
+
+---
+
+# Пример C: `retval → action → status`
+
+<div>
+
+Вернёмся к примеру C из раздела 2.5 для <code>carol</code>:
+<code>required</code> условие → <code>sufficient pam_unix</code> → <code>required pam_deny</code>.
+Пароль верный, но условие не выполнено:
+
+</div>
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
+<div>
+
+<div class="t-table text-xs">
+
+| Шаг | `retval` | `action` | `impression / status` после шага | Переход |
+|---|---|---|---|---|
+| начало | — | — | `UNDEF / PAM_PERM_DENIED` | A |
+| A: required, условие не выполнено | `PAM_AUTH_ERR` | `BAD` | `NEGATIVE / PAM_AUTH_ERR` | B |
+| B: sufficient, пароль верен | `PAM_SUCCESS` | `DONE` | без изменений; досрочного выхода нет | C |
+| C: required `pam_deny` | `PAM_PERM_DENIED` | `BAD` | `NEGATIVE / PAM_AUTH_ERR` – первая неудача сохраняется | конец |
+| **возврат приложению** | **`PAM_AUTH_ERR`** | — | — | — |
+
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10 text-xs">
+Для <code>bob</code> условие успешно: A даёт <code>POSITIVE / PAM_SUCCESS</code>,
+B с <code>DONE</code> завершает стек до C. <code>sufficient</code> сам по себе
+не «успешнее» накопленной неудачи.
+</div>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/pam_dispatch-validate.c" title="libpam/pam_dispatch.c" tag="проверка и выбор действия" fontSize="0.42rem">
+  <TCallout :line="6" :col="12" :span="27" :n="1" />
+  <TCallout :line="19" :col="12" :span="33" :n="2" />
+</CodeSnippet>
+
+<div class="mt-2 text-xs space-y-2">
+<div class="p-2 border-l-4 border-red-500 bg-red-500/10">
+<span class="co-ball">1</span> Недопустимый код модуля заменяется
+<code>PAM_PERM_DENIED</code> и действием <code>BAD</code>: произвольное целое
+не может обойти правила стека.
+</div>
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+<span class="co-ball">2</span> В обычном проходе действие выбирается по
+текущему <code>retval</code>; в парных вызовах – по сохранённому
+<code>cached_retval</code>.
+</div>
+</div>
+
+</div>
+</div>
+
+<Refs ids="linux-pam-src man-pam-conf" />
+
+<!--
+Это не новая политика, а прямое применение только что разобранного кода к
+примеру C. У carol первый required записывает PAM_AUTH_ERR и отрицательное
+мнение. sufficient с PAM_SUCCESS получает DONE, но переход к decision_made
+выполняется только при положительном impression, поэтому pam_unix исполняется,
+а досрочного успеха нет. Последующий pam_deny не перезаписывает первую ошибку:
+приложению возвращается PAM_AUTH_ERR, а не просто абстрактная «неудача». У bob
+первые два правила дают положительное мнение и PAM_SUCCESS, поэтому DONE
+завершает стек до pam_deny. Листинг справа добавляет защиту от некорректного
+retval и напоминает различие обычного и замороженного проходов.
 -->
 
 ---
@@ -9171,19 +9343,20 @@ Linux-PAM v1.7.0:
 </div>
 
 <div class="mt-3 p-3 border-l-4 border-teal-500 bg-teal-500/10 text-xs">
-<b>Итог раздела – инварианты libpam:</b> вернуть успех может только стек,
-в котором <b>хотя бы одно не-ignore правило явно дало успех</b>; любая
-двусмысленность – пустой стек, битая строка, незагрузившийся модуль,
-рассогласование статуса – разрешается <b>отказом</b>.
+<b>Итог раздела – инварианты libpam:</b> <code>PAM_SUCCESS</code> возможен
+только при положительном итоге, для которого потребовался явно учтённый успех.
+Пустой или полностью проигнорированный стек успеха не даёт; ошибочные правила
+возвращают коды ошибок и затем подчиняются <code>actions</code>.
 </div>
 
 </div>
 <div class="text-xs space-y-2">
 
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
-<span class="co-ball">1</span> Последний рубеж: если к концу стека статус «успех», а положительного
-мнения нет (например, стек состоял из одних <code>ignore</code>), –
-<span class="co-ball">3</span> итог принудительно заменяется отказом.
+<span class="co-ball">1</span> Последний рубеж: только если <code>status == PAM_SUCCESS</code>,
+а положительного мнения нет, <span class="co-ball">3</span> итог заменяется отказом.
+Обычный стек из одних <code>ignore</code> сюда не попадает: он сохраняет исходный
+<code>PAM_PERM_DENIED</code> ещё до этой проверки.
 </div>
 
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
@@ -9193,10 +9366,10 @@ error» – ошибка конфигурации, и libpam ошибается 
 </div>
 
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Для <code>setcred</code>/<code>close_session</code> стек исполняется
-по «замороженной цепочке» (<code>cached_retval</code>): те же модули
-и решения, что при <code>authenticate</code>/<code>open_session</code>, –
-симметрия выдачи и отзыва.
+Для <code>setcred</code>/<code>close_session</code> <code>cached_retval</code>
+воспроизводит <b>маршрут</b> парного стека <code>authenticate</code>/<code>open_session</code>.
+Возвращаемые статусы текущие: неигнорируемые модули обрабатываются как
+<code>required</code>; без сохранённой цепочки предусмотрен fallback на текущий результат.
 </div>
 
 </div>
@@ -9206,13 +9379,18 @@ error» – ошибка конфигурации, и libpam ошибается 
 
 
 <!--
-Финальные строки _pam_dispatch_aux – санитарная проверка: статус «успех» без
-положительного впечатления заменяется отказом. Вместе с must-fail правилами,
-faulty-модулями и инициализацией отказом это складывается в систему инвариантов
-fail-closed, которую мы наблюдали всю лекцию со стороны конфигурации. Упомянуть
-frozen chain: setcred и close_session повторяют решения парного стека по
-кешированным результатам – выдача и отзыв удостоверений симметричны. На этом
-реализация замкнулась: от строки конфигурации до возврата в приложение.
+Финальные строки _pam_dispatch_aux – санитарная проверка внутреннего
+рассогласования: PAM_SUCCESS без положительного впечатления заменяется
+PAM_PERM_DENIED. Обычные пустой и полностью проигнорированный стеки получают
+отказ раньше благодаря инициализации status; наличие успешного правила –
+необходимое, но не достаточное условие успеха, поскольку важны накопленная
+неудача и маршрут. must-fail и faulty-модули тоже не обязательно проваливают
+весь стек: их коды могут быть проигнорированы через actions. Общий инвариант
+скромнее и точнее: молчаливого успеха без учтённого положительного результата
+нет. Frozen chain воспроизводит маршрут парного стека по cached_retval, но
+текущие setcred/close_session возвращают собственные статусы, которые в основном
+обрабатываются как required; при отсутствии кеша используется текущий retval.
+На этом путь от строки конфигурации до возврата в приложение замкнулся.
 -->
 
 ---

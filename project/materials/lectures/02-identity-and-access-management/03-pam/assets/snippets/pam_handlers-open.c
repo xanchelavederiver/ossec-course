@@ -1,13 +1,5 @@
-@@ 292
-static int
-_pam_open_config_file(pam_handle_t *pamh
-			, const char *service
-			, char **path
-			, FILE **file)
-{
+@@ 298
     const char *const pamd_dirs[] = { PAM_CONFIG_DF, PAM_CONFIG_DIST_DF
-@@ 302
-    };
 @@ 333
     for (i = 0; i < PAM_ARRAY_SIZE(pamd_dirs); i++) {
 @@ 335
@@ -21,4 +13,3 @@ _pam_open_config_file(pam_handle_t *pamh
 	}
 @@ 351
     return PAM_ABORT;
-}

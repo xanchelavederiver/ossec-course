@@ -1,6 +1,6 @@
 # Source-code snippets
 
-Verbatim excerpts shown via the `CodeSnippet` component (sections 7–9).
+Verbatim excerpts shown via the `CodeSnippet` component (sections 7–10).
 Library snippets come from **Linux-PAM v1.7.0** – the version packaged in
 Ubuntu 26.04 (1.7.0-5ubuntu3.2); source tree: sparse clone in
 `.sources/linux-pam` (tag `v1.7.0`). Application snippets in section 8 come from
@@ -38,10 +38,11 @@ count) and tab-expanded columns – recompute them if an excerpt changes.
 | `pam_private-handle.h` | `libpam/pam_private.h` | 153–173, 183 |
 | `pam_private-handler.h` | `libpam/pam_private.h` | 53–66, 83–93, 98–100 |
 | `pam_private-actions.h` | `libpam/pam_private.h` | 194–200 |
-| `pam_private-config.h` | `libpam/pam_private.h` | 28–32 |
-| `pam_handlers-open.c` | `libpam/pam_handlers.c` | 292–298, 302, 333, 335, 342–347, 351–352 |
+| `pam_start-handlers.c` | `libpam/pam_start.c` | 153–160 |
+| `pam_handlers-open.c` | `libpam/pam_handlers.c` | 298, 333, 335, 342–347, 351 |
 | `pam_handlers-type.c` | `libpam/pam_handlers.c` | 118–138 |
 | `pam_handlers-control.c` | `libpam/pam_handlers.c` | 163–184, 193–198 |
+| `pam_handlers-substack.c` | `libpam/pam_handlers.c` | 185–192, 201–205, 212–213, 217–218 |
 | `pam_handlers-load.c` | `libpam/pam_handlers.c` | 604–605, 616–621, 643, 678–681 |
 | `pam_handlers-sym.c` | `libpam/pam_handlers.c` | 759–765, 798–801 |
 | `pam_auth-authenticate.c` | `libpam/pam_auth.c` | 14–15, 22–38, 48–49 |
@@ -49,6 +50,8 @@ count) and tab-expanded columns – recompute them if an excerpt changes.
 | `pam_dispatch-loop.c` | `libpam/pam_dispatch.c` | 34–35, 42, 49–50, 72–73, 79, 96–98, 102–110, 174, 194 |
 | `pam_dispatch-ok.c` | `libpam/pam_dispatch.c` | 201, 208–229 |
 | `pam_dispatch-bad.c` | `libpam/pam_dispatch.c` | 231–232, 240–254, 259–260 |
+| `pam_dispatch-substack.c` | `libpam/pam_dispatch.c` | 89–94, 202–207, 280–287, 302–306 |
+| `pam_dispatch-validate.c` | `libpam/pam_dispatch.c` | 177–195 |
 | `pam_dispatch-sanity.c` | `libpam/pam_dispatch.c` | 309–318 |
 | `pam_get_authtok-first.c` | `libpam/pam_get_authtok.c` | 82–84, 119–137 (section 3.3: a cached PAM_AUTHTOK is reused, `use_first_pass` forbids prompting) |
 
