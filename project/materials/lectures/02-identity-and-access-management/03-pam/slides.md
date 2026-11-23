@@ -8556,15 +8556,6 @@ layout: section
   'Агрегирование результата и инварианты',
 ]" />
 
-<BlockFlow class="mt-6" size="0.66em" :blocks="[
-  { head: 'pam_start()', mono: true, sub: 'pamh и загрузка\nконфигурации' },
-  { head: 'handlers', mono: true, sub: 'стеки и actions\nв структурах' },
-  { head: 'parser', mono: true, sub: 'строки → правила\nи действия' },
-  { head: 'dlopen + dlsym', mono: true, sub: 'модуль → h->func' },
-  { head: '_pam_dispatch', mono: true, sub: 'retval → action\n→ impression/status' },
-  { head: 'приложение', sub: 'единый статус\nвозврата' },
-]" :arrows="[true, true, true, true, true]" />
-
 ---
 
 # Исходный код: struct pam_handle
@@ -8715,12 +8706,12 @@ layout: section
 <div>
 
 <CodeSnippet src="snippets/pam_start-handlers.c" title="libpam/pam_start.c" tag="Linux-PAM 1.7.0" fontSize="0.43rem">
-  <TCallout :line="4" :col="5" :span="26" :n="1" />
-  <TCallout :line="9" :col="10" :span="24" :n="2" />
+  <TCallout :line="3" :col="5" :span="26" :n="1" />
+  <TCallout :line="8" :col="10" :span="24" :n="2" />
 </CodeSnippet>
 
 <CodeSnippet src="snippets/pam_handlers-open.c" title="libpam/pam_handlers.c" tag="Linux-PAM 1.7.0" fontSize="0.43rem" class="mt-1">
-  <TCallout :line="2" :col="37" :span="35" :n="3" />
+  <TCallout :line="1" :col="37" :span="35" :n="3" />
   <TCallout :line="8" :col="13" :span="19" :n="4" />
 </CodeSnippet>
 
@@ -9014,7 +9005,7 @@ layout: section
 </div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="mt-1 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <div class="grid grid-cols-2 gap-x-6 gap-y-0.5">
 <div><span class="co-ball">1</span> вызывать стек может только приложение, не модуль</div>
 <div><span class="co-ball">5</span> проверить, что стеки уже загружены (раздел 10.2)</div>
@@ -9032,7 +9023,7 @@ layout: section
 <code>requisite</code> различаются. Задержку по умолчанию запрашивает <Man p="pam_unix(8)" />.
 </div>
 
-<div class="text-xs opacity-70 mt-1">
+<div class="text-xs opacity-70 mt-0">
 Linux-PAM v1.7.0:
 <a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_auth.c#L14">pam_auth.c#L14</a> ·
 <a href="https://github.com/linux-pam/linux-pam/blob/v1.7.0/libpam/pam_dispatch.c#L334">pam_dispatch.c#L334</a> ·
@@ -9201,9 +9192,9 @@ Linux audit; это не универсальный журнальный мех�
 <div>
 
 <CodeSnippet src="snippets/pam_handlers-substack.c" title="libpam/pam_handlers.c" tag="разбор include/substack" fontSize="0.4rem">
-  <TCallout :line="6" :col="17" :span="30" :n="1" />
-  <TCallout :line="13" :col="17" :span="39" :n="2" />
-  <TCallout :line="17" :col="10" :span="25" :n="3" />
+  <TCallout :line="8" :col="17" :span="13" :n="1" />
+  <TCallout :line="12" :col="21" :span="52" :n="2" />
+  <TCallout :line="17" :col="21" :span="41" :n="3" />
 </CodeSnippet>
 
 </div>
@@ -9212,7 +9203,7 @@ Linux audit; это не универсальный журнальный мех�
 <CodeSnippet src="snippets/pam_dispatch-substack.c" title="libpam/pam_dispatch.c" tag="reset и границы переходов" fontSize="0.4rem">
   <TCallout :line="3" :col="6" :span="30" :n="4" />
   <TCallout :line="8" :col="7" :span="21" :n="5" />
-  <TCallout :line="15" :col="9" :span="31" :n="6" />
+  <TCallout :line="16" :col="43" :span="35" :n="6" />
 </CodeSnippet>
 
 </div>
@@ -9255,7 +9246,7 @@ tst-pam_substack4 – подстек как одно правило для пр�
 
 ---
 
-# Пример C: `retval → action → status`
+# Демо 14: `retval → action → status`
 
 <div>
 
@@ -9290,8 +9281,8 @@ B с <code>DONE</code> завершает стек до C. <code>sufficient</cod
 <div>
 
 <CodeSnippet src="snippets/pam_dispatch-validate.c" title="libpam/pam_dispatch.c" tag="проверка и выбор действия" fontSize="0.42rem">
-  <TCallout :line="6" :col="12" :span="27" :n="1" />
-  <TCallout :line="19" :col="12" :span="33" :n="2" />
+  <TCallout :line="5" :col="13" :span="28" :rows="2" :n="1" />
+  <TCallout :line="18" :col="13" :span="35" :n="2" />
 </CodeSnippet>
 
 <div class="mt-2 text-xs space-y-2">

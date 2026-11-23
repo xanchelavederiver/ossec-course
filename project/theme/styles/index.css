@@ -578,9 +578,8 @@
  * subsection is highlighted, the rest are greyed out.
  * ------------------------------------------------------------------------- */
 .section-toc { margin: 1.6em auto 0; width: max-content; max-width: 100%; }
-/* Lift the title block on section slides that carry a TOC: without this the
- * title + list sit dead-centre and the heading rides too low. */
-.slidev-layout.section > div:has(.section-toc) { margin-top: 4.5rem; margin-bottom: auto; }
+/* Centre the title and TOC as one block, without leaving the lower half empty. */
+.slidev-layout.section > div:has(.section-toc) { margin-top: auto; margin-bottom: auto; }
 .section-toc .st-item {
   display: flex;
   align-items: baseline;
