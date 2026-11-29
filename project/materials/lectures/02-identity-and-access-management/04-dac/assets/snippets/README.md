@@ -17,14 +17,19 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | Snippet | Source | Lines |
 |---|---|---|
 | `fs-inode.h` | `include/linux/fs.h` | 793–803 |
-| `stat-mode.h` | `include/uapi/linux/stat.h` | 9–19, 29, 34, 39 |
+| `uidgid-kuid-kgid.h` | `include/linux/uidgid_types.h` | 7–13 |
+| `types-uid-gid.h` | `include/linux/types.h` | 24, 37–38 |
+| `posix-uid-gid.h` | `include/uapi/asm-generic/posix_types.h` | 48–51 |
+| `stat-mode.h` | `include/uapi/linux/stat.h` | 9–43 |
 | `namei-generic_permission.c` | `fs/namei.c` | 464–486 |
 | `namei-acl_permission_check.c` | `fs/namei.c` | 381–440 |
-| `namei-may_delete.c` | `fs/namei.c` | 3255–3258, 3272–3283 |
-| `namei-vfs_create.c` | `fs/namei.c` | 3477–3484, 3489 |
+| `namei-may_delete.c` | `fs/namei.c` | 3255–3296 |
+| `namei-vfs_create.c` | `fs/namei.c` | 3477–3497 |
 | `namei-may_create.c` | `fs/namei.c` | 3307–3319 |
 | `open-sys_open.c` | `fs/open.c` | 1456–1461 |
-| `namei-may_open.c` | `fs/namei.c` | 3527–3529, 3537–3542, 3557–3560, 3563–3577 |
+| `namei-do_open.c` | `fs/namei.c` | 3961–3977 |
+| `namei-may_open.c` | `fs/namei.c` | 3527–3563 |
+| `namei-may_open-rest.c` | `fs/namei.c` | 3565–3584 |
 | `namei-link_path_walk.c` | `fs/namei.c` | 2441–2442, 2460–2461, 2466–2469 |
 | `namei-may_lookup.c` | `fs/namei.c` | 1852–1858 |
 

@@ -1229,12 +1229,51 @@ layout: section
 
 ---
 
+# Матрица доступа: права для каждой пары «объект–субъект»
+
+<div>
+
+Возможной реализацией хранения атрибутов доступа является создание единой
+таблицы, задающей права доступа к каждому объекту (по строкам) для каждого
+субъекта (по столбцам) – как показано в примере ниже.
+</div>
+
+<div class="t-table mt-5 text-sm">
+
+| Объект доступа | user1 | user2 | user3 | … |
+|---|:---:|:---:|:---:|:---:|
+| `file.txt` | `rwx` | `r--` | `r-x` | … |
+| `docs/` | `r-x` | `rwx` | `r--` | … |
+| `script.sh` | `rwx` | `r-x` | `r-x` | … |
+| `data/` | `rw-` | `r--` | `rw-` | … |
+| … | … | … | … | … |
+
+</div>
+
+<div class="mt-5 p-3 border-l-4 border-sky-500 bg-sky-500/10">
+Каждая ячейка задаёт права одного субъекта на один объект. Такая таблица –
+прямое представление <b>матрицы доступа</b>; следующий слайд показывает,
+почему Unix не хранит её как единую структуру.
+</div>
+
+<Refs ids="lampson-protection dac-wiki" />
+
+<!--
+Матрица доступа – абстрактная модель: строки соответствуют объектам, столбцы –
+субъектам, ячейки содержат допустимые операции. Пример дословно воспроизводит
+таблицу из раздела 1.7.1 конспекта. Важно отделить модель от конкретной
+реализации: существование матрицы как понятия не требует хранить один общий
+файл с полной таблицей. Этот переход раскрывает следующий слайд.
+-->
+
+---
+
 # Принцип хранения и представления атрибутов доступа
 
 <div>
 
-Казалось бы, права можно хранить одной таблицей «объекты × субъекты».
-Такое решение не выдерживает трёх практических возражений:
+Подход на основе матрицы доступа сопряжён с целым рядом ограничений и
+недостатков, в частности:
 </div>
 
 <div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-2 items-start">
@@ -1286,109 +1325,135 @@ MFT – реальная система с табличным хранением
 
 ---
 
-# VFS: хранение и представление атрибутов доступа с помощью структуры inode
+# inode: 32-битные UID/GID и 16-битный режим доступа
 
-<div>
+<div class="text-sm">
 
-Детали реализации конкретных файловых систем (ext4, btrfs, FAT, …) скрыты за единым
-интерфейсом – **виртуальной файловой системой** (VFS). Базовые метаданные
-любого файла VFS хранит в структуре `inode` (<Man p="inode(7)" />):
+VFS скрывает различия файловых систем; её `inode` хранит владельцев, режим
+доступа, ссылки на ACL и дополнительные атрибуты (<Man p="inode(7)" />).
 </div>
 
-<div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
+<div class="grid grid-cols-[1.05fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/fs-inode.h" title="include/linux/fs.h" tag="Linux v6.18">
+<CodeSnippet src="snippets/uidgid-kuid-kgid.h" title="include/linux/uidgid_types.h" tag="обёртки UID/GID" fontSize="0.42rem">
+  <TCallout :line="2" :col="2" :span="10" :n="2" />
+  <TCallout :line="6" :col="2" :span="10" :n="2" />
+</CodeSnippet>
+
+<CodeSnippet src="snippets/types-uid-gid.h" title="include/linux/types.h" tag="базовые типы" fontSize="0.42rem" class="mt-1">
+  <TCallout :line="1" :col="1" :span="31" :n="1" />
+  <TCallout :line="4" :col="1" :span="33" :rows="2" :n="2" />
+</CodeSnippet>
+
+<CodeSnippet src="snippets/posix-uid-gid.h" title="include/uapi/asm-generic/posix_types.h" tag="32 бита" fontSize="0.42rem" class="mt-1">
+  <TCallout :line="2" :col="1" :span="42" :rows="2" :n="2" />
+</CodeSnippet>
+
+<div class="text-xs opacity-70 mt-1">
+Цепочка типов: <code>kuid_t → uid_t → __kernel_uid32_t → unsigned int</code>;<br/>
+<code>kgid_t → gid_t → __kernel_gid32_t → unsigned int</code>.
+</div>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/fs-inode.h" title="include/linux/fs.h" tag="Linux v6.18" fontSize="0.46rem">
   <TCallout :line="2" :col="33" :span="8" :n="1" />
   <TCallout :line="4" :col="9" :span="32" :rows="2" :n="2" />
   <TCallout :line="9" :col="33" :span="15" :rows="2" :n="3" />
   <TCallout :line="6" :col="33" :span="8" :n="4" />
 </CodeSnippet>
 
-<div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L793">include/linux/fs.h#L793</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/uidgid_types.h#L7">uidgid_types.h#L7</a>.
-</div>
-
-</div>
-<div class="text-xs">
-
-<div class="space-y-1.5">
-<div><span class="co-ball">1</span> <code>i_mode</code> – 16-битное поле (<code>unsigned short</code>): тип файла, специальные биты и триплеты прав</div>
-<div><span class="co-ball">2</span> <code>i_uid</code>, <code>i_gid</code> – 32-битные идентификаторы владельца и группы</div>
+<div class="text-xs mt-2 space-y-1.5">
+<div><span class="co-ball">1</span> <code>i_mode</code> – <code>umode_t</code>, то есть <code>unsigned short</code>: тип файла, специальные биты и триплеты прав</div>
+<div><span class="co-ball">2</span> <code>kuid_t</code> и <code>kgid_t</code> – структуры-обёртки; вложенные <code>uid_t</code>/<code>gid_t</code> в итоге сводятся к 32-битному <code>unsigned int</code></div>
 <div><span class="co-ball">3</span> указатели на ACL-списки (раздел 7)</div>
 <div><span class="co-ball">4</span> <code>i_flags</code> – дополнительные атрибуты файла (раздел 5)</div>
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Специфические метаданные конкретной ФС инкапсулируются рядом – в структуре
-<code>{fstype}_inode</code>, ссылающейся на общий <code>inode</code> VFS.
+</div>
 </div>
 
-</div>
+<div class="text-xs opacity-70 mt-1">
+Linux v6.18:
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L793">fs.h#L793</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/uidgid_types.h#L7">uidgid_types.h#L7</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/types.h#L24">types.h#L24</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/uapi/asm-generic/posix_types.h#L48">posix_types.h#L48</a>.
 </div>
 
 <Refs ids="linux-kernel kerrisk-tlpi" />
 
 <!--
-VFS унифицирует работу с десятками файловых систем; inode – центральная
-структура метаданных. Для нашей темы важны три группы полей: i_mode
-(права и тип), i_uid/i_gid (владельцы), и – забегая вперёд – указатели
-на posix_acl и флаги i_flags: оба «дополнительных» механизма лекции уже
-присутствуют в базовой структуре ядра. Это удобная карта всей лекции в
-одной структуре.
+VFS унифицирует работу с файловыми системами; inode – центральная структура
+метаданных. Проследить определения слева сверху вниз: kuid_t содержит uid_t,
+который является псевдонимом __kernel_uid32_t, а тот – unsigned int; аналогично
+устроен kgid_t. Поэтому обёртка занимает 32 бита, но не позволяет случайно
+смешать UID и GID как значения несовместимых типов. Поле i_mode имеет тип
+umode_t, то есть unsigned short. Указатели на ACL и i_flags связывают базовую
+структуру с механизмами разделов 7 и 5.
 -->
 
 ---
 
 # i_mode: шестнадцать битов на тип и права
 
-<div class="grid grid-cols-[1fr_1.9fr] gap-5 mt-2 items-start">
+<div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/stat-mode.h" title="include/uapi/linux/stat.h" tag="Linux v6.18">
-  <TCallout :line="1" :col="9" :span="16" :n="1" />
-  <TCallout :line="9" :col="9" :span="16" :rows="3" :n="2" />
-  <TCallout :line="13" :col="9" :span="13" :n="3" />
-  <TCallout :line="15" :col="9" :span="13" />
-  <TCallout :line="17" :col="9" :span="13" />
+<CodeSnippet src="snippets/stat-mode.h" title="include/uapi/linux/stat.h" tag="Linux v6.18" fontSize="0.43rem" highlight="13-19">
+  <TCallout :line="1" :col="9" :span="16" :n="7" />
+  <TCallout :line="9" :col="9" :span="16" :n="4" />
+  <TCallout :line="10" :col="9" :span="16" :n="5" />
+  <TCallout :line="11" :col="9" :span="16" :n="6" />
+  <TCallout :line="21" :col="9" :span="13" :n="1" />
+  <TCallout :line="26" :col="9" :span="13" :n="2" />
+  <TCallout :line="31" :col="9" :span="13" :n="3" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
 Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/uapi/linux/stat.h#L9">include/uapi/linux/stat.h#L9</a>.
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/uapi/linux/stat.h#L9">include/uapi/linux/stat.h#L9–43</a>.
 </div>
 
 </div>
-<div class="text-xs space-y-2">
-<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-<span class="co-ball">1</span> старшие 4 бита – <b>тип файла</b>; макросы
-<code>S_ISREG(m)</code>, <code>S_ISDIR(m)</code> сравнивают
-<code>m&nbsp;&amp;&nbsp;S_IFMT</code> с константой (<code>S_IFREG</code>, <code>S_IFDIR</code>, …)
+<div class="text-xs">
+<div class="space-y-1.5">
+<div><span class="co-ball">1</span> <b>Триплет владельца</b>: <code>S_IRWXU</code> объединяет <code>S_IRUSR</code>, <code>S_IWUSR</code>, <code>S_IXUSR</code></div>
+<div><span class="co-ball">2</span> <b>Триплет группы владельцев</b>: <code>S_IRWXG</code> и биты <code>S_I{R,W,X}GRP</code></div>
+<div><span class="co-ball">3</span> <b>Триплет остальных пользователей</b>: <code>S_IRWXO</code> и биты <code>S_I{R,W,X}OTH</code></div>
+<div><span class="co-ball">4</span> <code>S_ISUID</code> – <b>setuid-бит</b> (<code>04000</code>)</div>
+<div><span class="co-ball">5</span> <code>S_ISGID</code> – <b>setgid-бит</b> (<code>02000</code>)</div>
+<div><span class="co-ball">6</span> <code>S_ISVTX</code> – <b>sticky-бит</b> (<code>01000</code>); имя отражает историческое «saved text»</div>
+<div><span class="co-ball">7</span> <code>S_IFMT</code> – маска <b>типа файла</b>: обычный файл, каталог, ссылка, устройство, сокет или канал</div>
 </div>
-<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-<span class="co-ball">2</span> три специальных бита – восьмеричные
-<code>04000</code>, <code>02000</code>, <code>01000</code>: те самые
-«4», «2», «1» первой цифры <code>chmod 4755</code> (<Man p="chmod(1)" />);
-<code>S_ISVTX</code> – sticky, «saved text» – историческое имя
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
+Макросы <code>S_ISLNK(m)</code>, <code>S_ISREG(m)</code>,
+<code>S_ISDIR(m)</code> и остальные выделяют тип выражением
+<code>m &amp; S_IFMT</code>, а затем сравнивают его с <code>S_IF*</code>.
+Например, <code>S_ISLNK(0120777)</code> истинно.
 </div>
-<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
-<span class="co-ball">3</span> девять младших битов – триплеты прав владельца, группы и остальных
-(<code>S_IRWXU</code> = <code>S_IRUSR | S_IWUSR | S_IXUSR</code>);
-восьмеричная запись режима читается прямо из определений (<Man p="inode(7)" />)
+
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10">
+Восьмеричная запись читается прямо из определений:
+<code>04755</code> = setuid + <code>rwxr-xr-x</code> (<Man p="chmod(1)" />,
+<Man p="inode(7)" />).
 </div>
+
 </div>
 </div>
 
 <Refs ids="linux-kernel" />
 
 <!--
-Раскладка i_mode повторяет то, что студенты уже видели в выводе ls, но в
-битах: тип файла, специальные биты, три триплета. Обратить внимание на
-имя S_ISVTX – «saved text», след исторического назначения sticky-бита.
-Восьмеричные константы объясняют цифровую форму chmod: 4755 = setuid +
-rwxr-xr-x.
+Семь выносок соответствуют разделу 1.7.2 конспекта: триплеты владельца,
+группы и остальных; setuid, setgid и sticky; маска типа файла. Теперь в
+листинге показаны не только объединяющие константы S_IRWXU/G/O, но и все
+девять отдельных битов. Макросы S_IS* раскрывают смысл маски S_IFMT: сначала
+из режима извлекаются биты типа, затем результат сравнивается с S_IFLNK,
+S_IFREG и другими константами. Пример 04755 связывает определения с chmod.
 -->
 
 ---
@@ -1531,105 +1596,146 @@ layout: section
 
 ---
 
-# Удаление файла: may_delete проверяет каталог
+# Удаление: от unlink() до проверки прав каталога
 
+<div class="grid grid-cols-[0.95fr_1.35fr] gap-3 mt-1 items-start">
 <div>
 
-Напомним (раздел 2.2): для удаления нужны `w` и `x` **на каталог**. Проверки
-удаления собраны в `may_delete()`, которую вызывает `vfs_unlink()` (<Man p="unlink(2)" />):
+<div class="op-chain">
+  <div class="bf-block bf-fill-accent"><div class="bf-head">unlink(pathname)</div><div class="bf-sub">user space</div></div>
+  <div class="oc-sep">граница ядра</div>
+  <div class="bf-block"><div class="bf-head">sys_unlink()</div><div class="bf-sub">do_unlinkat(AT_FDCWD, getname(pathname))</div></div>
+  <div class="bf-block"><div class="bf-head">do_unlinkat()</div><div class="bf-sub">filename_parentat(...) → path, last
+lookup_one_qstr_excl(...) → victim dentry</div></div>
+  <div class="bf-block"><div class="bf-head">vfs_unlink()</div><div class="bf-sub">may_delete(idmap, dir, dentry, 0)</div></div>
+  <div class="bf-block"><div class="bf-head">may_delete()</div><div class="bf-sub">inode_permission(idmap, dir,
+MAY_WRITE | MAY_EXEC)</div></div>
+  <div class="bf-block"><div class="bf-head">inode_permission() → do_inode_permission()</div><div class="bf-sub">inode и mask передаются без изменения</div></div>
+  <div class="bf-block"><div class="bf-head">generic_permission()</div><div class="bf-sub">сначала DAC/ACL; при −EACCES –
+CAP_DAC_OVERRIDE</div></div>
+  <div class="bf-block bf-fill-dark"><div class="bf-head">acl_permission_check()</div><div class="bf-sub">inode-&gt;i_mode, i_uid, i_gid, POSIX ACL</div></div>
 </div>
 
-<div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-1 items-start">
+<div class="text-xs mt-2 space-y-1">
+<div><span class="co-ball">1</span> <code>dir</code> – inode каталога; <code>victim</code> – dentry файла; права на сам файл не проверяются (<Man p="unlink(2)" />)</div>
+<div><span class="co-ball">2</span> sticky и атрибуты <code>a</code>/<code>i</code> запрещают удаление независимо от DAC и capabilities</div>
+<div><span class="co-ball">3</span> LSM: <code>security_path_unlink()</code> и <code>security_inode_unlink()</code>; возможна проверка меток <code>security.*</code> xattr</div>
+<div><span class="co-ball">4</span> некорректное отображение UID/GID → <code>−EOVERFLOW</code></div>
+</div>
+
+</div>
 <div>
 
-<CodeSnippet src="snippets/namei-may_delete.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.5rem">
-  <TCallout :line="8" :col="17" :span="50" :n="1" />
-  <TCallout :line="14" :col="13" :span="31" :n="2" />
-  <TCallout :line="11" :col="13" :span="14" :n="3" />
-  <TCallout :line="14" :col="48" :span="16" :n="3" />
-  <TCallout :line="15" :col="13" :span="19" :n="3" />
+<CodeSnippet src="snippets/namei-may_delete.c" title="fs/namei.c · may_delete() — полностью" tag="Linux v6.18" fontSize="0.37rem">
+  <TCallout :line="20" :col="2" :span="65" :n="1" />
+  <TCallout :line="23" :col="2" :span="22" :n="2" />
+  <TCallout :line="26" :col="2" :span="69" :rows="4" :n="2" />
+  <TCallout :line="14" :col="2" :span="61" :rows="3" :n="4" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
 Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3255">fs/namei.c#L3255</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L4650">вызов: vfs_unlink, fs/namei.c#L4650</a>.
-</div>
-
-</div>
-<div class="text-xs">
-
-<div class="space-y-1.5">
-<div><span class="co-ball">1</span> триплеты: права <code>MAY_WRITE | MAY_EXEC</code> проверяются на <b>каталоге</b> <code>dir</code> – вызов доходит до <code>acl_permission_check</code></div>
-<div><span class="co-ball">2</span> <code>check_sticky()</code> – проверка sticky-бит: не-владелец файла и не-владелец каталога → отказ</div>
-<div><span class="co-ball">3</span> <code>IS_APPEND</code>, <code>IS_IMMUTABLE</code> – проверки <b>дополнительных атрибутов</b> <code>a</code> и <code>i</code> (раздел 5)</div>
-</div>
-
-<div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10">
-Один фрагмент кода собирает три механизма лекции: триплеты, sticky-бит
-и дополнительные атрибуты файла.
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3255">may_delete: fs/namei.c#L3255–3296</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L4650">vfs_unlink: #L4650</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L4701">do_unlinkat: #L4701</a>.
 </div>
 
 </div>
 </div>
 
-<Refs ids="linux-kernel" />
+<Refs ids="linux-kernel man-capabilities man-xattr" />
+
+<style>
+.op-chain { display: flex; flex-direction: column; gap: 0.25em; font-size: 0.52rem; text-align: center; }
+.op-chain .bf-block { padding: 0.28em 0.45em; }
+.op-chain .bf-sub { font-size: 0.9em; }
+.op-chain .oc-sep { font-size: 0.85rem; opacity: 0.6; border-top: 1px dashed currentColor; margin: 0.1em 1.5em; padding-top: 0.1em; }
+</style>
 
 <!--
-may_delete – удачное место: здесь встречаются сразу три механизма. Проверка
-прав записи и прохода выполняется на каталоге (не на файле!), затем
-check_sticky, затем флаги inode: append-only и immutable возвращают EPERM
-безусловно – вот почему атрибуты раздела 5 ограничивают даже root: проверка
-вообще не смотрит на идентификаторы. Код между проверками сокращён.
+Цепочка прослежена по Linux v6.18. При разрешении пути do_unlinkat получает
+path родительского каталога и dentry последнего компонента; vfs_unlink
+передаёт их в may_delete. В ядре helper называется именно may_delete, а не
+may_unlink. Полный листинг показывает не только DAC, но и проверки типа
+объекта, отображений UID/GID, sticky, append-only, immutable и swapfile.
+generic_permission вызывает acl_permission_check, а capabilities рассматривает
+только после отказа DAC. LSM-хуки находятся вокруг may_delete:
+security_path_unlink вызывается в do_unlinkat, security_inode_unlink – в
+vfs_unlink. Расширенные атрибуты не образуют самостоятельную Unix-проверку;
+их метки security.* могут использоваться конкретным LSM.
 -->
 
 ---
 
-# Создание файла: may_create – те же права каталога
+# Создание: mknod() → may_create() → DAC/ACL
 
-<div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-1 items-start">
+<div class="grid grid-cols-[0.95fr_1.35fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-vfs_create.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.5rem">
-  <TCallout :line="6" :col="17" :span="30" :n="1" />
-  <TCallout :line="10" :col="16" :span="54" :n="3" />
+<div class="op-chain">
+  <div class="bf-block bf-fill-accent"><div class="bf-head">mknod(filename, S_IFREG | mode, 0)</div><div class="bf-sub">user space</div></div>
+  <div class="oc-sep">граница ядра</div>
+  <div class="bf-block"><div class="bf-head">sys_mknod() → do_mknodat()</div><div class="bf-sub">AT_FDCWD, getname(filename), mode, dev</div></div>
+  <div class="bf-block"><div class="bf-head">do_mknodat()</div><div class="bf-sub">filename_create(...) → path, dentry
+vfs_create(idmap, path.dentry-&gt;d_inode,
+dentry, mode, true)</div></div>
+  <div class="bf-block"><div class="bf-head">vfs_create()</div><div class="bf-sub">may_create(idmap, dir, dentry)</div></div>
+  <div class="bf-block"><div class="bf-head">may_create()</div><div class="bf-sub">inode_permission(idmap, dir,
+MAY_WRITE | MAY_EXEC)</div></div>
+  <div class="bf-block"><div class="bf-head">inode_permission() → do_inode_permission()</div><div class="bf-sub">inode и mask передаются без изменения</div></div>
+  <div class="bf-block"><div class="bf-head">generic_permission()</div><div class="bf-sub">триплеты и ACL; при отказе – capabilities</div></div>
+  <div class="bf-block bf-fill-dark"><div class="bf-head">acl_permission_check()</div><div class="bf-sub">dir-&gt;i_mode, i_uid, i_gid, POSIX ACL</div></div>
+</div>
+
+<div class="text-xs mt-2 space-y-1">
+<div><span class="co-ball">1</span> <code>dir</code>/<code>child</code> – каталог и новый объект; <code>MAY_WRITE | MAY_EXEC</code> означают <code>w</code> и <code>x</code> на каталог</div>
+<div><span class="co-ball">2</span> отклоняются существующий <code>dentry</code>, неактивный каталог и некорректное отображение UID/GID</div>
+<div><span class="co-ball">3</span> <code>vfs_prepare_mode()</code> применяет <code>umask</code> и ограничения setgid; владелец – по FSUID/FSGID</div>
+<div><span class="co-ball">4</span> LSM-хуки могут учитывать метки <code>security.*</code> xattr</div>
+</div>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/namei-vfs_create.c" title="fs/namei.c · vfs_create() — полностью" tag="Linux v6.18" fontSize="0.38rem">
+  <TCallout :line="6" :col="2" :span="40" :n="2" />
+  <TCallout :line="13" :col="2" :span="71" :n="3" />
+  <TCallout :line="14" :col="2" :span="50" :n="4" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/namei-may_create.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.5rem" class="mt-1">
-  <TCallout :line="12" :col="16" :span="50" :n="2" />
+<CodeSnippet src="snippets/namei-may_create.c" title="fs/namei.c · may_create() — полностью" tag="Linux v6.18" fontSize="0.4rem" class="mt-1">
+  <TCallout :line="13" :col="2" :span="62" :n="1" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
 Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3477">fs/namei.c#L3477</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3307">fs/namei.c#L3307</a>.
-</div>
-
-</div>
-<div class="text-xs">
-
-<div class="space-y-1.5">
-<div><span class="co-ball">1</span> создание начинается с проверки <code>may_create</code></div>
-<div><span class="co-ball">2</span> и снова <code>MAY_WRITE | MAY_EXEC</code> на каталоге: создание симметрично удалению</div>
-<div><span class="co-ball">3</span> здесь же режиму нового файла применяется <code>umask</code> процесса (раздел 2.7, <Man p="umask(2)" />) – внутри <code>vfs_prepare_mode</code></div>
-</div>
-
-<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Владелец нового файла – FSUID процесса; группа – FSGID либо, при
-setgid-каталоге (раздел 2.5), группа каталога.
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3307">may_create: #L3307–3319</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3477">vfs_create: #L3477–3497</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3611">may_o_create: #L3611</a>.
 </div>
 
 </div>
 </div>
 
-<Refs ids="linux-kernel" />
+<Refs ids="linux-kernel man-open man-xattr" />
+
+<style>
+.op-chain { display: flex; flex-direction: column; gap: 0.25em; font-size: 0.52rem; text-align: center; }
+.op-chain .bf-block { padding: 0.28em 0.45em; }
+.op-chain .bf-sub { font-size: 0.9em; }
+.op-chain .oc-sep { font-size: 0.85rem; opacity: 0.6; border-top: 1px dashed currentColor; margin: 0.1em 1.5em; padding-top: 0.1em; }
+</style>
 
 <!--
-Создание зеркально удалению: may_create требует те же MAY_WRITE | MAY_EXEC
-на каталог. Попутно видно, где применяется umask (vfs_prepare_mode) и как
-назначаются владельцы нового файла – FSUID/FSGID процесса, а при
-setgid-каталоге группа наследуется. Все нити раздела 2 сходятся в одном
-месте кода.
+Для пути vfs_create показан системный вызов mknod с типом S_IFREG: именно он
+проходит do_mknodat → vfs_create → may_create. Это не единственный способ
+создать файл. Обычный open с O_CREAT в Linux v6.18 идёт через lookup_open и
+may_o_create; там непосредственно повторяется проверка MAY_WRITE | MAY_EXEC.
+Различие существенно для точности схемы, но высокоуровневое правило одно:
+изменять содержимое каталога может процесс с w и x на него. После DAC/ACL
+generic_permission может применить CAP_DAC_OVERRIDE. Полный vfs_create также
+показывает подготовку mode и LSM-хук security_inode_create. Произвольные xattr
+сами по себе доступ не разрешают: их security.*-метки использует политика LSM.
 -->
 
 ---
@@ -1647,46 +1753,52 @@ layout: section
 
 ---
 
-# Открытие файла: от системного вызова до may_open
+# Открытие: от open() до acl_permission_check()
 
+<div class="grid grid-cols-[1fr_1.15fr] gap-4 mt-1 items-start">
 <div>
 
-Требуемые права зависят от режима открытия (`O_RDONLY`, `O_WRONLY`, …).
-Запрос проходит цепочку функций ядра:
-</div>
-
-<div class="grid grid-cols-[1fr_1.15fr] gap-5 mt-2 items-start">
-<div>
-
-<div class="open-chain">
-  <div class="bf-block"><div class="bf-head">open(), openat(), openat2()</div><div class="bf-sub">системные функции – user space</div></div>
+<div class="op-chain">
+  <div class="bf-block bf-fill-accent"><div class="bf-head">open(), openat(), openat2()</div><div class="bf-sub">user space: filename, dfd, flags, mode / open_how</div></div>
   <div class="oc-sep">граница ядра</div>
-  <div class="bf-block"><div class="bf-head">do_sys_openat2()</div><div class="bf-sub">флаги и режим → struct open_how</div></div>
-  <div class="bf-block"><div class="bf-head">do_filp_open() → path_openat()</div><div class="bf-sub">разрешение пути: link_path_walk()</div></div>
-  <div class="bf-block"><div class="bf-head">do_open() → may_open()</div><div class="bf-sub">проверки прав для режима открытия</div></div>
-  <div class="bf-block bf-dark"><div class="bf-head">inode_permission()</div><div class="bf-sub">→ generic_permission() → acl_permission_check()</div></div>
+  <div class="bf-block"><div class="bf-head">sys_open*()</div><div class="bf-sub">do_sys_open(...) / do_sys_openat2(...)</div></div>
+  <div class="bf-block"><div class="bf-head">do_sys_openat2()</div><div class="bf-sub">build_open_flags(how, &amp;op) → op.acc_mode,
+op.open_flag, op.mode; do_filp_open(dfd, tmp, &amp;op)</div></div>
+  <div class="bf-block"><div class="bf-head">do_filp_open() → path_openat()</div><div class="bf-sub">set_nameidata(&amp;nd, dfd, pathname, NULL)
+path_openat(&amp;nd, op, flags)</div></div>
+  <div class="bf-block"><div class="bf-head">path_openat()</div><div class="bf-sub">link_path_walk(s, nd) → nd.path
+open_last_lookups(...); do_open(nd, file, op)</div></div>
+  <div class="bf-block"><div class="bf-head">do_open() → may_open()</div><div class="bf-sub">may_open(idmap, &amp;nd.path, acc_mode, open_flag)</div></div>
+  <div class="bf-block"><div class="bf-head">may_open()</div><div class="bf-sub">inode = path-&gt;dentry-&gt;d_inode
+inode_permission(idmap, inode, MAY_OPEN | acc_mode)</div></div>
+  <div class="bf-block bf-fill-dark"><div class="bf-head">inode_permission() → generic_permission()</div><div class="bf-sub">→ acl_permission_check(): триплеты и POSIX ACL;
+при отказе – capabilities</div></div>
 </div>
 
 </div>
 <div>
 
-<CodeSnippet src="snippets/open-sys_open.c" title="fs/open.c" tag="Linux v6.18" fontSize="0.48rem">
-  <TCallout :line="5" :col="16" :span="44" :n="1" />
+<CodeSnippet src="snippets/open-sys_open.c" title="fs/open.c · системный вызов open" tag="Linux v6.18" fontSize="0.43rem">
+  <TCallout :line="5" :col="2" :span="60" :n="1" />
 </CodeSnippet>
+
+<CodeSnippet src="snippets/namei-do_open.c" title="fs/namei.c · do_open(): передача режима и пути" tag="Linux v6.18" fontSize="0.4rem" class="mt-1">
+  <TCallout :line="6" :col="2" :span="15" :n="2" />
+  <TCallout :line="13" :col="2" :span="67" :n="3" />
+  <TCallout :line="17" :col="2" :span="61" :n="4" />
+</CodeSnippet>
+
+<div class="text-xs mt-2 space-y-1">
+<div><span class="co-ball">1</span> <Man p="open(2)" />: <code>filename</code>, <code>flags</code>, <code>mode</code> передаются в общий путь; <code>O_RDONLY/O_WRONLY/O_RDWR</code> → <code>acc_mode</code></div>
+<div><span class="co-ball">2</span> после создания с <code>O_CREAT</code>: <code>acc_mode = 0</code> – доступ к каталогу уже проверен</div>
+<div><span class="co-ball">3</span> <code>nd.path</code> → <code>dentry</code>/<code>inode</code>; <code>acc_mode</code> – запрашиваемые права</div>
+<div><span class="co-ball">4</span> после <code>vfs_open()</code> – LSM-хук <code>security_file_post_open()</code></div>
+</div>
 
 <div class="text-xs opacity-70 mt-1">
 Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/open.c#L1456">fs/open.c#L1456</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L4114">path_openat: fs/namei.c#L4114</a>.
-</div>
-
-<div class="mt-1 text-xs"><span class="co-ball">1</span> сам системный вызов <Man p="open(2)" /> тривиален: он лишь передаёт аргументы дальше по цепочке</div>
-
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-Если файл <b>создан</b> в ходе открытия (<code>O_CREAT</code>), проверка
-прав на него не выполняется: биты <code>acc_mode</code> сбрасываются –
-новый файл уже получил права <code>mode&nbsp;&amp;&nbsp;~umask</code>
-и владельца по FSUID процесса.
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/open.c#L1420">fs/open.c#L1420–1496</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3931">do_open: fs/namei.c#L3931–3987</a>.
 </div>
 
 </div>
@@ -1695,121 +1807,140 @@ Linux v6.18:
 <Refs ids="linux-kernel man-open" />
 
 <style>
-.open-chain { display: flex; flex-direction: column; gap: 0.35em; font-size: 0.72rem; text-align: center; }
-.open-chain .bf-block { padding: 0.3em 0.5em; }
-.oc-sep { font-size: 0.62rem; opacity: 0.6; border-top: 1px dashed currentColor; margin: 0.15em 1.5em; padding-top: 0.1em; }
+.op-chain { display: flex; flex-direction: column; gap: 0.25em; font-size: 0.52rem; text-align: center; }
+.op-chain .bf-block { padding: 0.28em 0.45em; }
+.op-chain .bf-sub { font-size: 0.9em; }
+.op-chain .oc-sep { font-size: 0.85rem; opacity: 0.6; border-top: 1px dashed currentColor; margin: 0.1em 1.5em; padding-top: 0.1em; }
 </style>
 
 <!--
-Карта пути запроса: системные функции open/openat/openat2 – обёртки,
-сходящиеся в do_sys_openat2; далее do_filp_open и path_openat, где
-разрешается путь; do_open вызывает may_open – проверку прав для режима
-открытия; низ цепочки – знакомая inode_permission. Правый фрагмент: сам
-syscall тривиален. Голубая рамка – тонкость: созданный в ходе открытия
-файл не проверяется (acc_mode = 0), права назначены при создании.
+Цепочка открытия показана с аргументами, необходимыми для проверок. open_how
+и open_flags сохраняют flags/mode; build_open_flags формирует acc_mode.
+nameidata содержит путь, а после разрешения nd.path связывает mount и dentry;
+may_open извлекает inode и передаёт запрошенный режим в inode_permission.
+Созданный в ходе O_CREAT файл повторно по своим триплетам не проверяется:
+acc_mode обнуляется, поскольку разрешение на создание уже проверено на
+родительском каталоге. После vfs_open выполняется security_file_post_open;
+это отдельный LSM-этап, а не часть may_open.
 -->
 
 ---
 
-# may_open: проверки зависят от типа файла
+# may_open(): полный набор проверок
 
-<div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-1 items-start">
+<div class="grid grid-cols-[1fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-may_open.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.46rem">
-  <TCallout :line="5" :col="9" :span="31" :n="1" />
-  <TCallout :line="13" :col="46" :span="17" :n="2" />
-  <TCallout :line="19" :col="17" :span="51" :n="3" />
-  <TCallout :line="26" :col="13" :span="16" :n="4" />
+<CodeSnippet src="snippets/namei-may_open.c" title="fs/namei.c · may_open(), строки 3527–3563" tag="Linux v6.18" fontSize="0.4rem">
+  <TCallout :line="11" :col="2" :span="34" :n="1" />
+  <TCallout :line="31" :col="2" :span="55" :rows="4" :n="2" />
 </CodeSnippet>
 
-<div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3527">fs/namei.c#L3527</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/exec.c#L115">path_noexec: fs/exec.c#L115</a>.
+</div>
+<div>
+
+<CodeSnippet src="snippets/namei-may_open-rest.c" title="fs/namei.c · may_open(), продолжение" tag="Linux v6.18" fontSize="0.43rem">
+  <TCallout :line="1" :col="2" :span="66" :n="3" />
+  <TCallout :line="8" :col="2" :span="70" :rows="6" :n="4" />
+  <TCallout :line="16" :col="2" :span="72" :rows="2" :n="5" />
+</CodeSnippet>
+
+<div class="text-xs mt-2 space-y-1">
+<div><span class="co-ball">1</span> <code>i_mode &amp; S_IFMT</code> – проверки <b>типа</b>: запрещены ссылка, запись в каталог и исполнение специальных файлов</div>
+<div><span class="co-ball">2</span> <code>path_noexec()</code>: <code>noexec</code> запрещает исполнение независимо от триплетов</div>
+<div><span class="co-ball">3</span> DAC/ACL для <code>acc_mode</code>; при отказе – <code>CAP_DAC_OVERRIDE</code> / <code>CAP_DAC_READ_SEARCH</code></div>
+<div><span class="co-ball">4</span> <b>append-only</b>: запись только с <code>O_APPEND</code>, без <code>O_TRUNC</code></div>
+<div><span class="co-ball">5</span> <code>O_NOATIME</code>: владелец inode или <code>CAP_FOWNER</code></div>
+</div>
+
+<div class="mt-1 text-xs">
+LSM: <code>vfs_open()</code>, <code>security_file_post_open()</code>; метки
+политики могут храниться в <code>security.*</code> xattr – это отдельный этап.
 </div>
 
 </div>
-<div class="text-xs">
-
-<div class="space-y-1.5">
-<div><span class="co-ball">1</span> до проверки прав – проверки по <b>типу файла</b> (<code>i_mode &amp; S_IFMT</code>): ссылку открывать нельзя, каталог – только на чтение</div>
-<div><span class="co-ball">2</span> <code>path_noexec()</code> – флаги монтирования: на ФС, смонтированной с <code>noexec</code>, исполнение запрещено независимо от триплетов</div>
-<div><span class="co-ball">3</span> права режима открытия проверяет знакомая <code>inode_permission()</code></div>
-<div><span class="co-ball">4</span> append-only файл (атрибут <code>a</code>, раздел 5) открывается на запись только с <code>O_APPEND</code> и без <code>O_TRUNC</code></div>
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Опции монтирования – ещё один слой разграничения: <code>noexec</code>,
-<code>ro</code>, <code>nosuid</code> действуют на всю файловую систему (<Man p="mount(8)" />).
-</div>
-
-</div>
-</div>
-
-<Refs ids="linux-kernel man-open" />
+<Refs ids="linux-kernel man-open man-capabilities man-xattr" />
 
 
 <!--
-may_open: сначала тип файла, затем флаги монтирования (noexec), затем
-триплеты через inode_permission, затем – снова дополнительные атрибуты:
-append-only режим навязывает O_APPEND и запрещает O_TRUNC. Второе кодовое
-свидетельство того, как атрибуты раздела 5 встроены в общий конвейер
-проверок.
+may_open показана целиком, без скрытых строк. Входной path одновременно несёт
+dentry и mount: первый даёт inode и его i_mode, второй нужен path_noexec.
+acc_mode выражает чтение, запись или исполнение; flag сохраняет O_APPEND,
+O_TRUNC, O_NOATIME. Порядок функции: тип и ограничения монтирования, затем
+inode_permission с триплетами/ACL и возможным override через capabilities,
+затем append-only и O_NOATIME. Для O_NOATIME inode_owner_or_capable разрешает
+операцию владельцу или обладателю CAP_FOWNER в соответствующем пространстве
+имён. LSM-хуки вынесены в vfs_open/do_open и не смешиваются с DAC-проверкой.
 -->
 
 ---
 
-# Право прохода проверяется на каждом компоненте пути
+# Проверка пути: MAY_EXEC на каждом каталоге
 
-<div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-1 items-start">
+<BlockFlow size="0.57rem" :blocks="[
+  { head: 'link_path_walk(s, nd)', mono: true, sub: 'цикл по компонентам\nnd.path – текущий каталог' },
+  { head: 'may_lookup(idmap, nd)', mono: true, sub: 'inode = nd.path.dentry->d_inode' },
+  { head: 'inode_permission(..., MAY_EXEC)', mono: true, sub: 'права x на текущий каталог' },
+  { head: 'generic_permission()', mono: true, sub: 'триплеты и ACL → capabilities' },
+  { head: 'acl_permission_check()', mono: true, fill: 'dark', sub: 'i_mode, i_uid, i_gid' },
+]" />
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.5rem">
+<CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c · link_path_walk(): место вызова" tag="Linux v6.18" fontSize="0.45rem">
   <TCallout :line="5" :col="9" :span="7" :n="1" />
   <TCallout :line="8" :col="23" :span="21" :n="2" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/namei-may_lookup.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.5rem" class="mt-1">
-  <TCallout :line="7" :col="15" :span="51" :n="3" />
+<CodeSnippet src="snippets/namei-may_lookup.c" title="fs/namei.c · may_lookup() — полностью" tag="Linux v6.18" fontSize="0.45rem" class="mt-1">
+  <TCallout :line="7" :col="2" :span="63" :n="3" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
 Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L2441">fs/namei.c#L2441</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L1852">may_lookup: fs/namei.c#L1852</a>.
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L2441">link_path_walk: #L2441</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L1852">may_lookup: #L1852–1858</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L568">inode_permission: #L568–602</a>.
 </div>
 
 </div>
 <div class="text-xs">
 
-<div class="space-y-1.5">
-<div><span class="co-ball">1</span> <code>path_openat()</code> разрешает путь в цикле по компонентам (<Man p="path_resolution(7)" />)</div>
-<div><span class="co-ball">2</span> для каждого каталога пути вызывается <code>may_lookup()</code></div>
-<div><span class="co-ball">3</span> которая требует <code>MAY_EXEC</code> – право «прохода» <code>x</code> на этот каталог</div>
+<div class="space-y-1">
+<div><span class="co-ball">1</span> <code>nameidata</code> (<code>nd</code>) хранит состояние разрешения пути и текущий <code>path</code> (<Man p="path_resolution(7)" />)</div>
+<div><span class="co-ball">2</span> перед переходом к следующему компоненту вызывается <code>may_lookup()</code></div>
+<div><span class="co-ball">3</span> флаг <code>MAY_EXEC</code> означает право <code>x</code> на каталог; далее работают те же DAC/ACL и capabilities</div>
 </div>
 
-<div class="mt-3 p-3 border-l-4 border-teal-500 bg-teal-500/10">
-<b>Итого, открытие файла проверяет:</b>
+<div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10">
+<b>Полный конвейер открытия существующего файла:</b>
 <ul class="mt-1">
-<li>право <code>x</code> на каждый каталог пути – <code>link_path_walk()</code>;</li>
-<li>тип файла и флаги монтирования – <code>may_open()</code>;</li>
-<li>триплеты (и ACL) для режима открытия – <code>inode_permission()</code>;</li>
-<li>дополнительные атрибуты файла – <code>IS_APPEND</code>/<code>IS_IMMUTABLE</code>.</li>
+<li><code>x</code> на каждый каталог пути – <code>link_path_walk()</code>;</li>
+<li>тип и <code>noexec</code> – <code>may_open()</code>;</li>
+<li>read-only ФС и immutable при записи – <code>inode_permission()</code>;</li>
+<li>триплеты, POSIX ACL, затем capabilities – <code>generic_permission()</code>;</li>
+<li>append-only и <code>O_NOATIME</code> – <code>may_open()</code>;</li>
+<li>LSM – <code>security_inode_permission()</code>, <code>vfs_open()</code>, <code>security_file_post_open()</code>; возможны проверки меток <code>security.*</code> xattr.</li>
 </ul>
 </div>
 
 </div>
 </div>
 
-<Refs ids="linux-kernel" />
+<Refs ids="linux-kernel man-open man-xattr" />
 
 <!--
-Замыкание раздела: правило «x на каждый компонент пути» из раздела 2.2 в
-коде – цикл link_path_walk вызывает may_lookup с MAY_EXEC для каждого
-каталога. Итоговая рамка собирает полный конвейер проверок открытия файла.
-На этом реализация классической модели прослежена от бита в inode до
-системного вызова.
+Схема замыкает общий шаблон: call site link_path_walk передаёт may_lookup
+idmap и nameidata; последняя получает inode текущего каталога и требует
+MAY_EXEC. Дальше цепочка совпадает с операциями удаления и создания.
+inode_permission также проверяет read-only ФС, immutable при MAY_WRITE и
+вызывает security_inode_permission. Поэтому итоговый список не сводится к
+триплетам: тип и монтирование, дополнительные атрибуты, capabilities и LSM
+могут независимо отклонить операцию. Расширенные атрибуты участвуют опосредованно
+через политику LSM, а не как универсальный список прав Unix.
 -->
 
 ---
