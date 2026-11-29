@@ -100,14 +100,16 @@ for (const lecture of select()) {
   if (command === 'export') {
     rmSync(join(outputDir, '404.html'), { force: true })
     rmSync(join(outputDir, '_redirects'), { force: true })
-    const sourceDemos = join(dirname(entry), 'assets', 'demos')
-    const outputDemos = join(outputDir, 'demos')
-    rmSync(outputDemos, { recursive: true, force: true })
-    if (existsSync(sourceDemos)) {
-      cpSync(sourceDemos, outputDemos, {
-        recursive: true,
-        filter: (source) => source !== join(sourceDemos, 'README.md'),
-      })
+    for (const directory of ['demos', 'src']) {
+      const sourceDir = join(dirname(entry), 'assets', directory)
+      const output = join(outputDir, directory)
+      rmSync(output, { recursive: true, force: true })
+      if (existsSync(sourceDir)) {
+        cpSync(sourceDir, output, {
+          recursive: true,
+          filter: (source) => directory !== 'demos' || source !== join(sourceDir, 'README.md'),
+        })
+      }
     }
   }
 }

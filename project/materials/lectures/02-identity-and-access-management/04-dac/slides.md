@@ -1229,7 +1229,7 @@ layout: section
 
 ---
 
-# Единая таблица прав не подходит файловой системе
+# Принцип хранения и представления атрибутов доступа
 
 <div>
 
@@ -1241,19 +1241,13 @@ layout: section
 <div>
 
 1. **Масштаб и стоимость поиска.** Файлов – сотни тысяч и миллионы (см. счётчик inode
-   справа); каждая проверка прав требовала бы поиска по таблице, тогда как
-   запросы вида «все файлы пользователя» редки.
+   справа); каждая проверка прав требовала бы поиска по таблице.
 2. **Единая точка отказа.** Повреждение одного файла-таблицы уничтожает
    важнейшие метаданные всей файловой системы.
 3. **Монтирование.** Иерархия Linux собирается из нескольких файловых
    систем, точки монтирования меняются – абсолютный путь не может служить
    идентификатором файла в таблице.
 
-<div class="mt-2 p-3 border-l-4 border-teal-500 bg-teal-500/10">
-Поэтому атрибуты доступа хранятся <b>рядом с каждым файлом</b> – в структуре
-метаданных <b>inode</b>, вместе с размером, временными метками и счётчиком
-ссылок.
-</div>
 
 </div>
 <div>
@@ -1273,6 +1267,12 @@ NTFS монтируются отдельными томами, и модель �
 </div>
 </div>
 
+<div class="mt-2 p-3 border-l-4 border-teal-500 bg-teal-500/10">
+<b>Решение</b>: хранить атрибуты доступа <b>рядом с каждым файлом</b> – в структуре
+метаданных <b>inode</b>, вместе с размером, временными метками, счётчиком
+ссылок и прочими атрибутами.
+</div>
+
 <Refs ids="kerrisk-tlpi nemeth" />
 
 <!--
@@ -1286,11 +1286,11 @@ MFT – реальная система с табличным хранением
 
 ---
 
-# VFS: права и владельцы лежат в структуре inode
+# VFS: хранение и представление атрибутов доступа с помощью структуры inode
 
 <div>
 
-Детали конкретных файловых систем (ext4, btrfs, FAT, …) скрыты за единым
+Детали реализации конкретных файловых систем (ext4, btrfs, FAT, …) скрыты за единым
 интерфейсом – **виртуальной файловой системой** (VFS). Базовые метаданные
 любого файла VFS хранит в структуре `inode` (<Man p="inode(7)" />):
 </div>
@@ -1299,8 +1299,8 @@ MFT – реальная система с табличным хранением
 <div>
 
 <CodeSnippet src="snippets/fs-inode.h" title="include/linux/fs.h" tag="Linux v6.18">
-  <TCallout :line="2" :col="33" :span="7" :n="1" />
-  <TCallout :line="4" :col="9" :span="31" :rows="2" :n="2" />
+  <TCallout :line="2" :col="33" :span="8" :n="1" />
+  <TCallout :line="4" :col="9" :span="32" :rows="2" :n="2" />
   <TCallout :line="9" :col="33" :span="15" :rows="2" :n="3" />
   <TCallout :line="6" :col="33" :span="8" :n="4" />
 </CodeSnippet>
@@ -1316,9 +1316,9 @@ Linux v6.18:
 
 <div class="space-y-1.5">
 <div><span class="co-ball">1</span> <code>i_mode</code> – 16-битное поле (<code>unsigned short</code>): тип файла, специальные биты и триплеты прав</div>
-<div><span class="co-ball">2</span> <code>i_uid</code>, <code>i_gid</code> – 32-битные идентификаторы владельца и группы (обёртки <code>kuid_t</code>/<code>kgid_t</code> над <code>uid_t</code>/<code>gid_t</code>)</div>
-<div><span class="co-ball">3</span> указатели на ACL-списки – уже в базовой структуре (раздел 7)</div>
-<div><span class="co-ball">4</span> <code>i_flags</code> – в т.ч. дополнительные атрибуты файла (раздел 5)</div>
+<div><span class="co-ball">2</span> <code>i_uid</code>, <code>i_gid</code> – 32-битные идентификаторы владельца и группы</div>
+<div><span class="co-ball">3</span> указатели на ACL-списки (раздел 7)</div>
+<div><span class="co-ball">4</span> <code>i_flags</code> – дополнительные атрибуты файла (раздел 5)</div>
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
@@ -1406,7 +1406,7 @@ layout: section
 
 ---
 
-# generic_permission: триплеты прежде привилегий
+# generic_permission: сначала проверяются триплеты, затем привилегии
 
 <div>
 
@@ -1432,19 +1432,20 @@ Linux v6.18:
 <div class="text-xs">
 
 <div class="space-y-1.5">
-<div><span class="co-ball">1</span> сначала – проверка триплетов и ACL в <code>acl_permission_check</code></div>
-<div><span class="co-ball">2</span> и только при отказе (<code>-EACCES</code>) – проверка привилегий: capability <code>CAP_DAC_OVERRIDE</code> («игнорировать DAC») или <code>CAP_DAC_READ_SEARCH</code> («читать и искать всюду»), <Man p="capabilities(7)" /></div>
+<div><span class="co-ball">1</span> сначала выполняется проверка прав доступа по триплетам и ACL – вынесена в <code>acl_permission_check</code></div>
+<div><span class="co-ball">2</span> при отказе (<code>-EACCES</code>, триплеты не дают прав) выполняется проверка привилегий: capability <code>CAP_DAC_OVERRIDE</code> («игнорировать DAC») или <code>CAP_DAC_READ_SEARCH</code> («читать и искать всюду»), <Man p="capabilities(7)" /></div>
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Порядок – оптимизация: вычисление capabilities дороже, чем сравнение битов,
-и не нужно, когда доступ разрешён триплетами. Это кодовое подтверждение
-замечания из раздела 2.3.
+Порядок проверок обусловлен соображениями эффективности: 
+извлечение дополнительных атрибутов и метаданных, вычисление capabilities 
+являются дорогостоящими операциями, к тому же ненужными, если запрашиваемые
+права доступа выдаются триплетами.
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10">
-«Полный доступ root» в ядре выражен точнее: не UID 0, а наличие
-конкретных capabilities у процесса.
+Правило «root имеет полный доступ» в ядре выражен гранулярно: проверяется 
+не UID 0, а наличие конкретных capabilities у процесса.
 </div>
 
 </div>
@@ -1545,8 +1546,8 @@ layout: section
   <TCallout :line="8" :col="17" :span="50" :n="1" />
   <TCallout :line="14" :col="13" :span="31" :n="2" />
   <TCallout :line="11" :col="13" :span="14" :n="3" />
-  <TCallout :line="14" :col="48" :span="16" />
-  <TCallout :line="15" :col="13" :span="19" />
+  <TCallout :line="14" :col="48" :span="16" :n="3" />
+  <TCallout :line="15" :col="13" :span="19" :n="3" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
@@ -1559,9 +1560,9 @@ Linux v6.18:
 <div class="text-xs">
 
 <div class="space-y-1.5">
-<div><span class="co-ball">1</span> триплеты: права <code>MAY_WRITE | MAY_EXEC</code> проверяются на <b>каталоге</b> <code>dir</code> – вызов доходит до <code>acl_permission_check</code> (предыдущий слайд)</div>
-<div><span class="co-ball">2</span> <code>check_sticky()</code> – тот самый sticky-бит: не владелец файла и не владелец каталога → отказ</div>
-<div><span class="co-ball">3</span> <code>IS_APPEND</code>, <code>IS_IMMUTABLE</code> – проверки <b>дополнительных атрибутов</b> <code>a</code> и <code>i</code> (раздел 5): они дают <code>-EPERM</code> до всякого сравнения UID, поэтому действуют и на root</div>
+<div><span class="co-ball">1</span> триплеты: права <code>MAY_WRITE | MAY_EXEC</code> проверяются на <b>каталоге</b> <code>dir</code> – вызов доходит до <code>acl_permission_check</code></div>
+<div><span class="co-ball">2</span> <code>check_sticky()</code> – проверка sticky-бит: не-владелец файла и не-владелец каталога → отказ</div>
+<div><span class="co-ball">3</span> <code>IS_APPEND</code>, <code>IS_IMMUTABLE</code> – проверки <b>дополнительных атрибутов</b> <code>a</code> и <code>i</code> (раздел 5)</div>
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10">

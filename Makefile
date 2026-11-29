@@ -62,7 +62,7 @@ labs-ruby: labs-image
 help:
 	@echo 'make lectures-slides      Build all lecture slides and copy to public/lectures/slides/'
 	@echo 'make lectures             Alias for lectures-slides'
-	@echo 'make lectures-export      Export all lectures to portable HTML, PDF, and demos; copy to public/'
+	@echo 'make lectures-export      Export all lectures to portable HTML, PDF, demos, and sources; copy to public/'
 	@echo 'make lecture-dev LECTURE=<topic>/<lecture>  Run Slidev dev server for one lecture'
 	@echo '                 [HOST=0.0.0.0] [PORT=3030] [PASSWORD=...]  Listen address, port, remote-control password'
 	@echo 'make labs                 Export every lab to HTML and PDF (default)'

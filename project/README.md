@@ -25,7 +25,7 @@ npm run build -- 02-identity-and-access-management/02-classical-unix-mechanisms
 npm run export -- 02-identity-and-access-management/03-pam --format all
 ```
 
-`build` creates a hosted, multi-file HTML application at `dist/<topic>/<lecture>/`. `export --format html` instead creates a single-file `index.html` that can be opened directly through `file://`, without a local server. Local application resources are embedded; configured remote fonts and the Slidev favicon still require their CDNs, while offline rendering falls back to local fonts. Presenter notes are excluded by default; pass `--with-notes` to retain them. `--format pdf` writes `<lecture>.pdf`, and `--format all` produces both formats. Every export also copies the demo sources from `assets/demos/` to `demos/`, excluding `README.md` and preserving the paths shown on the slides.
+`build` creates a hosted, multi-file HTML application at `dist/<topic>/<lecture>/`. `export --format html` instead creates a single-file `index.html` that can be opened directly through `file://`, without a local server. Local application resources are embedded; configured remote fonts and the Slidev favicon still require their CDNs, while offline rendering falls back to local fonts. Presenter notes are excluded by default; pass `--with-notes` to retain them. `--format pdf` writes `<lecture>.pdf`, and `--format all` produces both formats. Every export also copies `assets/demos/` to `demos/` (excluding `README.md`) and `assets/src/` to `src/`, preserving the paths shown on the slides.
 
 Use `npm run build:all` or `npm run export:all` for the complete course. The commands run through Node.js rather than shell scripts, making the same invocations work in PowerShell, cmd, Bash, and Linux CI.
 
