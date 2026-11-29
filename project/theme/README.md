@@ -32,10 +32,22 @@ For a new visual identity, begin with the CSS variables in `styles/index.css`. K
   `sed -n 'a,bp'` from the pinned source tree (see the deck's
   `assets/snippets/README.md`). Tabs are expanded (`:tab-size`, default 8) so
   TCallout cell coordinates hold; callouts work exactly as in TerminalCapture,
-  with rows counted over the shown excerpt (skip rows count). Other props:
-  `lang` (`c`/`cpp`; anything else renders unhighlighted), `title`, `tag`
-  (muted right side of the title bar, e.g. "Linux v6.18"), `plain`,
-  `highlight`, `maxHeight`, `fontSize`, `padBottom`.
+  with rows counted over the shown excerpt (skip rows count). Set arbitrary
+  folded ranges with `collapse="4-7,12-15"` (the same 1-based excerpt rows as
+  callouts and `highlight`). Ranges start collapsed whenever the slide opens;
+  click their `...` row or gutter chevron to expand one, the chevron on an
+  expanded range's first row to collapse it, or the upper-left unfold/fold icon
+  to toggle all ranges. Callouts whose first row is hidden reappear when that
+  range expands. Use `maxHeight` to bound the snippet body; expanded content
+  then gets a vertical scrollbar as needed. In-code TCallout markers are not
+  interactive. To scroll an overflowing snippet from its explanation column,
+  give it `calloutId="acl"` and place `<CodeCallout target="acl" :line="22"
+  :n="1" />` beside it; use the corresponding TCallout's excerpt row and number.
+  Clicking an external bubble centres its target where possible and does nothing
+  when the snippet fits vertically. Other props: `lang` (`c`/`cpp`; anything else
+  renders unhighlighted), `title`, `tag` (muted right side of the title bar,
+  e.g. "Linux v6.18"), `plain`, `highlight`, `maxHeight`, `fontSize`,
+  `padBottom`.
 - **BlockFlow** — horizontal scheme of blocks connected by arrows (subject →
   reference monitor → object, KDF pipelines). Blocks take `head`/`q`/`sub`,
   fills `tint|dark|accent|amber|green|red`; arrows take optional labels and colours.

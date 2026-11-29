@@ -1468,13 +1468,13 @@ CAP_DAC_OVERRIDE и CAP_DAC_READ_SEARCH, а не сравнение euid с ну
 <div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-acl_permission_check.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.42rem">
-  <TCallout :line="7" :col="13" :span="28" :n="1" />
-  <TCallout :line="16" :col="20" :span="39" :n="2" />
-  <TCallout :line="18" :col="17" :span="11" :n="3" />
-  <TCallout :line="25" :col="13" :span="27" :n="4" />
-  <TCallout :line="28" :col="25" :span="11" :n="5" />
-  <TCallout :line="32" :col="9" :span="36" :n="6" />
+<CodeSnippet src="snippets/namei-acl_permission_check.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.42rem" collapse="6-21,28,36-43,46-51" maxHeight="340px" calloutId="acl-permission-check">
+  <TCallout :line="22" :col="13" :span="28" :n="1" />
+  <TCallout :line="30" :col="9" :rows="2" :span="52" :n="2" />
+  <TCallout :line="33" :col="17" :span="11" :n="3" />
+  <TCallout :line="52" :col="13" :span="27" :n="4" />
+  <TCallout :line="55" :col="25" :span="11" :n="5" />
+  <TCallout :line="59" :col="9" :span="36" :n="6" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
@@ -1486,16 +1486,16 @@ Linux v6.18:
 <div class="text-xs">
 
 <div class="space-y-1.5">
-<div><span class="co-ball">1</span> быстрый путь: если запрошенные биты установлены во <b>всех</b> триплетах (и ACL нет), владельца и группу можно не выяснять</div>
-<div><span class="co-ball">2</span> проверка владельца – сравнение с <code>current_fsuid()</code>: в проверках файловых прав используется <b>FSUID</b> процесса (в обычных процессах равен эффективному UID)</div>
-<div><span class="co-ball">3</span> владелец совпал: первый триплет сдвигается на место младших битов, прочие правила <b>не рассматриваются</b></div>
-<div><span class="co-ball">4</span> если права группы отличаются от прав остальных – ищем группу файла в списке групп процесса</div>
-<div><span class="co-ball">5</span> группа найдена: второй триплет перезаписывает третий</div>
-<div><span class="co-ball">6</span> финальное сравнение по третьему (или подменённому) триплету</div>
+<div><CodeCallout target="acl-permission-check" :line="22" :n="1" /> быстрая проверка: если запрошенные биты установлены во <b>всех</b> триплетах, а ACL не установлены, владельца и группу можно не выяснять</div>
+<div><CodeCallout target="acl-permission-check" :line="29" :n="2" /> проверка владельца – сравнение с <code>current_fsuid()</code>: в проверках файловых прав используется <b>FSUID</b> процесса (в обычных процессах равен эффективному UID)</div>
+<div><CodeCallout target="acl-permission-check" :line="31" :n="3" /> владелец совпал: первый триплет сдвигается на место младших битов, прочие правила <b>не рассматриваются</b></div>
+<div><CodeCallout target="acl-permission-check" :line="52" :n="4" /> если права группы отличаются от прав остальных – ищем группу файла в списке групп процесса, иначе можно использовать третий триплет, что позволяет <b>избежать проверки групп</b></div>
+<div><CodeCallout target="acl-permission-check" :line="55" :n="5" /> группа найдена: второй триплет перезаписывает третий</div>
+<div><CodeCallout target="acl-permission-check" :line="59" :n="6" /> финальное сравнение по третьему (или перезаписавшему его второму) триплету</div>
 </div>
 
 <div class="mt-2 opacity-80">
-Пропущенный фрагмент (строки 417–422) – вызов <code>check_acl</code> для ACL-правил (раздел 7).
+Фрагмент на строках 417–422 – вызов <code>check_acl</code> для проверки ACL-правил (раздел 7).
 </div>
 
 </div>
@@ -1512,7 +1512,7 @@ Linux v6.18:
 с меньшими правами» виден в коде. FSUID – четвёртый идентификатор процесса
 из лекции 2 (раздел 2.4): исторический атрибут для файловых серверов, в
 обычных процессах синхронизирован с euid. Вызовы check_acl для ACL-правил
-пропущены – вернёмся в разделе 7.
+свёрнуты – вернёмся в разделе 7.
 -->
 
 ---

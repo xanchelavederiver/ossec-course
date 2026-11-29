@@ -19,7 +19,7 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | `fs-inode.h` | `include/linux/fs.h` | 793–803 |
 | `stat-mode.h` | `include/uapi/linux/stat.h` | 9–19, 29, 34, 39 |
 | `namei-generic_permission.c` | `fs/namei.c` | 464–486 |
-| `namei-acl_permission_check.c` | `fs/namei.c` | 381–385, 402–407, 409–415, 424–425, 432–440 |
+| `namei-acl_permission_check.c` | `fs/namei.c` | 381–440 |
 | `namei-may_delete.c` | `fs/namei.c` | 3255–3258, 3272–3283 |
 | `namei-vfs_create.c` | `fs/namei.c` | 3477–3484, 3489 |
 | `namei-may_create.c` | `fs/namei.c` | 3307–3319 |

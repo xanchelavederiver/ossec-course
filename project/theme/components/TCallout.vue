@@ -2,7 +2,7 @@
 import { computed, inject, onBeforeUnmount } from 'vue'
 
 /**
- * TCallout — positioned annotation inside a <TerminalCapture>.
+ * TCallout — positioned annotation inside a TerminalCapture or CodeSnippet.
  *
  * Coordinates are 1-based and refer to the *shown* fragment of the capture
  * (after `section`/`lines` filtering), counted in monospace cells.
@@ -44,10 +44,23 @@ const props = defineProps({
   color: { type: String, default: 'var(--tc-callout)' },
 })
 
-// Numbered boxes of the same TerminalCapture register themselves, so each
+const layoutProvider = inject('tc-callout-layout', null)
+const layout = computed(() => layoutProvider?.(props.line, props.rows) ?? {
+  line: props.line,
+  rows: props.rows,
+  visible: true,
+})
+
+// Numbered boxes of the same capture or snippet register themselves, so each
 // badge can detect a neighbour on the adjacent line and dodge it.
 const registry = inject('tc-callout-registry', null)
-const me = { line: props.line, rows: props.rows, col: props.col, span: props.span }
+const me = {
+  get line() { return layout.value.line },
+  get rows() { return layout.value.rows },
+  get visible() { return layout.value.visible },
+  col: props.col,
+  span: props.span,
+}
 if (registry && props.n > 0 && props.span > 0)
   registry.push(me)
 onBeforeUnmount(() => {
@@ -68,6 +81,7 @@ function badgeCollides(atLine) {
   const x2 = props.col + props.span + 1
   return registry.some(o =>
     o !== me
+    && o.visible
     && atLine >= o.line && atLine <= o.line + (o.rows || 1) - 1
     && o.col <= x2 && o.col + o.span - 1 >= x1)
 }
@@ -75,7 +89,7 @@ function badgeCollides(atLine) {
 const badgeSide = computed(() => {
   if (props.badge)
     return props.badge
-  return badgeCollides(props.line - 1) ? 'br' : 'tr'
+  return badgeCollides(layout.value.line - 1) ? 'br' : 'tr'
 })
 
 const gutterCh = inject('tc-gutter-ch', computed(() => 0))
@@ -83,7 +97,7 @@ const gutterCh = inject('tc-gutter-ch', computed(() => 0))
 const rootStyle = computed(() => ({
   // --tc-pad-y: the transcript's top padding; absolute offsets inside the
   // overlay don't include it, so without the term every marker sits high.
-  'top': `calc(var(--tc-pad-y) + ${props.line - 1} * var(--tc-lh))`,
+  'top': `calc(var(--tc-pad-y) + ${layout.value.line - 1} * var(--tc-lh))`,
   'left': `calc(var(--tc-pad-x) + ${gutterCh.value + props.col - 1}ch)`,
   '--tcc': props.color,
 }))
@@ -92,21 +106,28 @@ const boxStyle = computed(() => ({
   width: props.span > 0 ? `${props.span}ch` : '0.75em',
   // Slightly thinner than the covered line boxes: the frame hugs the glyphs
   // and boxes on adjacent lines don't touch (centering is done in CSS).
-  height: `calc(${props.rows} * var(--tc-lh) - 0.3em)`,
+  height: `calc(${layout.value.rows} * var(--tc-lh) - 0.3em)`,
 }))
 </script>
 
 <template>
-  <div v-if="n > 0" class="t-callout t-callout-num" :style="rootStyle">
-    <div v-if="span > 0" class="t-callout-box" :style="boxStyle" />
-    <span class="co-ball" :class="span > 0 ? ['co-ball-tag', `co-ball-tag-${badgeSide}`] : []">{{ n }}</span>
-  </div>
-  <div v-else class="t-callout" :class="[`t-callout-${side}`, `t-callout-${kind}`]" :style="rootStyle">
-    <div class="t-callout-box" :style="boxStyle" />
-    <!-- No label element at all when there is nothing to say: an empty one
-         would still carry its border and connector. -->
-    <div v-if="label || $slots.default" class="t-callout-label">
-      <slot>{{ label }}</slot>
-    </div>
+  <div
+    v-if="layout.visible"
+    class="t-callout"
+    :class="n > 0 ? 't-callout-num' : [`t-callout-${side}`, `t-callout-${kind}`]"
+    :style="rootStyle"
+  >
+    <template v-if="n > 0">
+      <div v-if="span > 0" class="t-callout-box" :style="boxStyle" />
+      <span class="co-ball" :class="span > 0 ? ['co-ball-tag', `co-ball-tag-${badgeSide}`] : []">{{ n }}</span>
+    </template>
+    <template v-else>
+      <div class="t-callout-box" :style="boxStyle" />
+      <!-- No label element at all when there is nothing to say: an empty one
+           would still carry its border and connector. -->
+      <div v-if="label || $slots.default" class="t-callout-label">
+        <slot>{{ label }}</slot>
+      </div>
+    </template>
   </div>
 </template>
