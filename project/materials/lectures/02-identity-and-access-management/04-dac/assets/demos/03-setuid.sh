@@ -11,6 +11,7 @@ SRC="$(dirname "${BASH_SOURCE[0]}")/../src/userinfo.c"
 
 echo; echo '===== setuid-программы системы ====='
 run find /usr/bin -perm -4000 -type f -exec ls -l {} \;
+as "$U1" 'cp /usr/bin/passwd ./passwd-no-x && chmod 4644 ./passwd-no-x && ls -l ./passwd-no-x'
 
 echo; echo '===== Без setuid ====='
 install -o "$U1" -g "$U1" -m 644 "$SRC" "/home/$U1/userinfo.c"

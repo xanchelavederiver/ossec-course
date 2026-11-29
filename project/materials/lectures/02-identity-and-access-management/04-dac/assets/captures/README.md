@@ -20,7 +20,7 @@
   запускать программы из `~bob/demoNN` (`sudo: './userinfo': command not found`);
 - `umask 022` в `~bob/.profile` – login-сеанс Ubuntu Server получает `002`
   (`pam_umask` + личные группы); классическое `022` оставлено, чтобы права в
-  примерах соответствовали тексту слайдов (см. слайд раздела 2.6);
+  примерах соответствовали тексту слайдов (см. слайд раздела 2.7);
 - сеансы `bob` – login-оболочка с `PATH` из `/etc/environment` (как при входе
   по ssh; `getcap`/`setcap` лежат в `/usr/sbin`).
 
@@ -49,10 +49,10 @@
 - `01-file-perms.txt` – права файлов: ELF исполняется без `r` (копия
   сохраняет имя `ls` – coreutils 26.04 multi-call), скрипту нужны `r`+`x`,
   шебанг.
-- `02-dir-perms.txt` – каталоги: `r` без `x` (знаки `?`), `x` без `r`,
-  `w` только с `x`.
-- `03-setuid.txt` – setuid-root в /usr/bin; `userinfo` (assets/src);
-  буква `S`; setuid на скрипте игнорируется.
+- `02-dir-perms.txt` – каталоги: `r` без `x` (включая исходные права на
+  `f/3.txt` до `chmod` и знаки `?` после), `x` без `r`, `w` только с `x`.
+- `03-setuid.txt` – setuid-root в /usr/bin; `S` на копии `passwd` без `x`;
+  `userinfo` (src); setuid на скрипте игнорируется.
 - `04-setgid.txt` – `groupinfo`; setgid-каталог: наследование группы.
 - `05-sticky.txt` – удаление чужого файла: свой каталог vs `/tmp` c `t`.
 - `06-umask.txt` – umask 022/077 при создании файлов и каталогов.

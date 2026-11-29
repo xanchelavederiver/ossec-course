@@ -2,8 +2,12 @@
 ===== Право r без x: имена видны, содержимое недоступно =====
 
 $ mkdir f
-$ touch f/1.txt f/2.txt
+$ touch f/{1,2}.txt
 $ echo "Hello" > f/3.txt
+$ ls -ld f
+drwxr-xr-x 2 bob bob 4096 Nov 17 19:02 f
+$ ls -l f/3.txt
+-rw-r--r-- 1 bob bob 6 Nov 17 19:02 f/3.txt
 $ cat f/3.txt
 Hello
 $ chmod 0400 f
@@ -33,6 +37,9 @@ Hello!
 
 $ mkdir f3
 $ echo "Hello" > f3/1.txt
+$ ls -l f3/
+total 4
+-rw-r--r-- 1 bob bob 6 Nov 17 19:02 1.txt
 $ chmod 0200 f3
 $ ls -ld f3
 d-w------- 2 bob bob 4096 Nov 17 19:02 f3
@@ -47,7 +54,8 @@ rm: cannot remove 'f3/1.txt': Permission denied
 
 $ chmod 0700 f3
 $ touch f3/2.txt
+$ cp f3/1.txt f3/1-copy.txt
 $ mv f3/1.txt f3/1-moved.txt
 $ rm f3/1-moved.txt
 $ ls f3/
-2.txt
+1-copy.txt  2.txt

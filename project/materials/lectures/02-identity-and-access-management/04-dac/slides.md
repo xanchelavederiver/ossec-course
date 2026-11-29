@@ -52,7 +52,7 @@ layout: default
 Сквозной пример: сервер Ubuntu 26.04 (хост <code>srv</code>), пользователи
 <code>bob</code>, <code>alice</code>, <code>carol</code>, <code>dave</code>;
 разделы 2, 5–7 сопровождаются демонстрациями
-(<code>assets/demos/01–16</code>).
+(<code>demos/01–16</code>).
 </div>
 
 </div>
@@ -84,12 +84,20 @@ layout: section
 
 # Права на объект назначает его владелец
 
+<div>
+
 **Избирательное (дискреционное) управление доступом** (discretionary access
 control, DAC) – управление доступом субъектов к объектам на основе списков
 управления доступом или матрицы доступа; права на объект определяет его
 владелец.
+</div>
 
-<div class="grid grid-cols-2 gap-3 mt-3">
+<div class="mt-1 text-xs">
+Теоретическая основа – <a href="https://doi.org/10.1145/775265.775268">матрица доступа B. W. Lampson, «Protection» (1971; переиздание 1974)</a>;
+<a href="https://csrc.nist.gov/glossary/term/discretionary_access_control">авторитетное определение DAC – NIST</a>.
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-2">
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>Владелец ресурса</b><br/>
 пользователь, создавший ресурс, становится его владельцем и устанавливает,
@@ -122,7 +130,7 @@ control, DAC) – управление доступом субъектов к о
 
 </v-click>
 
-<Refs ids="dac-wiki kerrisk-tlpi" />
+<Refs ids="lampson-protection nist-dac kerrisk-tlpi" />
 
 <!--
 Определение дискреционной модели: доступ субъектов к объектам управляется на
@@ -132,14 +140,19 @@ control, DAC) – управление доступом субъектов к о
 отвечает на следующий вопрос: как идентифицированным субъектам
 разграничивается доступ к объектам. Янтарное замечание – исторический
 контекст: модель 1970-х, задача – многопользовательская работа; свойства
-защиты от современных атак из неё не следуют автоматически.
+защиты от современных атак из неё не следуют автоматически. Прямые ссылки
+на слайде ведут на статью Лампсона, где представлена матрица доступа, и на
+глоссарий NIST с определениями DAC из NIST SP 800-192 и SP 800-53 Rev. 5.
 -->
 
 ---
 
 # Unix реализует смешанный вариант дискреционной модели
 
+<div>
+
 Возможны несколько подходов к построению дискреционного управления доступом:
+</div>
 
 <div class="t-table mt-3">
 
@@ -176,13 +189,32 @@ control, DAC) – управление доступом субъектов к о
 -->
 
 ---
+layout: section
+---
+
+# 2. Классическая модель Unix
+
+<SectionTOC prefix="2" :current="1" :items="[
+  'Субъекты и объекты',
+  'Права файлов и каталогов',
+  'Алгоритм проверки прав',
+  'Бит setuid',
+  'Бит setgid',
+  'sticky-бит',
+  'Маска umask',
+]" />
+
+---
 
 # Субъекты – процессы, объекты – файлы
+
+<div>
 
 **Субъект доступа** – программа (процесс), запущенная от имени некоторого
 пользователя: права процесса определяются идентификаторами его пользователя
 (лекция 2 – эффективный UID, список групп). Объекты доступа различаются по
 типу – тип показывает первый символ вывода `ls -l`:
+</div>
 
 <div class="t-table text-xs mt-2">
 
@@ -216,14 +248,14 @@ control, DAC) – управление доступом субъектов к о
 
 ---
 
-# Девять битов: три категории субъектов, три вида прав
+# Категории субъектов и виды прав доступа
+
+<div>
 
 Права доступа (режим, *file mode*) записываются **триплетами прав**
 (permissions triplet) – по одному на каждую категорию субъектов
-(<Man p="inode(7)" />, <Man p="chmod(1)" />):
-
-<div class="grid grid-cols-[1.2fr_1fr] gap-5 mt-3 items-start">
-<div>
+(<Man p="inode(7)" />, <Man p="chmod(1)" />).
+</div>
 
 <div class="tri-scheme">
   <div class="tri-cell"><div class="tri-head">владелец<br/><b>user</b></div><div class="tri-bits">r w x</div></div>
@@ -231,41 +263,40 @@ control, DAC) – управление доступом субъектов к о
   <div class="tri-cell"><div class="tri-head">остальные<br/><b>other</b></div><div class="tri-bits">r w x</div></div>
 </div>
 
-<div class="mt-3">
+<div class="grid grid-cols-[1.2fr_1fr] gap-5 mt-2 items-start">
+<div>
+
+**Права доступа:**
 
 - **чтение** (read, `r`) – содержимое объекта можно читать;
 - **запись** (write, `w`) – содержимое можно изменять;
 - **выполнение** (execute, `x`) – файл можно исполнить как программу.
 
 </div>
-
-</div>
 <div>
 
 **Категории субъектов:**
 
-1. **владелец** (user) – единственный пользователь, обозначенный
-   владельцем файла;
-2. **группа** (group) – пользователи, входящие в группу владельцев
-   файла;
+1. **владелец** (user) – единственный пользователь, обозначенный владельцем файла;
+2. **группа** (group) – пользователи, входящие в группу владельцев файла;
 3. **остальные** (other) – прочие пользователи системы.
 
-<div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-Категории <b>не пересекаются при проверке</b>: для конкретного процесса
-действует ровно один триплет – первый подходящий по порядку
-«владелец → группа → остальные» (раздел 2.2).
+</div>
 </div>
 
-</div>
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+Категории <b>не пересекаются при проверке</b>: для конкретного процесса
+действует ровно один триплет – первый подходящий по порядку
+«владелец → группа → остальные» (раздел 2.3).
 </div>
 
 <Refs ids="kerrisk-tlpi rh-dac" />
 
 <style>
-.tri-scheme { display: flex; gap: 0.6em; }
+.tri-scheme { display: flex; gap: 0.45em; width: 82%; margin: 0 auto; }
 .tri-cell { flex: 1; border: 1px solid var(--slidev-theme-primary, #2b90b6); border-radius: 6px; overflow: hidden; text-align: center; }
-.tri-head { font-size: 0.7rem; padding: 0.3em 0.2em; background: rgba(43,144,182,0.12); line-height: 1.25; }
-.tri-bits { font-family: var(--slidev-code-font-family, monospace); font-size: 1.4rem; letter-spacing: 0.18em; padding: 0.25em 0; }
+.tri-head { font-size: 0.62rem; padding: 0.2em; background: rgba(43,144,182,0.12); line-height: 1.2; }
+.tri-bits { font-family: var(--slidev-code-font-family, monospace); font-size: 1.05rem; letter-spacing: 0.14em; padding: 0.15em 0; }
 </style>
 
 <!--
@@ -273,7 +304,7 @@ control, DAC) – управление доступом субъектов к о
 для каталогов – нет, этому посвящён следующий раздел. Ключевая деталь в
 янтарной рамке: категории проверяются по порядку и выбирается ровно один
 триплет – отсюда неожиданные эффекты, когда права владельца меньше прав
-группы. Это тезис-мост к алгоритму проверки (раздел 2.2).
+группы. Это тезис-мост к алгоритму проверки (раздел 2.3).
 -->
 
 ---
@@ -282,7 +313,8 @@ layout: section
 
 # 2. Классическая модель Unix
 
-<SectionTOC prefix="2" :current="1" :items="[
+<SectionTOC prefix="2" :current="2" :items="[
+  'Субъекты и объекты',
   'Права файлов и каталогов',
   'Алгоритм проверки прав',
   'Бит setuid',
@@ -293,42 +325,116 @@ layout: section
 
 ---
 
-# Для файлов и каталогов права читаются по-разному
+# Права доступа к файлам и директориям
 
-<div class="t-table text-xs mt-2">
+<div class="t-table text-xs mt-3">
 
 | Право | Файлы | Каталоги |
 |:---:|---|---|
-| `r` | разрешает открытие и чтение файла (в т.ч. копирование – содержимое нужно прочитать) | разрешает получить **список имён** файлов каталога; содержимое и метаданные файлов требуют ещё `x` |
-| `w` | разрешает запись в файл и его усечение; **не** даёт права переименовать или удалить файл | разрешает создание, удаление и переименование файлов в каталоге – **только вместе с** `x` |
-| `x` | позволяет исполнить файл как программу | разрешает «проход» через каталог (`cd`), доступ к метаданным его файлов; также называется правом **поиска** (search) |
+| `r` | разрешает открытие и чтение файла | разрешает получение **списка файлов** каталога<br/><span class="permission-note">для вывода содержимого файлов каталога или информации о них также требуется атрибут исполнения `x`</span> |
+| `w` | разрешает запись в файл и его усечение<br/><span class="permission-note"><b>не</b> позволяет переименовывать или удалять файлы – права на эти операции определяются атрибутами каталога</span> | разрешает создание, удаление и переименование файлов в каталоге<br/><span class="permission-note"><b>только вместе с</b> `x`</span> |
+| `x` | позволяет исполнить файл как программу | разрешает:<br/>- «проход» через каталог (`cd`)<br/>- доступ к метаданным его файлов<br/><span class="permission-note">также называется правом **поиска** (search)</span> |
 
-</div>
-
-<div class="grid grid-cols-2 gap-3 mt-3">
-<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<b>Удаление файла – операция над каталогом.</b> Право <code>w</code> на сам
-файл не требуется: достаточно <code>w</code> и <code>x</code> на каталог,
-который хранит имя файла.
-</div>
-<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<b>Путь проверяется целиком.</b> Для доступа к <code>/home/bob/file.txt</code>
-нужно право <code>x</code> на <code>/</code>, <code>/home</code> и
-<code>/home/bob</code>; для относительного пути – только на каталоги,
-входящие в него.
-</div>
 </div>
 
 <Refs ids="nemeth shotts kerrisk-tlpi rh-dac" />
 
+<style>
+.permission-note { display: inline-block; margin-top: 0.45rem; font-style: italic; }
+</style>
+
 <!--
-Таблица интерпретации прав. Два следствия, которые чаще всего удивляют:
-удаление файла регулируется правами каталога, а не файла; и право x
-требуется на каждый компонент пути – в ядре это отдельная проверка при
-разрешении пути (увидим в разделе 3.4, функция may_lookup). Для
-относительного пути проверяются только каталоги, явно или неявно входящие
-в путь: находясь в /home/bob/sub1 и обращаясь к ../sub2/f, нужны права на
-/home/bob и /home/bob/sub2, но не на / и /home.
+Таблица интерпретации прав. Следующие два слайда раскрывают по четыре
+практических следствия для файлов и каталогов. В ядре право прохода проверяется
+при разрешении каждого компонента пути (раздел 3.4, функция may_lookup).
+-->
+
+---
+
+# Доступ к файлам: четыре следствия
+
+<div class="grid grid-cols-2 gap-3 mt-3 text-xs">
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>1. Копирование требует <code>r</code>.</b> Содержимое исходного файла
+необходимо прочитать, поэтому одного права <code>x</code> недостаточно.
+<div class="mt-2">Демо 01 → слайд «Демо 01: бинарному файлу достаточно x».</div>
+</div>
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>2. <code>w</code> не разрешает переименование и удаление.</b> Для этих
+операций требуются <code>w</code> и <code>x</code> на каталог, содержащий
+файл; право <code>w</code> на сам файл не участвует в проверке.
+<div class="mt-2">Демо 02 → слайд «Демо 02: запись в каталог требует права прохода».</div>
+</div>
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>3. Бинарному файлу ELF достаточно <code>x</code>.</b> Код загружает ядро
+при <code>execve(2)</code>; право <code>r</code> для запуска не требуется,
+но без него прочитать файл нельзя.
+<div class="mt-2">Демо 01 → слайд «Демо 01: бинарному файлу достаточно x».</div>
+</div>
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>4. Скрипту требуются <code>r</code>, <code>x</code> и шебанг.</b> Шебанг
+указывает интерпретатор; <code>x</code> разрешает запуск, а <code>r</code>
+позволяет интерпретатору прочитать текст программы.
+<div class="mt-2">Демо 01 → слайд «Демо 01: исполнение скрипта требует и r, и x».</div>
+</div>
+</div>
+
+<SrcRef>
+См. <code>demos/01-file-perms.sh</code> и <code>demos/02-dir-perms.sh</code>.
+</SrcRef>
+
+<Refs ids="kerrisk-tlpi man-execve rh-dac" />
+
+<!--
+Комментарии по доступу к файлам из раздела 1.3 конспекта. Пункты 1, 3 и 4
+показаны в демо 01, пункт 2 – в демо 02. Для скрипта без шебанга оболочка может
+попытаться исполнить его сама; явный шебанг устраняет зависимость от этого
+поведения и необходим для выбора нужного интерпретатора.
+-->
+
+---
+
+# Доступ к каталогам: четыре следствия
+
+<div class="grid grid-cols-2 gap-3 mt-3 text-xs">
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>1. <code>r</code> без <code>x</code>: видны только имена.</b> Содержимое
+файлов недоступно даже при <code>r</code> на сами файлы; метаданные inode,
+включая владельцев и триплеты прав, также недоступны.
+<div class="mt-2">Демо 02 → слайд «Демо 02: действия прав r и x на каталоге», выноски 1–3.</div>
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>2. <code>x</code> проверяется на каждом каталоге пути.</b> Для чтения
+<code>/home/bob/file.txt</code> нужны <code>x</code> на <code>/</code>,
+<code>/home</code>, <code>/home/bob</code> и <code>r</code> на файл. В
+относительном пути проверяются только входящие в него каталоги.
+<div class="mt-2">Демо 02 → тот же слайд; реализация – раздел 3.4.</div>
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>3. <code>x</code> без <code>r</code>: доступ по известному имени.</b>
+Перечислить имена файлов нельзя, но открыть файл с известным именем можно.
+Такой режим применяют для контроля доступа к содержимому общедоступных каталогов.
+<div class="mt-2">Демо 02 → слайд «Демо 02: действия прав r и x на каталоге», выноски 4–6.</div>
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>4. Изменение содержимого каталога требует <code>w</code> и <code>x</code>.</b>
+Создание и удаление файла изменяют список записей каталога и обращаются к
+метаданным, поэтому одного <code>w</code> недостаточно.
+<div class="mt-2">Демо 02 → слайд «Демо 02: запись в каталог требует права прохода».</div>
+</div>
+</div>
+
+<SrcRef>
+См. <code>demos/02-dir-perms.sh</code>.
+</SrcRef>
+
+<Refs ids="nemeth shotts kerrisk-tlpi rh-dac" />
+
+<!--
+Комментарии по доступу к каталогам из раздела 1.3 конспекта. Для
+относительного пути ../sub2/file.txt из /home/bob/sub1 требуется x на
+/home/bob и /home/bob/sub2, но не на / и /home. Все три командных сценария
+конспекта воспроизводятся в demos/02-dir-perms.sh.
 -->
 
 ---
@@ -339,8 +445,8 @@ layout: section
 <div>
 
 <TerminalCapture src="captures/01-file-perms.txt" section="1" title="bob@srv · ELF без права чтения" fontSize="0.55rem">
-  <TCallout :line="2" :col="3" :span="10" :n="1" />
-  <TCallout :line="5" :col="1" :span="12" :n="2" />
+  <TCallout :line="2" :col="3" :span="13" :n="1" />
+  <TCallout :line="5" :col="3" :span="10" :n="2" />
   <TCallout :line="8" :col="1" :span="26" :n="3" />
 </TerminalCapture>
 
@@ -353,11 +459,6 @@ layout: section
 <div><span class="co-ball">3</span> прочитать тот же файл нельзя: загрузку кода выполняет ядро при <code>execve(2)</code>, а не процесс пользователя</div>
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Копия названа <code>ls</code>, а не <code>ls-copy</code>: coreutils
-Ubuntu 26.04 – единый multi-call бинарный файл, выбирающий программу
-по <code>argv[0]</code>.
-</div>
 </div>
 </div>
 
@@ -378,7 +479,7 @@ argv[0]; переименованная копия отвечает «unknown pr
 
 ---
 
-# Демо 01: скрипту нужны и r, и x
+# Демо 01: исполнение скрипта требует и r, и x
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -394,9 +495,9 @@ argv[0]; переименованная копия отвечает «unknown pr
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
-<div><span class="co-ball">1</span> скрипт с режимом <code>0111</code> не исполняется: интерпретатору нужно <b>прочитать</b> текст программы</div>
-<div><span class="co-ball">2</span> после <code>chmod 0555</code> (чтение + исполнение) запуск успешен – даже без шебанга: bash исполняет такой файл сам</div>
-<div><span class="co-ball">3</span> python-код без шебанга достаётся тому же bash – синтаксические ошибки</div>
+<div><span class="co-ball">1</span> скрипт с режимом <code>0111</code> не исполняется: интерпретатору требуется <b>прочитать</b> текст программы</div>
+<div><span class="co-ball">2</span> после <code>chmod 0555</code> (чтение + исполнение) запуск успешен – даже без шебанга: ядро выберет <code>/bin/sh</code> для исполнения этого файла</div>
+<div><span class="co-ball">3</span> python-код без шебанга также исполняется с помощью <code>/bin/sh</code>, что порождает синтаксические ошибки</div>
 <div><span class="co-ball">4</span> первая строка-<b>шебанг</b> <code>#!/usr/bin/python3</code> указывает ядру интерпретатор – запуск успешен</div>
 </div>
 </div>
@@ -412,44 +513,47 @@ argv[0]; переименованная копия отвечает «unknown pr
 Скрипт – текстовый файл: право x разрешает execve, но затем интерпретатор
 открывает файл на чтение обычным open – требуется r. Отличие от ELF
 принципиально и позже объяснит, почему setuid на скриптах игнорируется
-(раздел 2.3) и почему при ACL права r и x могут быть выданы разными
+(раздел 2.4) и почему при ACL права r и x могут быть выданы разными
 правилами (раздел 7.2). Шебанг обрабатывает ядро в sys_execve: извлекает
 путь интерпретатора и перезапускает execve для него.
 -->
 
 ---
 
-# Демо 02: r и x на каталоге действуют совместно
+# Демо 02: действия прав r и x на каталоге
 
-<div class="grid grid-cols-2 gap-4 mt-2 items-start">
+<div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/02-dir-perms.txt" section="1" title="bob@srv · r без x" fontSize="0.5rem">
-  <TCallout :line="8" :col="1" :span="10" :n="1" />
-  <TCallout :line="11" :col="1" :span="26" :n="2" />
-  <TCallout :line="15" :col="1" :span="31" :n="3" />
+<TerminalCapture src="captures/02-dir-perms.txt" section="1" title="bob@srv · r без x" fontSize="0.43rem">
+  <TCallout :line="12" :col="1" :span="10" :n="1" />
+  <TCallout :line="15" :col="1" :rows="3" :span="31" :n="2" />
+  <TCallout :line="19" :col="1" :span="31" :n="3" />
 </TerminalCapture>
 
 </div>
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="space-y-1.5">
+<div><span class="co-ball">1</span> до <code>chmod</code> владелец <code>bob</code> имеет <code>r</code> на <code>f/3.txt</code>; после <code>chmod 0400 f</code> у каталога остаётся только чтение</div>
+<div><span class="co-ball">2</span> названия файлов видны, но метаданные inode недоступны – владельцы и права доступа скрыты знаками <code>?</code></div>
+<div><span class="co-ball">3</span> до смены режима содержимое читается, после – недоступно, несмотря на <code>r</code> на сам файл</div>
+</div>
+</div>
 <div>
 
-<TerminalCapture src="captures/02-dir-perms.txt" section="2" title="bob@srv · x без r" fontSize="0.5rem" padBottom="0.4em">
+<TerminalCapture src="captures/02-dir-perms.txt" section="2" title="bob@srv · x без r" fontSize="0.47rem" padBottom="0.4em">
   <TCallout :line="5" :col="1" :span="10" :n="4" />
   <TCallout :line="7" :col="1" :span="50" :n="5" />
   <TCallout :line="9" :col="1" :span="6" :n="6" />
 </TerminalCapture>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<div class="space-y-1">
-<div><span class="co-ball">1</span> режим <code>0400</code>: только чтение каталога</div>
-<div><span class="co-ball">2</span> имена видны, метаданные (inode) недоступны – знаки <code>?</code></div>
-<div><span class="co-ball">3</span> содержимое файла недоступно даже при правах на сам файл</div>
-<div><span class="co-ball">4</span> режим <code>0100</code>: только «проход»</div>
-<div><span class="co-ball">5</span> список имён получить нельзя</div>
-<div><span class="co-ball">6</span> доступ по известному имени работает</div>
 </div>
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="space-y-1.5">
+<div><span class="co-ball">4</span> режим <code>0100</code>: только «проход» в каталог</div>
+<div><span class="co-ball">5</span> список названий файлов получить нельзя</div>
+<div><span class="co-ball">6</span> доступ по известному названию файла работает</div>
 </div>
-
 </div>
 </div>
 
@@ -476,12 +580,13 @@ argv[0]; переименованная копия отвечает «unknown pr
 <div>
 
 <TerminalCapture src="captures/02-dir-perms.txt" section="3" title="bob@srv · w без x и w с x" fontSize="0.5rem">
-  <TCallout :line="5" :col="1" :span="10" :n="1" />
-  <TCallout :line="6" :col="1" :rows="8" :span="53" :n="2" />
-  <TCallout :line="15" :col="1" :rows="6" :span="30" :n="3" />
+  <TCallout :line="8" :col="1" :span="10" :n="1" />
+  <TCallout :line="9" :col="1" :rows="8" :span="53" :n="2" />
+  <TCallout :line="18" :col="1" :rows="6" :span="28" :n="3" />
 </TerminalCapture>
 
 </div>
+<div>
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
@@ -489,12 +594,14 @@ argv[0]; переименованная копия отвечает «unknown pr
 <div><span class="co-ball">2</span> создание, копирование, переименование и удаление завершаются отказом: операции записи в каталог требуют доступа к метаданным, то есть права <code>x</code></div>
 <div><span class="co-ball">3</span> при <code>0700</code> те же операции выполняются успешно</div>
 </div>
+</div>
 
 <div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10">
 <b>Вывод:</b> право <code>w</code> на каталог действует только в сочетании
 с <code>x</code>; право <code>w</code> на сам файл не участвует
 в операциях создания, переименования и удаления.
 </div>
+
 </div>
 </div>
 
@@ -517,7 +624,8 @@ layout: section
 
 # 2. Классическая модель Unix
 
-<SectionTOC prefix="2" :current="2" :items="[
+<SectionTOC prefix="2" :current="3" :items="[
+  'Субъекты и объекты',
   'Права файлов и каталогов',
   'Алгоритм проверки прав',
   'Бит setuid',
@@ -528,22 +636,25 @@ layout: section
 
 ---
 
-# Проверка прав: первое подходящее правило решает
+# Проверка прав: применяется первое подходящее правило
+
+<div>
 
 Ядро проверяет права при каждом системном вызове, получающем **путь** к файлу;
 в проверках участвуют идентификаторы процесса (эффективные UID и GID, список
 дополнительных групп – лекция 2).
+</div>
 
-<div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-3 items-start">
+<div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
 1. Процесс **привилегирован** (эффективный UID 0 или соответствующие
    capabilities) → полный доступ.
 2. Эффективный UID процесса **равен UID владельца** файла → действует
-   **первый** триплет.
+   **первый** триплет (владелец файла).
 3. Эффективный GID или любая дополнительная группа процесса **совпадает
-   с группой** файла → действует **второй** триплет.
-4. Иначе → действует **третий** триплет (остальные).
+   с группой** файла → действует **второй** триплет (группа владельцев файла).
+4. Иначе → действует **третий** триплет (остальные пользователи).
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 Проверки выполняются <b>по порядку и прекращаются</b> на первом подходящем
@@ -554,11 +665,16 @@ layout: section
 </div>
 <div>
 
-<div class="p-3 border-l-4 border-red-500 bg-red-500/10">
-<b>Проверка выполняется при открытии.</b> Получив дескриптор через
-<code>open()</code>, последующие <code>read()</code>, <code>write()</code>,
-<code>mmap()</code> по этому дескриптору <b>права не проверяют</b> –
-изменение режима файла на открытый дескриптор не действует.
+<div class="p-2 border-l-4 border-red-500 bg-red-500/10 text-xs">
+<b>Проверка выполняется при открытии.</b> После <code>open()</code> вызовы
+<code>read()</code>, <code>write()</code>, <code>mmap()</code> по полученному
+дескриптору <b>права не проверяют</b>: изменение режима файла на уже открытый
+дескриптор не действует.
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-red-500 bg-red-500/10 text-xs">
+<b>Важно для Linux:</b> файловые проверки используют <b>FSUID и FSGID</b>,
+а не эффективные UID и GID. Обычно эти пары идентификаторов совпадают.
 </div>
 
 <v-click>
@@ -581,7 +697,9 @@ layout: section
 строгий, правило выбирается одно – триплеты не объединяются; парадокс
 «владелец с меньшими правами, чем группа» реален. Второе: проверка
 привязана к open; выданный дескриптор не перепроверяется – отсюда классы
-атак TOCTOU и практика передачи дескрипторов. Замечание о порядке проверки
+атак TOCTOU и практика передачи дескрипторов. В Linux при файловых проверках
+формально используются FSUID/FSGID, а не EUID/EGID; обычно они совпадают, но
+различие существенно при явной смене fsuid/fsgid. Замечание о порядке проверки
 привилегий – оптимизация в ядре, подтвердим кодом generic_permission.
 -->
 
@@ -591,7 +709,8 @@ layout: section
 
 # 2. Классическая модель Unix
 
-<SectionTOC prefix="2" :current="3" :items="[
+<SectionTOC prefix="2" :current="4" :items="[
+  'Субъекты и объекты',
   'Права файлов и каталогов',
   'Алгоритм проверки прав',
   'Бит setuid',
@@ -604,17 +723,22 @@ layout: section
 
 # setuid: процесс получает UID владельца файла
 
-Бит **setuid** (`04000`, SUID) выполняет единственную функцию: исполняемый
-файл запускается с **эффективным UID владельца файла**, кто бы его ни запустил
-(<Man p="execve(2)" />). Злоупотребление setuid/setgid-программами – техника
+<div>
+
+Бит **setuid** (`04000`, SUID) выполняет единственную функцию: исполняемый файл с SUID
+всегда выполняется с **эффективным UID владельца файла**, независимо от того,
+какой пользователь выполнил запуск (<Man p="execve(2)" />).
+Эксплуатация setuid/setgid-программ – часто применяемая техника
 повышения привилегий <MitreAttack t="T1548.001" />.
+</div>
 
 <div class="grid grid-cols-[1.15fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/03-setuid.txt" section="1" title="bob@srv · setuid-root в /usr/bin" fontSize="0.55rem">
-  <TCallout :line="8" :col="4" :span="1" :n="1" />
+<TerminalCapture src="captures/03-setuid.txt" section="1" title="bob@srv · setuid-root и S без x" fontSize="0.5rem">
+  <TCallout :line="2" :col="4" :span="1" :n="1" />
   <TCallout :line="4" :col="14" :span="4" :n="2" />
+  <TCallout :line="14" :col="4" :span="1" :n="1" />
 </TerminalCapture>
 
 </div>
@@ -628,8 +752,8 @@ layout: section
   **setuid-root**: их запуск даёт процесс с эффективным UID 0.
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-Так обычный пользователь меняет собственный пароль: <code>passwd</code> –
-setuid-root и потому может записать «чужой» для него файл
+С помощью этого механизма обычный пользователь может изменить собственный пароль:
+<code>passwd</code> – setuid-root программа, поэтому имеет доступ на запись к файлу
 <code>/etc/shadow</code> (лекция 2).
 </div>
 
@@ -659,24 +783,27 @@ sudo.ws), на установленном сервере ещё fusermount3 и n
 
 ---
 
-# Демо 03: эффективный UID следует за владельцем файла
+# Демо 03: эффективный UID определяется владельцем файла
+
+<div>
+
+Программа <code>userinfo.c</code> печатает <code>getuid()</code> и
+<code>geteuid()</code> – реальный и эффективный UID процесса
+(исходный код: <code>src/userinfo.c</code>).
+
+</div>
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/03-setuid.txt" section="2" title="bob@srv · без setuid" fontSize="0.5rem" />
-
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-Программа <code>userinfo.c</code> печатает <code>getuid()</code> и
-<code>geteuid()</code> – реальный и эффективный UID процесса
-(исходный код: <code>assets/src/userinfo.c</code>).
-</div>
+<TerminalCapture src="captures/03-setuid.txt" section="2" title="bob@srv · без setuid" fontSize="0.5rem" style="height: 12rem" />
 
 </div>
 <div>
 
-<TerminalCapture src="captures/03-setuid.txt" section="3" title="bob@srv · с setuid" fontSize="0.5rem" padBottom="0.4em">
+<TerminalCapture src="captures/03-setuid.txt" section="3" title="bob@srv · с setuid" fontSize="0.5rem" padBottom="0.4em" style="height: 12rem">
   <TCallout :line="4" :col="1" :span="10" :n="1" />
+  <TCallout :line="4" :col="14" :span="5" :n="1" />
   <TCallout :line="7" :col="36" :span="12" :n="2" />
   <TCallout :line="10" :col="36" :span="12" :n="3" />
 </TerminalCapture>
@@ -685,9 +812,11 @@ sudo.ws), на установленном сервере ещё fusermount3 и n
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<span class="co-ball">1</span> файл передан пользователю <code>alice</code>, установлен setuid: <code>-rwsr-xr-x</code>&ensp;
-<span class="co-ball">2</span> запуск от <code>bob</code>: реальный UID – <code>bob</code>, эффективный – <code>alice</code>&ensp;
-<span class="co-ball">3</span> запуск от <code>carol</code>: эффективный UID снова <code>alice</code> – определяется владельцем файла, а не запускающим
+<div class="mt-1 space-y-1.5">
+<div><span class="co-ball">1</span> файл передан пользователю <code>alice</code>, установлен setuid: <code>-rwsr-xr-x</code></div>
+<div><span class="co-ball">2</span> запуск от <code>bob</code>: реальный UID – <code>bob</code>, эффективный – <code>alice</code></div>
+<div><span class="co-ball">3</span> запуск от <code>carol</code>: эффективный UID снова <code>alice</code> – определяется владельцем файла, а не запускающим</div>
+</div>
 </div>
 
 <SrcRef>
@@ -707,24 +836,27 @@ setuid, сохранённый UID получает копию нового euid
 
 ---
 
-# Демо 03: заглавная S – setuid без права исполнения
+# Демо 03: S – setuid без права исполнения
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
 
 <TerminalCapture src="captures/03-setuid.txt" section="4" title="bob@srv · бит s при снятом x владельца" fontSize="0.55rem">
   <TCallout :line="3" :col="4" :span="1" :n="1" />
-  <TCallout :line="5" :col="1" :span="50" :n="2" />
+  <TCallout :line="5" :col="1" :span="67" :n="2" />
   <TCallout :line="8" :col="36" :span="12" :n="3" />
 </TerminalCapture>
 
 </div>
+<div>
+
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
-<div><span class="co-ball">1</span> <code>ls</code> показывает <code>S</code>: setuid есть, права исполнения у владельца нет</div>
+<div><span class="co-ball">1</span> <code>ls</code> показывает <code>S</code>: setuid установлен, но права исполнения у владельца нет</div>
 <div><span class="co-ball">2</span> владелец <code>alice</code> запустить файл <b>не может</b> – в её триплете нет <code>x</code></div>
 <div><span class="co-ball">3</span> остальные запускают файл по своим триплетам, и эффективным UID становится владелец <code>alice</code></div>
+</div>
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
@@ -732,6 +864,7 @@ setuid, сохранённый UID получает копию нового euid
 определяет, <i>от чьего имени</i> исполнять, триплеты – <i>кому</i>
 разрешён запуск.
 </div>
+
 </div>
 </div>
 
@@ -758,6 +891,7 @@ setuid, сохранённый UID получает копию нового euid
 
 <TerminalCapture src="captures/03-setuid.txt" section="5" title="bob@srv · setuid-скрипт" fontSize="0.55rem">
   <TCallout :line="9" :col="4" :span="1" :n="1" />
+  <TCallout :line="9" :col="14" :span="5" :n="1" />
   <TCallout :line="11" :col="1" :span="13" :n="2" />
 </TerminalCapture>
 
@@ -801,7 +935,8 @@ layout: section
 
 # 2. Классическая модель Unix
 
-<SectionTOC prefix="2" :current="4" :items="[
+<SectionTOC prefix="2" :current="5" :items="[
+  'Субъекты и объекты',
   'Права файлов и каталогов',
   'Алгоритм проверки прав',
   'Бит setuid',
@@ -812,10 +947,13 @@ layout: section
 
 ---
 
-# setgid: группа файла вместо группы запустившего
+# setgid: процесс получает GID группы файла вместо первичной группы запустившего
+
+<div>
 
 Бит **setgid** (`02000`, SGID) в выводе `ls` занимает позицию `x` **второго**
 триплета и выполняет три функции:
+</div>
 
 <div class="grid grid-cols-[1fr_1.15fr] gap-4 mt-2 items-start">
 <div>
@@ -827,20 +965,24 @@ layout: section
 3. на неисполняемом файле – включает принудительную блокировку
    (mandatory locking; исторический режим).
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<span class="co-ball">1</span> файл передан группе <code>carol</code>,
-бит установлен: <code>-rwxr-sr-x</code>&ensp;
-<span class="co-ball">2</span> у процесса <code>bob</code> эффективный
-GID – <code>carol</code>, от какого бы пользователя ни шёл запуск
-</div>
-
 </div>
 <div>
 
 <TerminalCapture src="captures/04-setgid.txt" section="2" title="bob@srv · setgid на исполняемом файле" fontSize="0.5rem">
   <TCallout :line="4" :col="7" :span="1" :n="1" />
+  <TCallout :line="4" :col="18" :span="5" :n="1" />
   <TCallout :line="7" :col="38" :span="12" :n="2" />
+  <TCallout :line="10" :col="38" :span="12" :n="2" />
 </TerminalCapture>
+
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="mt-1 space-y-1.5">
+<div><span class="co-ball">1</span> файл передан группе <code>carol</code>,
+бит установлен: <code>-rwxr-sr-x</code>&ensp;</div>
+<div><span class="co-ball">2</span> у процесса <code>bob</code> эффективный
+GID – <code>carol</code>, от какого бы пользователя ни шёл запуск</div>
+</div>
+</div>
 
 </div>
 </div>
@@ -861,18 +1003,21 @@ getgid/getegid. Функция 3 – принудительная блокиро
 
 ---
 
-# Демо 04: setgid на каталоге – общие файлы проекта
+# Демо 04: пример setgid на каталоге – общие файлы проекта
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
 
 <TerminalCapture src="captures/04-setgid.txt" section="3" title="bob@srv · наследование группы каталога" fontSize="0.55rem">
   <TCallout :line="5" :col="7" :span="1" :n="1" />
+  <TCallout :line="5" :col="18" :span="5" :n="1" />
   <TCallout :line="11" :col="20" :span="5" :n="2" />
   <TCallout :line="12" :col="20" :span="5" :n="3" />
 </TerminalCapture>
 
 </div>
+<div>
+
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
@@ -880,12 +1025,14 @@ getgid/getegid. Функция 3 – принудительная блокиро
 <div><span class="co-ball">2</span> файл, созданный <code>bob</code>, получает группу <b>каталога</b> – <code>carol</code>, а не первичную группу создателя</div>
 <div><span class="co-ball">3</span> файл от <code>carol</code> – та же группа</div>
 </div>
+</div>
 
 <div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10">
 <b>Вывод:</b> setgid-каталог + групповое право записи – классический
 способ организовать общий каталог проекта: все созданные файлы
 принадлежат группе команды и доступны её участникам по второму триплету.
 </div>
+
 </div>
 </div>
 
@@ -909,7 +1056,8 @@ layout: section
 
 # 2. Классическая модель Unix
 
-<SectionTOC prefix="2" :current="5" :items="[
+<SectionTOC prefix="2" :current="6" :items="[
+  'Субъекты и объекты',
   'Права файлов и каталогов',
   'Алгоритм проверки прав',
   'Бит setuid',
@@ -920,11 +1068,15 @@ layout: section
 
 ---
 
-# sticky-бит: удалять чужое в общем каталоге нельзя
+# sticky-бит: защита от удаления чужих файлов в общем каталоге
 
-Бит **sticky** (`01000`, символ `t` в третьем триплете) на каталоге означает:
-непривилегированный пользователь удаляет и переименовывает только **свои**
+<div>
+
+Бит **sticky** (`01000`, символ `t` в третьем триплете) на каталоге
+интерпретируется как флаг запрещения удаления: непривилегированный пользователь
+может удалять и переименовывать только **свои**
 файлы – даже имея право `w` на каталог.
+</div>
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
@@ -955,10 +1107,10 @@ layout: section
 <v-click>
 
 <HistoryNote class="mt-2 text-xs">
-Изначально sticky-бит «закреплял» код часто используемых программ в области
-подкачки для быстрого запуска – отсюда название. Для файлов современный
-Linux его игнорирует; осталась только семантика защиты от удаления
-на каталогах.
+В ранних реализациях UNIX данный бит служил как средство ускорения запуска часто применяемых программ:
+при установке на исполняемый файл во время первого запуска его копия сохранялась в области подкачки -
+закреплялась в ней и загружалась быстрее при последующих выполнениях. Такое поведение дало название данному биту (_sticky_ - липкий).
+Для файлов современный Linux его игнорирует; осталась только семантика защиты от удаления на каталогах.
 </HistoryNote>
 
 </v-click>
@@ -971,7 +1123,7 @@ Linux его игнорирует; осталась только семанти�
 
 <!--
 Мотивация: общий каталог /tmp с правами записи для всех. Без sticky право w
-на каталог позволяет удалить любой файл (операция над каталогом, слайд 2.1).
+на каталог позволяет удалить любой файл (операция над каталогом, раздел 2.2).
 Sticky добавляет условие: удаление и переименование – только владельцу файла,
 владельцу каталога или root. Слева контрольный случай: в каталоге без sticky
 bob удаляет файл alice. Справа: /tmp – rm отвечает Operation not permitted.
@@ -984,7 +1136,8 @@ layout: section
 
 # 2. Классическая модель Unix
 
-<SectionTOC prefix="2" :current="6" :items="[
+<SectionTOC prefix="2" :current="7" :items="[
+  'Субъекты и объекты',
   'Права файлов и каталогов',
   'Алгоритм проверки прав',
   'Бит setuid',
@@ -997,9 +1150,12 @@ layout: section
 
 # umask: маска всегда отключаемых прав
 
+<div>
+
 Права нового файла задаёт аргумент `mode` вызова `open()`/`mkdir()`,
 **ослабленный** маской процесса: `mode & ~umask`. Маска наследуется
 от родительской оболочки и управляется утилитой <Man p="umask(2)" />.
+</div>
 
 <div class="grid grid-cols-[1.1fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -1075,8 +1231,11 @@ layout: section
 
 # Единая таблица прав не подходит файловой системе
 
+<div>
+
 Казалось бы, права можно хранить одной таблицей «объекты × субъекты».
 Такое решение не выдерживает трёх практических возражений:
+</div>
 
 <div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -1129,9 +1288,12 @@ MFT – реальная система с табличным хранением
 
 # VFS: права и владельцы лежат в структуре inode
 
+<div>
+
 Детали конкретных файловых систем (ext4, btrfs, FAT, …) скрыты за единым
 интерфейсом – **виртуальной файловой системой** (VFS). Базовые метаданные
 любого файла VFS хранит в структуре `inode` (<Man p="inode(7)" />):
+</div>
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -1246,8 +1408,11 @@ layout: section
 
 # generic_permission: триплеты прежде привилегий
 
+<div>
+
 Для файловых систем без собственной функции проверки ядро вызывает общую
 `generic_permission()`:
+</div>
 
 <div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-1 items-start">
 <div>
@@ -1274,7 +1439,7 @@ Linux v6.18:
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
 Порядок – оптимизация: вычисление capabilities дороже, чем сравнение битов,
 и не нужно, когда доступ разрешён триплетами. Это кодовое подтверждение
-замечания из раздела 2.2.
+замечания из раздела 2.3.
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10">
@@ -1340,7 +1505,7 @@ Linux v6.18:
 
 
 <!--
-Сердце проверки. Алгоритм раздела 2.2 читается прямо из битовых операций:
+Сердце проверки. Алгоритм раздела 2.3 читается прямо из битовых операций:
 быстрый путь (все триплеты дают права), затем владелец (mode >>= 6 – сдвиг
 первого триплета), затем группа (mode >>= 3), затем остальные. Проверка
 владельца завершает алгоритм независимо от результата – парадокс «владелец
@@ -1367,8 +1532,11 @@ layout: section
 
 # Удаление файла: may_delete проверяет каталог
 
-Напомним (раздел 2.1): для удаления нужны `w` и `x` **на каталог**. Проверки
+<div>
+
+Напомним (раздел 2.2): для удаления нужны `w` и `x` **на каталог**. Проверки
 удаления собраны в `may_delete()`, которую вызывает `vfs_unlink()` (<Man p="unlink(2)" />):
+</div>
 
 <div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-1 items-start">
 <div>
@@ -1442,12 +1610,12 @@ Linux v6.18:
 <div class="space-y-1.5">
 <div><span class="co-ball">1</span> создание начинается с проверки <code>may_create</code></div>
 <div><span class="co-ball">2</span> и снова <code>MAY_WRITE | MAY_EXEC</code> на каталоге: создание симметрично удалению</div>
-<div><span class="co-ball">3</span> здесь же режиму нового файла применяется <code>umask</code> процесса (раздел 2.6, <Man p="umask(2)" />) – внутри <code>vfs_prepare_mode</code></div>
+<div><span class="co-ball">3</span> здесь же режиму нового файла применяется <code>umask</code> процесса (раздел 2.7, <Man p="umask(2)" />) – внутри <code>vfs_prepare_mode</code></div>
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
 Владелец нового файла – FSUID процесса; группа – FSGID либо, при
-setgid-каталоге (раздел 2.4), группа каталога.
+setgid-каталоге (раздел 2.5), группа каталога.
 </div>
 
 </div>
@@ -1480,8 +1648,11 @@ layout: section
 
 # Открытие файла: от системного вызова до may_open
 
+<div>
+
 Требуемые права зависят от режима открытия (`O_RDONLY`, `O_WRONLY`, …).
 Запрос проходит цепочку функций ядра:
+</div>
 
 <div class="grid grid-cols-[1fr_1.15fr] gap-5 mt-2 items-start">
 <div>
@@ -1633,7 +1804,7 @@ Linux v6.18:
 <Refs ids="linux-kernel" />
 
 <!--
-Замыкание раздела: правило «x на каждый компонент пути» из раздела 2.1 в
+Замыкание раздела: правило «x на каждый компонент пути» из раздела 2.2 в
 коде – цикл link_path_walk вызывает may_lookup с MAY_EXEC для каждого
 каталога. Итоговая рамка собирает полный конвейер проверок открытия файла.
 На этом реализация классической модели прослежена от бита в inode до
@@ -1697,8 +1868,11 @@ IS_IMMUTABLE и IS_APPEND в may_delete/may_open. Интрига раздела 
 
 # Триплетам не хватает выразительности
 
+<div>
+
 Три категории субъектов – владелец, одна группа, остальные – не описывают
 реальные коллективы:
+</div>
 
 <div class="mt-3 space-y-2">
 <div class="p-2 border-l-4 border-red-500 bg-red-500/10">
@@ -1832,10 +2006,13 @@ layout: section
 
 # Linux file attributes: флаги особых режимов файла
 
+<div>
+
 **Дополнительные атрибуты файла** (Linux file attributes, <Man p="ioctl_iflags(2)" />) – метаданные,
 изменяющие поведение файловых операций: возможность изменения и удаления,
 журналирование, обновление `atime` и др. Хранятся в поле `i_flags`
 структуры `inode` – отдельно от прав доступа.
+</div>
 
 <div class="grid grid-cols-2 gap-4 mt-3 items-start">
 <div>
@@ -2159,9 +2336,12 @@ layout: section
 
 # Атрибут s: проверим заявленное поведение
 
+<div>
+
 По документации `chattr(1)`, атрибут `s` (secure deletion) требует при
 удалении файла **перезаписать его блоки нулями**; поддержка заявлена лишь
 для ext2. Соберём стенд и проверим:
+</div>
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
@@ -2313,10 +2493,13 @@ layout: section
 
 # xattr: произвольные метаданные «ключ–значение»
 
+<div>
+
 **Расширенные атрибуты** (extended attributes, xattr) позволяют связать с
 файлом произвольные пары «имя–значение», интерпретируемые ядром, модулями
 безопасности (LSM) или прикладными программами (<Man p="xattr(7)" />,
 <Man p="setfattr(1)" />, <Man p="getfattr(1)" />).
+</div>
 
 <div class="grid grid-cols-2 gap-4 mt-3 items-start">
 <div>
@@ -2521,9 +2704,12 @@ layout: section
 
 # Запись ACL: тип тега, квалификатор, права
 
+<div>
+
 **Список контроля доступа** (POSIX ACL) – прямое расширение девятибитной
 модели: ряд записей, каждая из которых выдаёт триплет прав отдельному
 пользователю или группе (<Man p="acl(5)" />; утилиты <Man p="setfacl(1)" />, <Man p="getfacl(1)" />).
+</div>
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -2964,8 +3150,11 @@ file_reader – программа из assets/src, открывающая ар�
 
 # Запуск скрипта: x и r проверяются в разные моменты
 
+<div>
+
 Как же `johnny` **исполнил** `8.sh`? Для запуска скрипта нужны и `x`, и `r` –
 но они проверяются в двух разных операциях:
+</div>
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
@@ -3010,7 +3199,7 @@ static int open_shell_script (char *script_name)
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
 Это же двухшаговое исполнение объясняет, почему setuid на скриптах
-игнорируется (раздел 2.3): между шагами файл можно подменить.
+игнорируется (раздел 2.4): между шагами файл можно подменить.
 </div>
 
 </div>
@@ -3044,8 +3233,11 @@ layout: section
 
 # Зачем маска: chmod не знает про ACL
 
+<div>
+
 Программы, не знающие про ACL, управляют правами через `chmod(0700)` –
 «закрыть всё, кроме владельца». Без маски согласовать их с ACL нельзя:
+</div>
 
 <div class="grid grid-cols-[1fr_1fr] gap-4 mt-2 text-xs items-start">
 <div>
@@ -3106,8 +3298,11 @@ other::---
 
 # Поведение ACL_MASK: три правила
 
+<div>
+
 При наличии маски записи `ACL_USER`, `ACL_GROUP_OBJ` и `ACL_GROUP` образуют
 **класс группы**, и:
+</div>
 
 <div class="grid grid-cols-3 gap-3 mt-2">
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
@@ -3218,8 +3413,11 @@ layout: section
 
 # Default ACL: наследуемые списки каталога
 
+<div>
+
 **Список по умолчанию** (default ACL) устанавливается на каталог, в проверках
 доступа **не участвует** и определяет списки создаваемых внутри объектов:
+</div>
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -3321,7 +3519,7 @@ Default ACL – третий механизм умолчаний после umas
 default-списком файл получает rw--w---- – пересечение default-записей с
 режимом 0666, без участия umask (иначе группа потеряла бы w). Подкаталог
 при mode 0777 получает копию default-записей и сам default-список –
-иерархическое наследование. Сопоставить с setgid-каталогом из 2.4: там
+иерархическое наследование. Сопоставить с setgid-каталогом из 2.5: там
 наследуется только группа, здесь – вся схема прав.
 -->
 

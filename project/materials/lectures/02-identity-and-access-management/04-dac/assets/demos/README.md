@@ -23,12 +23,12 @@ sudo env OSSEC_DEMO_VM=1 bash 01-file-perms.sh
 
 | Сценарий | Слайды | Что показывает |
 |---|---|---|
-| `01-file-perms.sh` | раздел 2.1 | ELF без `r`; скрипт и шебанг |
-| `02-dir-perms.sh` | раздел 2.1 | `r`/`x`/`w` на каталоге |
-| `03-setuid.sh` | раздел 2.3 | setuid, буква `S`, скрипты |
-| `04-setgid.sh` | раздел 2.4 | setgid на файле и каталоге |
-| `05-sticky.sh` | раздел 2.5 | sticky-бит в /tmp |
-| `06-umask.sh` | раздел 2.6 | umask 022/077 |
+| `01-file-perms.sh` | раздел 2.2 | ELF без `r`; скрипт и шебанг |
+| `02-dir-perms.sh` | раздел 2.2 | `r`/`x`/`w` на каталоге |
+| `03-setuid.sh` | раздел 2.4 | setuid, буква `S`, скрипты |
+| `04-setgid.sh` | раздел 2.5 | setgid на файле и каталоге |
+| `05-sticky.sh` | раздел 2.6 | sticky-бит в /tmp |
+| `06-umask.sh` | раздел 2.7 | umask 022/077 |
 | `08-chattr-immutable.sh` | раздел 5.2 | `+i` на PAM-конфигах (с восстановлением) |
 | `09-chattr-append.sh` | раздел 5.2 | `+a` на auth.log |
 | `10-chattr-dir.sh` | раздел 5.2 | `a`/`i` на каталоге |
