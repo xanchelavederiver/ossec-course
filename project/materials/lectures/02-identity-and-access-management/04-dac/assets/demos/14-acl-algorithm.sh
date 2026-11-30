@@ -62,6 +62,8 @@ as "$JOHNNY" "cd $D && ./8.sh"
 echo; echo '===== 7. O_RDWR требует rw в одной записи ====='
 as "$U1" 'cd demo14 && grep -n O_RDWR file_reader.c && gcc -o file_reader file_reader.c'
 as "$JOHNNY" "cd $D && ./file_reader 8.sh"
+as "$JOHNNY" "cd $D && cat 8.sh"
+as "$JOHNNY" "cd $D && ./8.sh"   # r и x проверяются в разных операциях
 as "$U1" "cd demo14 && setfacl -m g:$U2:rw- 8.sh"
 as "$JOHNNY" "cd $D && ./file_reader 8.sh"
 as "$U1" "cd demo14 && setfacl -m g:$U2:r 8.sh"

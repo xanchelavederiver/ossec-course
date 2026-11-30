@@ -3047,7 +3047,7 @@ layout: section
 # 6. Списки контроля доступа
 
 <SectionTOC prefix="6" :current="1" :items="[
-  'Организация списков',
+  'Организация списков контроля доступа',
   'Алгоритм проверки прав',
   'Маска ACL_MASK',
   'Наследование списков',
@@ -3065,7 +3065,18 @@ layout: section
 пользователю или группе (<Man p="acl(5)" />; утилиты <Man p="setfacl(1)" />, <Man p="getfacl(1)" />).
 </div>
 
-<div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
+<div class="grid grid-cols-[1fr_1.25fr] gap-4 mt-2 items-center">
+<div class="text-xs">
+
+Каждая запись (ACL entry) состоит из трёх частей:
+
+1. **тип тега** – определяет (прямо или косвенно) тип субъекта и область применимости правила:
+пользователь, группа, маска, остальные пользователи;
+2. **тег-квалификатор** – идентифицирует пользователя или группу по имени или числовому ID
+(необязательная часть, присутствует только для записей с явно заданным пользователем или группой – `ACL_USER` и `ACL_GROUP`);
+3. **права доступа** – триплет прав `rwx`, назначаемых субъекту(-ам) доступа, обозначенным тегом.
+
+</div>
 <div>
 
 <div class="t-table text-xs">
@@ -3084,24 +3095,6 @@ layout: section
 </div>
 
 </div>
-<div class="text-xs">
-
-Каждая запись (ACL entry) состоит из трёх частей:
-
-1. **тип тега** – определяет (прямо или косвенно) тип субъекта и область применимости правила: 
-пользователь, группа, маска, остальные пользователи;
-2. **тег-квалификатор** – идентифицирует пользователя или группу по имени или числовому ID 
-(необязательная часть, присутствует только для записей с явно заданным пользователем или группой – `ACL_USER` и `ACL_GROUP`);
-3. **права доступа** – триплет прав `rwx`, назначаемых субъекту(-ам) доступа, обозначенным тегом.
-
-</div>
-</div>
-
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-В текстовой форме запись представляется в виде строки 
-<code>тег:[квалификатор]:права</code>; длинная форма – по записи на
-строку, краткая – записи через запятую. Эти формы используют
-<Man p="getfacl(1)" /> и <Man p="setfacl(1)" />.
 </div>
 
 <Refs ids="man-acl kerrisk-tlpi man-setfacl" />
@@ -3154,6 +3147,62 @@ ACL_USER/ACL_GROUP добавляют выразительность, котор
 минимального и расширенного списков важно и для хранения: минимальный – это
 просто i_mode, расширенный добавляет xattr system.posix_acl_access. Прямо
 отсюда – демонстрация.
+-->
+
+---
+
+# Текстовый формат: тег:\[квалификатор\]:права
+
+<div class="text-sm">
+
+Текстовое представление записей используют <Man p="getfacl(1)" />, <Man p="setfacl(1)" />
+и некоторые библиотечные функции. В обеих формах
+части записи разделяются двоеточиями:
+</div>
+
+<div class="grid grid-cols-[1fr_1.15fr] gap-4 mt-3 items-start">
+<div class="text-xs">
+
+<CodeSnippet code="tag-type:[tag-qualifier]:permissions" lang="text" title="Структура записи" :numbers="false" fontSize="0.55rem" />
+
+<div class="mt-3 space-y-2">
+<div><code>tag-type</code> – <code>user</code>/<code>u</code>, <code>group</code>/<code>g</code>, <code>mask</code>/<code>m</code> или <code>other</code>/<code>o</code>;</div>
+<div><code>tag-qualifier</code> – имя или числовой ID пользователя либо группы; для записей без явно заданного субъекта поле остаётся пустым;</div>
+<div><code>permissions</code> – последовательность символов <code>r</code>, <code>w</code>, <code>x</code> и <code>-</code>; указываются только выдаваемые права.</div>
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
+<b>Длинная форма</b> содержит по одной записи на строку и допускает
+комментарии от <code>#</code> до конца строки. В <b>краткой форме</b>
+записи перечисляются через запятую.
+</div>
+
+</div>
+<div>
+
+<CodeSnippet code="user::rwx
+user:alice:r-x
+user:bob:--x
+group::r-x
+group:qa:r--
+group:dev:rwx
+mask::r-x
+other::r--" lang="text" title="Длинная форма · getfacl" :numbers="false" fontSize="0.5rem" />
+
+<CodeSnippet code="u::rwx,u:alice:r-x,u:bob:--x,g::r-x,g:qa:r--,g:dev:rwx,m::r-x,o::r--" lang="text" title="Краткая форма · setfacl -m" :numbers="false" fontSize="0.43rem" class="mt-3" />
+
+</div>
+</div>
+
+<Refs ids="man-acl kerrisk-tlpi man-setfacl" />
+
+<!--
+Длинная и краткая текстовые формы различаются только разделением записей:
+переводами строк либо запятыми. Состав записи одинаков. Пустой квалификатор
+в user::, group::, mask:: и other:: не означает пропущенное обязательное
+значение: для этих типов тега идентификатор не нужен. В длинной форме
+допустимы комментарии, начинающиеся с #. В permissions не обязательно
+перечислять отсутствующие права: например, r эквивалентно r--.
 -->
 
 ---
@@ -3211,7 +3260,7 @@ layout: section
 # 6. Списки контроля доступа
 
 <SectionTOC prefix="6" :current="2" :items="[
-  'Организация списков',
+  'Организация списков контроля доступа',
   'Алгоритм проверки прав',
   'Маска ACL_MASK',
   'Наследование списков',
@@ -3221,6 +3270,12 @@ layout: section
 ---
 
 # Алгоритм проверки: от владельца к остальным
+
+<div class="text-sm">
+
+Порядок проверки приведён по <a href="https://man7.org/tlpi/">Керриску, раздел 17.2</a>
+и <Man p="acl(5)" />.
+</div>
 
 <div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -3232,9 +3287,11 @@ layout: section
    `ACL_USER ∧ ACL_MASK`, проверка **завершается**.
 4. **Группа файла** содержится в списке групп процесса → действует
    `ACL_GROUP_OBJ` `∧ ACL_MASK`, проверка **завершается**.
-5. Квалификатор какой-либо записи **`ACL_GROUP`** содержится в списке групп
-   процесса → действует `ACL_GROUP ∧ ACL_MASK`, проверка **завершается**.
-6. Иначе – действуют права записи `ACL_OTHER`.
+5. Записи **`ACL_GROUP`** для групп процесса перебираются, пока одна из них
+   не даст все запрошенные права (`ACL_GROUP ∧ ACL_MASK`); если ни одна не
+   даёт их, доступ **запрещается**.
+6. Если процесс не относится ни к группе файла, ни к именованным группам –
+   действуют права записи `ACL_OTHER`.
 
 </div>
 <div>
@@ -3247,9 +3304,9 @@ layout: section
 
 <div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 Шаги проверяются по порядку, и первое <b>подходящее по субъекту</b>
-правило решает исход – как и в классической модели. Единственное
-отступление: внутри шага 5 перебираются <b>все</b> подходящие записи
-<code>ACL_GROUP</code>, пока одна из них не даст запрошенные права.
+правило решает исход – как и в классической модели. Исключение составляет
+шаг 5: записи <code>ACL_GROUP</code> перебираются, пока одна из групп
+процесса не даст все запрошенные права; права разных записей не суммируются.
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
@@ -3475,10 +3532,11 @@ group:bob:rwx открывает его участникам группы bob; �
 </div>
 <div>
 
-<TerminalCapture src="captures/14-acl-algorithm.txt" section="7" title="bob@srv · O_RDWR требует rw в одной записи" fontSize="0.43rem" lines="1-17">
-  <TCallout :line="2" :col="27" :span="6" :n="5" />
-  <TCallout :line="5" :col="1" :span="44" :n="6" />
-  <TCallout :line="12" :col="1" :span="15" :n="7" />
+<TerminalCapture src="captures/14-acl-algorithm.txt" section="7" title="bob@srv · O_RDWR требует rw в одной записи" fontSize="0.4rem" lines="4-18,22,27-35">
+  <TCallout :line="1" :col="1" :rows="2" :span="44" :n="5" />
+  <TCallout :line="4" :col="1" :span="25" :n="6" />
+  <TCallout :line="10" :col="1" :span="23" :n="6" />
+  <TCallout :line="16" :col="1" :span="15" :n="7" />
   <TCallout :line="17" :col="1" :span="35" :n="8" />
 </TerminalCapture>
 
@@ -3487,10 +3545,11 @@ group:bob:rwx открывает его участникам группы bob; �
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <span class="co-ball">1</span> <code>johnny</code> состоит в трёх группах&ensp;
-<span class="co-ball">2</span> каждой группе выдан один бит досутпа&ensp;
+<span class="co-ball">2</span> каждой группе выдан один бит доступа&ensp;
 <span class="co-ball">3</span><span class="co-ball">4</span> <code>johnny</code> и читает (<code>r</code> от <code>alice</code>), и исполняет (<code>x</code> от <code>dave</code>) файл – <b>в разных операциях</b>&ensp;
-<span class="co-ball">5</span><span class="co-ball">6</span> но открытие в режиме <code>O_RDWR</code> отклонено: ни одна запись не даёт <code>rw</code> <b>одновременно</b>&ensp;
-<span class="co-ball">7</span><span class="co-ball">8</span> после изменения правила на <code>g:alice:rw-</code> открытие успешно
+<span class="co-ball">5</span> но открытие в режиме <code>O_RDWR</code> отклонено: ни одна запись не даёт <code>rw</code> <b>одновременно</b>&ensp;
+<span class="co-ball">6</span> при этом <code>8.sh</code> читается и <b>исполняется</b> – несмотря на то, что это скрипт!&ensp;
+<span class="co-ball">7</span><span class="co-ball">8</span> после изменения <code>g:alice:rw-</code> открытие в режиме <code>O_RDWR</code> успешно
 </div>
 
 <SrcRef>
@@ -3504,8 +3563,12 @@ group:bob:rwx открывает его участникам группы bob; �
 ACL_GROUP для групп процесса – поэтому johnny в разных операциях пользуется
 разными записями: чтение по alice, исполнение по dave, запись по carol. Но
 в рамках одной проверки права не объединяются: open(O_RDWR) требует r и w
-в одной записи – отказ, пока какая-нибудь запись не даст оба бита.
+в одной записи – отказ, пока какая-нибудь запись не даст оба бита. После
+этого отказа cat и ./8.sh повторно показывают, что чтение и запуск скрипта
+доступны; причина успешного запуска раскрывается на следующем слайде.
 file_reader – программа из assets/src, открывающая аргумент с O_RDWR.
+После setfacl g:alice:rw- последний запуск file_reader успешно открывает файл
+и выводит его содержимое, подтверждая, что одно правило теперь даёт оба бита.
 -->
 
 ---
@@ -3521,24 +3584,13 @@ file_reader – программа из assets/src, открывающая ар�
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-```c
-/* bash: выполнение команды ./8.sh */
-int shell_execve (char *command, char **args, char **env)
-{
-  ...
-  execve (command, args, env);     /* 1 */
-  ...
-```
+<CodeSnippet src="snippets/bash-shell-execve.c" title="bash/execute_cmd.c · shell_execve()" tag="bash" fontSize="0.39rem">
+  <TCallout :line="9" :col="3" :span="28" :n="1" />
+</CodeSnippet>
 
-```c
-/* ядро обработало шебанг и запустило
-   /bin/bash 8.sh; bash читает скрипт: */
-static int open_shell_script (char *script_name)
-{
-  ...
-  fd = open (filename, O_RDONLY);  /* 2 */
-  ...
-```
+<CodeSnippet src="snippets/bash-open-shell-script.c" title="bash/shell.c · open_shell_script()" tag="bash" fontSize="0.39rem" class="mt-3">
+  <TCallout :line="5" :col="3" :span="31" :n="2" />
+</CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
 <a href="https://github.com/bminor/bash/blob/master/execute_cmd.c#L6126">bash/execute_cmd.c#L6126</a> ·
@@ -3585,7 +3637,7 @@ layout: section
 # 6. Списки контроля доступа
 
 <SectionTOC prefix="6" :current="3" :items="[
-  'Организация списков',
+  'Организация списков контроля доступа',
   'Алгоритм проверки прав',
   'Маска ACL_MASK',
   'Наследование списков',
@@ -3594,96 +3646,198 @@ layout: section
 
 ---
 
-# Назначение маски: chmod не знает про ACL
+# Без `ACL_MASK` команда `chmod 0700` разрушает список
 
-<div>
+<div class="text-sm">
 
-Программы, не знающие про ACL, управляют правами через `chmod(0700)` –
-«закрыть всё, кроме владельца». Без маски согласовать их с ACL нельзя:
+Программа, не работающая с ACL, понимает `chmod("file", 0700)` как требование
+«закрыть файл всем, кроме владельца». Для расширенного списка изменения трёх
+обычных триплетов недостаточно:
 </div>
 
-<div class="grid grid-cols-[1fr_1fr] gap-4 mt-2 text-xs items-start">
+<div class="grid grid-cols-3 gap-3 mt-3 items-start">
 <div>
-
-**Попытка без маски.** Чтобы `chmod 0700` действительно закрыл файл,
-пришлось бы обнулить именованные записи:
-
-```
-user::rwx         # было: r-x
-user:alice:---    # было: r-x  ← потеряно
-group::---        # было: r-x
-group:dev:---     # было: r-x  ← потеряно
-other::---        # было: --x
-```
-
-Обратный `chmod 0551` восстановит триплеты, но права `alice` и `dev`
-**утрачены безвозвратно**.
-
+<div class="text-xs font-bold mb-1">Исходный ACL</div>
+<CodeSnippet code="user::r-x
+user:alice:r-x
+group::r-x
+group:dev:r-x
+other::--x" lang="text" title="file · до chmod" :numbers="false" fontSize="0.5rem" />
 </div>
 <div>
-
-**С маской.** <Man p="chmod(1)" /> меняет только `ACL_MASK`; именованные записи
-сохраняются, меняются их *эффективные* права:
-
-```
-user::rwx
-user:alice:r-x   #effective:---
-group::r-x       #effective:---
-group:dev:r-x    #effective:---
-mask::---        ← сюда лёг второй триплет
-other::---
-```
-
-Обратный `chmod 0551` восстанавливает <code>mask::r-x</code> – список
-вернулся к исходной семантике.
-
+<div class="text-xs font-bold mb-1">После <code>chmod 0700</code></div>
+<CodeSnippet code="user::rwx
+user:alice:---
+group::---
+group:dev:---
+other::---" lang="text" title="Доступ закрыт" :numbers="false" fontSize="0.5rem" />
+</div>
+<div>
+<div class="text-xs font-bold mb-1">После обратного <code>chmod 0551</code></div>
+<CodeSnippet code="user::r-x
+user:alice:---
+group::r-x
+group:dev:---
+other::--x" lang="text" title="Именованные записи утрачены" :numbers="false" fontSize="0.5rem" />
 </div>
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Назначение <code>ACL_MASK</code> – <b>совместимость</b>: традиционные
-операции с триплетами остаются осмысленными для файлов с расширенными
-списками, при этом сами списки не разрушаются.
+<div class="mt-4 p-3 border-l-4 border-red-500 bg-red-500/10 text-xs">
+Пока именованные записи <code>alice</code> и <code>dev</code> сохраняют
+<code>r-x</code>, доступ остаётся открытым. Чтобы выполнить семантику
+<code>chmod 0700</code> без маски, их приходится обнулить; последующий
+<code>chmod 0551</code> восстанавливает триплеты, но <b>не восстанавливает
+исходные права именованных субъектов</b>.
 </div>
 
 <Refs ids="kerrisk-tlpi man-acl" />
 
 <!--
-Мотивирующий пример Керриска: старая программа делает chmod 0700, затем
-«восстанавливает» chmod 0551. Без маски единственный способ выполнить
-семантику «закрыть всё» – обнулить именованные записи, и восстановить их
-нечем. С маской второй триплет отображается на ACL_MASK: именованные записи
-не трогаются, только маскируются; обратный chmod возвращает исходное
-состояние. Маска – мост совместимости между двумя моделями.
+Мотивирующий пример Керриска, раздел 17.1. Сначала показать, что изменения
+только ACL_USER_OBJ, ACL_GROUP_OBJ и ACL_OTHER недостаточно: alice и dev
+сохранят доступ. Поэтому гипотетическая реализация chmod без ACL_MASK должна
+обнулить и именованные записи. Это решает непосредственную задачу, но стирает
+информацию. Обратный chmod 0551 восстанавливает режим 0551, однако не знает,
+какие права были у alice и dev, поэтому исходный ACL утрачен безвозвратно.
+-->
+
+---
+
+# `ACL_MASK` сохраняет именованные записи при `chmod`
+
+<div class="text-sm">
+
+При наличии маски второй триплет <code>chmod()</code> изменяет
+<code>ACL_MASK</code>, а не сами записи класса группы. Их эффективные права
+определяются как <code>permissions ∧ ACL_MASK</code>:
+</div>
+
+<div class="grid grid-cols-3 gap-3 mt-3 items-start">
+<div>
+<div class="text-xs font-bold mb-1">Исходный ACL</div>
+<CodeSnippet code="user::r-x
+user:alice:r-x
+group::r-x
+group:dev:r-x
+mask::r-x
+other::--x" lang="text" title="file · до chmod" :numbers="false" fontSize="0.43rem" />
+</div>
+<div>
+<div class="text-xs font-bold mb-1">После <code>chmod 0700</code></div>
+<CodeSnippet code="user::rwx
+user:alice:r-x  #effective:---
+group::r-x      #effective:---
+group:dev:r-x   #effective:---
+mask::---
+other::---" lang="text" title="Доступ закрыт маской" :numbers="false" fontSize="0.43rem" />
+</div>
+<div>
+<div class="text-xs font-bold mb-1">После обратного <code>chmod 0551</code></div>
+<CodeSnippet code="user::r-x
+user:alice:r-x
+group::r-x
+group:dev:r-x
+mask::r-x
+other::--x" lang="text" title="Исходный ACL восстановлен" :numbers="false" fontSize="0.43rem" />
+</div>
+</div>
+
+<div class="mt-4 p-3 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+После <code>chmod 0700</code> реальный доступ остаётся только у владельца,
+однако разрешения в записях <code>ACL_USER</code>, <code>ACL_GROUP_OBJ</code>
+и <code>ACL_GROUP</code> <b>сохранены</b>. Возврат маски <code>r-x</code>
+восстанавливает исходную семантику списка.
+</div>
+
+<Refs ids="kerrisk-tlpi man-acl" />
+
+<!--
+Решение той же задачи с ACL_MASK. При chmod 0700 изменяются владелец и other,
+а второй триплет записывается в mask::---. Записи класса группы остаются r-x,
+но их эффективные права пусты. Поэтому файл действительно закрыт для всех,
+кроме владельца, а информация об исходных разрешениях не потеряна. chmod 0551
+возвращает mask::r-x, и список восстанавливается полностью. Маска обеспечивает
+совместимость традиционного chmod с расширенным ACL.
+-->
+
+---
+
+# Обратная совместимость не означает эквивалентность моделей
+
+<div class="text-sm">
+
+Маска отражает изменения <code>chmod()</code> в ACL, но <b>обратное неверно</b>:
+значение второго триплета в классическом представлении может не совпадать с
+фактическими правами группы владельцев.
+</div>
+
+<div class="grid grid-cols-3 gap-3 mt-3 items-start">
+<div>
+<div class="text-xs font-bold mb-1">Исходный ACL</div>
+<CodeSnippet code="user::rw-
+group::---
+mask::---
+other::r--" lang="text" title="file · до chmod" :numbers="false" fontSize="0.48rem" />
+</div>
+<div>
+<div class="text-xs font-bold mb-1">После <code>chmod g+rw file</code></div>
+<CodeSnippet code="user::rw-
+group::---
+mask::rw-
+other::r--" lang="text" title="Изменилась только маска" :numbers="false" fontSize="0.48rem" />
+</div>
+<div>
+<div class="text-xs font-bold mb-1">Классическое представление</div>
+<CodeSnippet code="$ chmod g+rw file
+$ ls -l file
+-rw-rw-r--+ 1 user user 0 Dec 31 23:59 file" lang="text" title="ls показывает маску" :numbers="false" fontSize="0.4rem" />
+</div>
+</div>
+
+<div class="mt-4 p-3 border-l-4 border-red-500 bg-red-500/10 text-xs">
+Вывод <code>ls</code> показывает <code>rw</code> во втором триплете, поскольку
+возвращает <b>маску</b>. Однако запись <code>group::---</code> не изменилась и
+по-прежнему запрещает доступ группе владельцев. Полную картину даёт
+<Man p="getfacl(1)" />, а не классический режим файла.
+</div>
+
+<Refs ids="kerrisk-tlpi man-acl" />
+
+<!--
+Предел совместимости по Керриску, раздел 17.4. chmod g+rw меняет только маску,
+поэтому ls показывает rw для «группы». Реальная запись ACL_GROUP_OBJ остаётся
+--- и запрещает доступ. Следовательно, ACL_MASK позволяет отразить традиционные
+операции в ACL, но не делает классическое представление полной заменой ACL:
+для файлов с расширенным списком необходимо использовать getfacl.
 -->
 
 ---
 
 # Поведение ACL_MASK: три правила
 
-<div>
+<div class="text-xs leading-relaxed">
 
 При наличии маски записи `ACL_USER`, `ACL_GROUP_OBJ` и `ACL_GROUP` образуют
 **класс группы**, и:
 </div>
 
 <div class="grid grid-cols-3 gap-3 mt-2">
-<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs leading-relaxed">
 <b>1.</b> <Man p="chmod(1)" /> со вторым триплетом изменяет
 <b>маску</b>, а не <code>ACL_GROUP_OBJ</code>
 </div>
-<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs leading-relaxed">
 <b>2.</b> <code>stat()</code> и <code>ls -l</code> показывают на месте
 второго триплета <b>маску</b>
 </div>
-<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs leading-relaxed">
 <b>3.</b> эффективные права класса группы = права записи
 <code>∧</code> маска; <Man p="getfacl(1)" /> печатает их как
 <code>#effective:</code>
 </div>
 </div>
 
-<div class="mt-3 p-3 border-l-4 border-red-500 bg-red-500/10">
+<div class="mt-2 p-2 border-l-4 border-red-500 bg-red-500/10 text-xs leading-relaxed">
 <b>Обратное не выполняется.</b> После <code>chmod g+rw</code> вывод
 <code>ls</code> покажет <code>rw</code> у «группы», однако реальная запись
 <code>group::---</code> останется запрещающей: вывод <code>ls</code> для
@@ -3691,11 +3845,15 @@ other::---
 картину даёт только <code>getfacl</code>.
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs leading-relaxed">
 Маска пересчитывается автоматически при <code>setfacl -m</code>
 (объединение прав класса группы), поэтому после изменения записей стоит
 проверять её значение: автоматический пересчёт может «открыть» маску шире,
 чем ожидалось.
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs leading-relaxed">
+<b>Класс группы</b> – объединение именованных пользователей и групп с группой владельцев файла можно рассматривать как своего рода расширенную группу владельцев: эти правила указываются для конкретных, идентифицируемых пользователей, остальные пользователи (кроме владельца файла) явно не указываются и попадают под правило <code>ACL_OTHER</code>.
 </div>
 
 <Refs ids="kerrisk-tlpi man-acl man-setfacl" />
@@ -3707,39 +3865,52 @@ other::---
 запрещена записью group::---, а ls показывает маску rw) – диагностировать
 файлы с плюсом в ls нужно через getfacl. Янтарное замечание – практика:
 setfacl пересчитывает маску как ИЛИ прав класса группы, расширяя её.
+Завершающая синяя рамка объясняет термин «класс группы»: именованные
+пользователи и группы вместе с группой владельцев образуют расширенную
+группу идентифицируемых субъектов; все остальные, кроме владельца файла,
+попадают под ACL_OTHER.
 -->
 
 ---
 
 # Демо 14: chmod и маска
 
-<div class="grid grid-cols-2 gap-4 mt-2 items-start">
+<div class="grid grid-cols-[0.92fr_1.08fr_0.92fr] gap-3 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/15-acl-mask.txt" section="2" title="bob@srv · chmod на расширенном списке" fontSize="0.47rem">
-  <TCallout :line="8" :col="1" :span="9" :n="1" />
-  <TCallout :line="12" :col="1" :span="17" :n="2" />
-  <TCallout :line="17" :col="1" :span="30" :n="3" />
-  <TCallout :line="19" :col="1" :span="9" :n="4" />
-</TerminalCapture>
-
-</div>
-<div>
-
-<TerminalCapture src="captures/15-acl-mask.txt" section="3" title="bob@srv · маска в выводе ls" fontSize="0.47rem" padBottom="0.4em">
-  <TCallout :line="13" :col="1" :span="28" :n="5" />
-  <TCallout :line="15" :col="5" :span="3" :n="6" />
+<TerminalCapture src="captures/15-acl-mask.txt" section="1" title="bob@srv · минимальный ACL" fontSize="0.4rem">
+  <TCallout :line="15" :col="1" :span="10" :n="1" />
 </TerminalCapture>
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<div class="space-y-1">
-<div><span class="co-ball">1</span> у списка появилась маска <code>rwx</code></div>
-<div><span class="co-ball">2</span> <code>chmod 0333</code> на файле с ACL…</div>
-<div><span class="co-ball">3</span> …записи сохранены, но маскированы (<code>#effective</code>)</div>
-<div><span class="co-ball">4</span> второй триплет <Man p="chmod(1)" /> записан в <b>маску</b></div>
-<div><span class="co-ball">5</span> явная смена маски <code>setfacl -m mask::--x</code>…</div>
-<div><span class="co-ball">6</span> …отражается во втором «триплете» вывода <code>ls</code>: <code>-rw---xr--+</code></div>
+<span class="co-ball">1</span> в минимальном списке маски нет:
+<code>chmod 0770</code> изменяет саму запись <code>ACL_GROUP_OBJ</code> на <code>rwx</code>
 </div>
+
+</div>
+<div>
+
+<TerminalCapture src="captures/15-acl-mask.txt" section="2" title="bob@srv · расширенный ACL" fontSize="0.4rem">
+  <TCallout :line="12" :col="1" :span="17" :n="2" />
+  <TCallout :line="17" :col="1" :rows="3" :span="30" :n="3" />
+</TerminalCapture>
+
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<span class="co-ball">2</span> <code>chmod 0333</code> применяется к расширенному списку&ensp;
+<span class="co-ball">3</span> записи сохранены, а второй триплет записан в <code>mask::-wx</code>; <code>#effective</code> показывает результат маскирования
+</div>
+
+</div>
+<div>
+
+<TerminalCapture src="captures/15-acl-mask.txt" section="3" title="bob@srv · явная смена маски" fontSize="0.4rem" padBottom="0.4em">
+  <TCallout :line="13" :col="1" :span="28" :n="4" />
+  <TCallout :line="15" :col="5" :span="3" :n="4" />
+</TerminalCapture>
+
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<span class="co-ball">4</span> <code>setfacl -m mask::--x</code> меняет маску,
+и именно она появляется во втором триплете <code>ls</code>: <code>-rw---xr--+</code>
 </div>
 
 </div>
@@ -3752,11 +3923,14 @@ setfacl пересчитывает маску как ИЛИ прав класс�
 <Refs ids="man-setfacl man-acl" />
 
 <!--
-Оба направления связи chmod ↔ маска: chmod 0333 не разрушил записи
-(сохранились с #effective), его второй триплет лёг в маску; и наоборот,
-setfacl -m mask::--x немедленно виден в ls как «права группы». На
-минимальном списке (секция 1 транскрипта) chmod по-прежнему меняет сам
-ACL_GROUP_OBJ – маски там нет.
+Три эксперимента подтверждают правила маски. На минимальном списке chmod 0770
+изменяет непосредственно ACL_GROUP_OBJ, поскольку маски нет. После добавления
+именованного пользователя список становится расширенным: chmod 0333 сохраняет
+сами записи, записывает второй триплет в mask::-wx, а getfacl показывает
+эффективные права после маскирования. Наконец, обратное направление: явная
+установка mask::--x немедленно отражается во втором триплете вывода ls. Таким
+образом, chmod и stat/ls работают с ACL_GROUP_OBJ только при отсутствии маски,
+а при её наличии – с ACL_MASK.
 -->
 
 ---
@@ -3766,7 +3940,7 @@ layout: section
 # 6. Списки контроля доступа
 
 <SectionTOC prefix="6" :current="4" :items="[
-  'Организация списков',
+  'Организация списков контроля доступа',
   'Алгоритм проверки прав',
   'Маска ACL_MASK',
   'Наследование списков',
@@ -3784,9 +3958,9 @@ layout: section
 </div>
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
-<div>
+<div class="text-xs">
 
-При создании объекта с запрошенным режимом `mode`:
+<p class="mt-0">При создании объекта с запрошенным режимом <code>mode</code>:</p>
 
 1. записи default-списка **копируются** в обычный список нового объекта;
 2. <Man p="umask(2)" /> **не участвует** в процессе формирования триплетов правил;
@@ -3799,9 +3973,9 @@ layout: section
    иерархия продолжается.
 
 </div>
-<div>
+<div class="mt-6">
 
-<TerminalCapture src="captures/16-acl-default.txt" section="1" title="bob@srv · setfacl -d" fontSize="0.5rem" padBottom="0.4em">
+<TerminalCapture src="captures/16-acl-default.txt" section="1" title="bob@srv · setfacl -d" fontSize="0.42rem" padBottom="0.4em">
   <TCallout :line="2" :col="11" :span="2" :n="1" />
   <TCallout :line="8" :col="1" :rows="3" :span="18" :n="2" />
 </TerminalCapture>
@@ -3951,7 +4125,7 @@ layout: section
 # 6. Списки контроля доступа
 
 <SectionTOC prefix="6" :current="5" :items="[
-  'Организация списков',
+  'Организация списков контроля доступа',
   'Алгоритм проверки прав',
   'Маска ACL_MASK',
   'Наследование списков',

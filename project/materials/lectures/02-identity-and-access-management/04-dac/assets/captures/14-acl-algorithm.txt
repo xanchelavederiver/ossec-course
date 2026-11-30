@@ -189,6 +189,16 @@ $ gcc -o file_reader file_reader.c
 $ sudo -u johnny ./file_reader 8.sh
 Error opening file '8.sh': Permission denied
 
+$ sudo -u johnny cat 8.sh
+#!/bin/bash
+
+echo "Hello"
+echo "World!"
+
+$ sudo -u johnny ./8.sh
+Hello
+World!
+
 $ setfacl -m g:alice:rw- 8.sh
 $ getfacl --omit-header 8.sh
 user::---
