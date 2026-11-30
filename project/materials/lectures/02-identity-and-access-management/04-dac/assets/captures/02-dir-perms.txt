@@ -59,3 +59,22 @@ $ mv f3/1.txt f3/1-moved.txt
 $ rm f3/1-moved.txt
 $ ls f3/
 1-copy.txt  2.txt
+
+
+===== Относительный путь начинается с текущего каталога =====
+
+$ mkdir -p restricted/f4
+$ echo "Hello" > restricted/f4/file.txt
+$ chmod 0700 restricted
+$ cd restricted/f4
+$ ls -ld . ..
+drwxr-xr-x 2 bob bob 4096 Nov 17 19:02 .
+drwx------ 2 bob bob 4096 Nov 17 19:02 ..
+$ cat ./file.txt
+Hello
+$ cat /home/bob/restricted/f4/file.txt
+Hello
+$ sudo -u alice cat /home/bob/restricted/f4/file.txt
+cat: /home/bob/restricted/f4/file.txt: Permission denied
+$ sudo -u alice cat ./file.txt
+Hello

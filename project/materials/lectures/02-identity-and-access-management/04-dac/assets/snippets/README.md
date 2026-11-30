@@ -21,7 +21,7 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | `types-uid-gid.h` | `include/linux/types.h` | 24, 37–38 |
 | `posix-uid-gid.h` | `include/uapi/asm-generic/posix_types.h` | 48–51 |
 | `stat-mode.h` | `include/uapi/linux/stat.h` | 9–43 |
-| `namei-generic_permission.c` | `fs/namei.c` | 464–486 |
+| `namei-generic_permission.c` | `fs/namei.c` | 464–507 |
 | `namei-acl_permission_check.c` | `fs/namei.c` | 381–440 |
 | `namei-may_delete.c` | `fs/namei.c` | 3255–3296 |
 | `namei-vfs_create.c` | `fs/namei.c` | 3477–3497 |
