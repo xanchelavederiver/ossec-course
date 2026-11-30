@@ -646,10 +646,10 @@ argv[0]; переименованная копия отвечает «unknown pr
 <div>
 
 <TerminalCapture src="captures/02-dir-perms.txt" section="4" title="bob@srv · cwd=/home/bob/restricted/f4" fontSize="0.43rem">
-  <TCallout :line="3" :col="1" :rows="5" :span="45" :n="1" />
-  <TCallout :line="8" :col="1" :rows="4" :span="40" :n="2" />
-  <TCallout :line="12" :col="1" :rows="2" :span="55" :n="3" />
-  <TCallout :line="14" :col="1" :rows="2" :span="38" :n="4" />
+  <TCallout :line="3" :col="1" :rows="5" :span="41" :n="1" />
+  <TCallout :line="8" :col="1" :rows="4" :span="38" :n="2" />
+  <TCallout :line="12" :col="1" :rows="2" :span="56" :n="3" />
+  <TCallout :line="14" :col="1" :rows="2" :span="30" :n="4" />
 </TerminalCapture>
 
 </div>
@@ -1882,8 +1882,7 @@ layout: section
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10">
 Типичные применения: защита конфигураций и журналов от изменения
-и удаления, управление форматом хранения (сжатие, COW), поведение
-после удаления.
+и удаления, управление форматом хранения (сжатие, COW).
 </div>
 
 </div>
@@ -1944,7 +1943,7 @@ C – те самые смежные задачи хранения. Наслед
 <div class="grid grid-cols-[1.15fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-Чтение и изменение – утилиты пакета `e2fsprogs` (<Man p="lsattr(1)" />, <Man p="chattr(1)" />):
+Чтение и изменение выполняется утилитами пакета `e2fsprogs` (<Man p="lsattr(1)" />, <Man p="chattr(1)" />):
 
 <TerminalCapture title="bob@srv · lsattr и chattr" content="$ lsattr file.conf&#10;--------------e------- file.conf&#10;$ sudo chattr +i file.conf    # установить&#10;$ sudo chattr -i file.conf    # снять&#10;$ sudo chattr =ae journal.log # задать ровно эти" />
 
@@ -1975,8 +1974,8 @@ C – те самые смежные задачи хранения. Наслед
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Снять <code>i</code>/<code>a</code> может любой процесс с
-<code>CAP_LINUX_IMMUTABLE</code> – по умолчанию им владеет root. Атрибуты
-защищают от <b>ошибок и небрежности</b>, а не от компрометации
+<code>CAP_LINUX_IMMUTABLE</code> – по умолчанию любой процесс, запущенный от root.
+Атрибуты защищают от <b>ошибок и небрежности</b>, а не от компрометации
 суперпользователя: это граница применимости механизма. 
 Атакующий с правами root иногда сам ставит <code>i</code> на свои файлы –
 <MitreAttack t="T1222.002" />.
@@ -1995,6 +1994,14 @@ CAP_LINUX_IMMUTABLE – по умолчанию у root. Отсюда честн
 защищает от случайной порчи и от «ленивого» злоумышленника, но не от
 полноценной компрометации root. Деталь про e/extents – чтобы вывод lsattr
 в демонстрациях не вызывал вопросов.
+Конкретный пример злонамеренного использования: вредоносное ПО Tengu,
+потомок Mirai, после установки своего исполняемого файла делает его
+неизменяемым командой chattr +i. Тем самым оно затрудняет удаление и
+перезапись импланта при очистке заражённого устройства; администратору
+сначала приходится снимать атрибут командой chattr -i. Это пример защиты
+самим атакующим уже развёрнутого файла, а не отмены атрибута на файле
+жертвы. Источник: Nozomi Networks, «Tengu: A Modernized Mirai That Doesn’t
+Want to Leave» (https://www.nozominetworks.com/blog/tengu-a-modernized-mirai-that-doesnt-want-to-leave).
 -->
 
 ---
@@ -2012,7 +2019,7 @@ layout: section
 
 ---
 
-# Демо 07: атрибут i – конфигурацию не изменит и root
+# Демо 07: атрибут i – защита конфигурации от изменений
 
 Защитим файлы `common-*` подсистемы PAM (лекция 3) от изменения:
 
@@ -2035,11 +2042,11 @@ layout: section
 </div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<span class="co-ball">1</span> в «чистой» системе установлен лишь формат-атрибут <code>e</code>&ensp;
-<span class="co-ball">2</span> root свободно дописывает строку в конфигурацию&ensp;
-<span class="co-ball">3</span> после <code>chattr +i</code> у файлов появился флаг <code>i</code>&ensp;
-<span class="co-ball">4</span> теперь запись, удаление и переименование <b>от root</b> завершаются отказом <code>Operation not permitted</code>; чтение и копирование работают
+<div class="mt-1 space-y-1.5 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div><span class="co-ball">1</span> в «чистой» системе установлен лишь формат-атрибут <code>e</code></div>
+<div><span class="co-ball">2</span> root свободно дописывает строку в конфигурацию</div>
+<div><span class="co-ball">3</span> после <code>chattr +i</code> у файлов появился флаг <code>i</code></div>
+<div><span class="co-ball">4</span> теперь запись, удаление и переименование <b>от root</b> завершаются отказом <code>Operation not permitted</code>; чтение и копирование работают</div>
 </div>
 
 <SrcRef>
@@ -2078,18 +2085,18 @@ layout: section
 
 <TerminalCapture src="captures/09-chattr-append.txt" section="3" title="root@srv · попытки изменить журнал" fontSize="0.44rem" padBottom="0.4em">
   <TCallout :line="2" :col="1" :rows="6" :span="89" :n="4" />
-  <TCallout :line="9" :col="1" :span="38" :n="5" />
+  <TCallout :line="9" :col="1" :span="36" :n="5" />
 </TerminalCapture>
 
 </div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<span class="co-ball">1</span> атрибут <code>a</code> установлен&ensp;
-<span class="co-ball">2</span> вход <code>bob</code> по ssh&ensp;
-<span class="co-ball">3</span> службы продолжают дописывать журнал – записи о входе появились&ensp;
-<span class="co-ball">4</span> удаление, переименование и усечение от root – <code>Operation not permitted</code>&ensp;
-<span class="co-ball">5</span> дописывание в конец (<code>&gt;&gt;</code>) разрешено всем, у кого есть право записи, – след <code>hehehe</code> тоже остаётся в журнале
+<div class="mt-1 space-y-1.5 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div><span class="co-ball">1</span> атрибут <code>a</code> установлен</div>
+<div><span class="co-ball">2</span> вход <code>bob</code> по ssh</div>
+<div><span class="co-ball">3</span> службы продолжают дописывать журнал – записи о входе и выходе появились</div>
+<div><span class="co-ball">4</span> удаление, переименование и усечение от root – <code>Operation not permitted</code></div>
+<div><span class="co-ball">5</span> дописывание в конец (<code>&gt;&gt;</code>) разрешено всем, у кого есть право записи, – строка <code>hehehe</code> тоже остаётся в журнале</div>
 </div>
 
 <SrcRef>
@@ -2193,7 +2200,7 @@ layout: section
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/11-secure-delete.txt" section="1" title="root@srv · ext2 на loop-устройстве" fontSize="0.45rem" lines="1-19">
+<TerminalCapture src="captures/11-secure-delete.txt" section="1" title="root@srv · ext2 на loop-устройстве" fontSize="0.45rem" lines="1-24">
   <TCallout :line="5" :col="8" :span="33" :n="1" />
   <TCallout :line="18" :col="27" :span="20" :n="2" />
 </TerminalCapture>
@@ -2242,7 +2249,7 @@ secure delete вообще заявлялся), debugfs находит номе�
 
 <TerminalCapture src="captures/11-secure-delete.txt" section="3" title="root@srv · chattr +s, rm и чтение блока" fontSize="0.52rem">
   <TCallout :line="3" :col="1" :span="1" :n="1" />
-  <TCallout :line="4" :col="1" :span="21" :n="2" />
+  <TCallout :line="4" :col="1" :rows="2" :span="21" :n="2" />
   <TCallout :line="8" :col="11" :rows="3" :span="39" :n="3" />
 </TerminalCapture>
 
@@ -2294,18 +2301,6 @@ secure delete вообще заявлялся), debugfs находит номе�
 <div class="grid grid-cols-2 gap-4 mt-3">
 <div>
 
-**Почему от идеи отказались:**
-
-- журналирование и дисковые кеши не позволяют гарантировать момент
-  и место физической записи;
-- надёжное стирание магнитных носителей требует многократной перезаписи
-  (метод Гутмана);
-- переназначение секторов (remapping) и wear-levelling SSD оставляют
-  копии данных вне достижимости ФС.
-
-</div>
-<div>
-
 <div class="p-3 border-l-4 border-teal-500 bg-teal-500/10">
 <b>Практические рекомендации:</b>
 <ul class="mt-1">
@@ -2314,6 +2309,21 @@ secure delete вообще заявлялся), debugfs находит номе�
 <li>полнодисковое шифрование (LUKS): уничтожение ключа обесценивает
 остаточные данные;</li>
 <li>для носителей с высокими требованиями – физическое уничтожение.</li>
+</ul>
+</div>
+
+</div>
+<div>
+
+<div class="p-3 border-l-4 border-red-500 bg-red-500/10">
+<b>Почему от идеи отказались:</b>
+<ul class="mt-1">
+<li>журналирование и дисковые кеши не позволяют гарантировать момент
+и место физической записи;</li>
+<li>надёжное стирание магнитных носителей требует многократной перезаписи
+(метод Гутмана);</li>
+<li>переназначение секторов (remapping) и wear-levelling SSD оставляют
+копии данных вне достижимости ФС.</li>
 </ul>
 </div>
 
@@ -2347,30 +2357,160 @@ layout: section
 
 ---
 
-# Изменение атрибутов: владелец, capabilities и метод ФС
+# Флаги атрибутов хранятся в поле `i_flags`
 
-<BlockFlow size="0.58rem" :blocks="[
-  { head: 'ioctl(fd, FS_IOC_SETFLAGS, …)', mono: true, fill: 'accent', sub: 'chattr' },
-  { head: 'do_vfs_ioctl()', mono: true, sub: 'выбор запроса' },
-  { head: 'ioctl_setflags()', mono: true, sub: 'file_kattr' },
-  { head: 'vfs_fileattr_set()', mono: true, fill: 'dark', sub: 'проверки VFS' },
-]" />
-
-<div class="grid grid-cols-[1.2fr_1fr] gap-3 mt-2 items-start">
+<div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/fileattr-vfs-set.c" title="fs/file_attr.c · vfs_fileattr_set()" tag="Linux v6.18" fontSize="0.38rem" maxHeight="305px">
-  <TCallout :line="11" :col="2" :span="50" :n="1" />
-  <TCallout :line="17" :col="3" :span="55" :n="2" />
-  <TCallout :line="20" :col="3" :span="57" :n="3" />
-  <TCallout :line="23" :col="3" :span="69" :n="4" />
+<CodeSnippet src="snippets/fs-fileattr-storage.h" title="include/linux/fs.h · хранение и чтение флагов" tag="Linux v6.18" fontSize="0.4rem">
+  <TCallout :line="6" :col="9" :span="32" :n="1" />
+  <TCallout :line="10" :col="1" :rows="2" :span="56" :n="2" />
+  <TCallout :line="14" :col="1" :rows="2" :span="64" :n="3" />
+</CodeSnippet>
+
+<CodeSnippet src="snippets/inode-set-flags.c" title="fs/inode.c · inode_set_flags()" tag="Linux v6.18" fontSize="0.42rem">
+  <TCallout :line="5" :col="9" :span="44" :n="4" />
+</CodeSnippet>
+
+<CodeSnippet src="snippets/bitops-set-mask-bits.h" title="include/linux/bitops.h · set_mask_bits()" tag="Linux v6.18" fontSize="0.34rem">
+  <TCallout :line="6" :col="1" :rows="4" :span="65" :n="5" />
 </CodeSnippet>
 
 </div>
 <div>
 
-<CodeSnippet src="snippets/fileattr-set-prepare.c" title="fs/file_attr.c · fileattr_set_prepare()" tag="Linux v6.18" fontSize="0.39rem">
-  <TCallout :line="11" :col="2" :span="77" :rows="3" :n="5" />
+<div class="text-xs mt-2 space-y-1.5">
+<div><span class="co-ball">1</span> VFS хранит внутренние флаги inode в битовом поле <code>i_flags</code></div>
+<div><span class="co-ball">2</span> <code>S_APPEND</code> и <code>S_IMMUTABLE</code> задаются элементами битового поля</div>
+<div><span class="co-ball">3</span> макросы <code>IS_APPEND()</code> и <code>IS_IMMUTABLE()</code> читают эти биты</div>
+<div><span class="co-ball">4</span> <code>set_mask_bits()</code> изменяет только биты,
+разрешённые маской; остальные флаги inode сохраняются.</div>
+<div><span class="co-ball">5</span> цикл <code>try_cmpxchg()</code> повторяет
+чтение–изменение–запись при конкурентном обновлении; макрос возвращает прежнее значение</div>
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+Пользовательские константы <code>FS_APPEND_FL</code>/<code>FS_IMMUTABLE_FL</code>
+и внутренние <code>S_APPEND</code>/<code>S_IMMUTABLE</code> принадлежат разным
+интерфейсам. Их преобразование и запись выполняет метод конкретной ФС.
+</div>
+
+</div>
+</div>
+
+<div class="text-xs opacity-70 mt-2">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L793">include/linux/fs.h#L793–798</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L2503">#L2503–2506</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L2552">#L2552–2554</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/inode.c#L2708">fs/inode.c#L2708–2714</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/bitops.h#L358">include/linux/bitops.h#L358–369</a>.
+</div>
+
+<Refs ids="linux-kernel man-ioctl" />
+
+<!--
+Сначала фиксируем представление: общий inode VFS содержит битовое поле
+i_flags. В нём внутренние биты S_APPEND и S_IMMUTABLE не тождественны
+пользовательским FS_APPEND_FL и FS_IMMUTABLE_FL, хотя обозначают ту же
+семантику. Макросы IS_APPEND и IS_IMMUTABLE только читают состояние.
+Общий помощник inode_set_flags атомарно заменяет выбранные маской биты через
+set_mask_bits. Сам макрос вычисляет (old & ~mask) | bits и использует
+try_cmpxchg: при конкурентном изменении значения цикл повторяется. Возвращаемое
+старое значение inode_set_flags не использует. Однако путь от ioctl не пишет
+i_flags напрямую: проверки VFS
+завершаются вызовом метода fileattr_set конкретной файловой системы, который
+преобразует флаги и обновляет как своё хранилище, так и представление VFS.
+-->
+
+---
+
+# `vfs_fileattr_get()`: чтение доп. атрибутов
+
+<div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
+<div>
+
+<CodeSnippet src="snippets/fileattr-vfs-get.c" title="fs/file_attr.c · vfs_fileattr_get()" tag="Linux v6.18" fontSize="0.44rem">
+  <TCallout :line="6" :col="9" :span="31" :n="1" />
+  <TCallout :line="9" :col="9" :span="48" :n="2" />
+  <TCallout :line="13" :col="9" :span="45" :n="3" />
+</CodeSnippet>
+
+<CodeSnippet src="snippets/fileattr-kattr.h" title="include/linux/fileattr.h · struct file_kattr" tag="Linux v6.18" fontSize="0.36rem">
+  <TCallout :line="2" :col="9" :span="69" :n="4" />
+  <TCallout :line="4" :col="9" :rows="5" :span="62" :n="5" />
+  <TCallout :line="10" :col="9" :rows="2" :span="22" :n="6" />
+</CodeSnippet>
+
+</div>
+<div class="text-xs">
+
+<div class="space-y-2">
+<div><span class="co-ball">1</span> без метода <code>fileattr_get</code> операция не поддерживается: <code>−ENOIOCTLCMD</code></div>
+<div><span class="co-ball">2</span> LSM-хук может запретить чтение атрибутов до обращения к методу файловой системы</div>
+<div><span class="co-ball">3</span> метод ФС заполняет единый контейнер <code>file_kattr</code></div>
+<div><span class="co-ball">4</span> <code>flags</code> – классические флаги <code>FS_*_FL</code> для <code>FS_IOC_GETFLAGS</code>/<code>FS_IOC_SETFLAGS</code></div>
+<div><span class="co-ball">5</span> <code>fsx_xflags</code> – флаги XFS; <code>fsx_extsize</code> и <code>fsx_cowextsize</code> – подсказки о размере экстентов; <code>fsx_nextents</code> – их число при чтении; <code>fsx_projid</code> – идентификатор проекта</div>
+<div><span class="co-ball">6</span> <code>flags_valid</code> и <code>fsx_valid</code> показывают, какая группа полей инициализирована</div>
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
+VFS не читает <code>i_flags</code> напрямую: он запрашивает актуальное
+состояние у файловой системы. Этот же вызов выполняется перед изменением
+атрибутов, чтобы сохранить поля, не заданные вызывающей стороной.
+</div>
+
+</div>
+</div>
+
+<div class="text-xs opacity-70 mt-2">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/file_attr.c#L81">fs/file_attr.c#L81–95</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fileattr.h#L43">include/linux/fileattr.h#L43–54</a>.
+</div>
+
+<Refs ids="linux-kernel man-ioctl" />
+
+<!--
+Чтение атрибутов обобщено интерфейсом file_kattr: он объединяет классические
+флаги ext и расширенные атрибуты XFS. Поле flags содержит FS_*_FL; fsx_xflags
+передаёт флаги XFS, fsx_extsize и fsx_cowextsize – подсказки о размере
+экстентов, fsx_nextents – число экстентов при чтении, fsx_projid – проектный
+идентификатор. Биты flags_valid и fsx_valid выбирают, какая группа полей
+действительна; vfs_fileattr_set использует их при слиянии со старым состоянием.
+vfs_fileattr_get сначала проверяет
+наличие метода ФС, затем вызывает security_inode_file_getattr и только после
+успеха LSM-хука обращается к inode->i_op->fileattr_get. Возврат ENOIOCTLCMD
+позволяет вызывающему коду распознать отсутствие реализации. На следующем
+слайде важно проследить повторное использование этого пути: vfs_fileattr_set
+получает старое состояние именно через vfs_fileattr_get и дополняет им поля,
+которые вызывающая сторона не задала.
+-->
+
+---
+
+# `vfs_fileattr_set`: изменение доп. атрибутов
+
+<BlockFlow size="0.52rem" :blocks="[
+  { head: 'ioctl(fd, FS_IOC_SETFLAGS, …)', mono: true, fill: 'accent', sub: 'chattr', flex: 2.1 },
+  { head: 'do_vfs_ioctl()', mono: true, sub: 'выбор запроса', flex: 1.1 },
+  { head: 'ioctl_setflags()', mono: true, sub: 'file_kattr', flex: 1.1 },
+  { head: 'vfs_fileattr_set()', mono: true, fill: 'dark', sub: 'проверки VFS', flex: 1.1 },
+]" />
+
+<div class="grid grid-cols-[1fr_1.05fr] gap-3 mt-2 items-start">
+<div>
+
+<CodeSnippet src="snippets/fileattr-vfs-set.c" title="fs/file_attr.c · vfs_fileattr_set()" tag="Linux v6.18" fontSize="0.38rem" collapse="18-27" maxHeight="245px">
+  <TCallout :line="11" :col="9" :span="42" :n="1" />
+  <TCallout :line="15" :col="9" :span="40" :n="2" />
+  <TCallout :line="31" :col="17" :span="46" :n="3" />
+  <TCallout :line="34" :col="17" :span="51" :n="4" />
+</CodeSnippet>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/fileattr-set-prepare.c" title="fs/file_attr.c · fileattr_set_prepare()" tag="Linux v6.18" fontSize="0.4rem" collapse="15-65" maxHeight="160px">
+  <TCallout :line="11" :col="9" :rows="2" :span="69" :n="5" />
 </CodeSnippet>
 
 <div class="text-xs mt-2 space-y-1">
@@ -2385,7 +2525,7 @@ layout: section
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/file_attr.c#L181">fs/file_attr.c#L181–193</a> ·
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/file_attr.c#L181">fs/file_attr.c#L181–247</a> ·
 <a href="https://github.com/torvalds/linux/blob/v6.18/fs/file_attr.c#L265">#L265–306</a> ·
 <a href="https://github.com/torvalds/linux/blob/v6.18/fs/ioctl.c#L556">fs/ioctl.c#L556–560</a>.
 </div>
@@ -2411,29 +2551,26 @@ fileattr_set файловой системы. Для i и a действует �
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v6.18" fontSize="0.4rem" collapse="11-13,17-21,28-33">
-  <TCallout :line="10" :col="2" :span="38" :rows="6" :n="1" />
-  <TCallout :line="26" :col="2" :span="60" :n="2" />
-  <TCallout :line="34" :col="2" :span="54" :n="3" />
+<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v6.18" fontSize="0.4rem">
+  <TCallout :line="10" :col="9" :span="57" :rows="6" :n="1" />
+  <TCallout :line="26" :col="9" :span="49" :n="2" />
+  <TCallout :line="34" :col="9" :span="46" :n="3" />
 </CodeSnippet>
-
-<div class="text-xs mt-2 space-y-1">
-<div><span class="co-ball">1</span> при <code>MAY_WRITE</code> флаг <code>i</code> даёт <code>−EPERM</code> <b>до</b> проверки DAC/ACL</div>
-<div><span class="co-ball">2</span> только после этой проверки вызываются триплеты, ACL и capabilities</div>
-<div><span class="co-ball">3</span> завершает цепочку LSM-хук <code>security_inode_permission()</code></div>
-</div>
 
 </div>
 <div>
 
 <CodeSnippet src="snippets/namei-may-delete-attrs.c" title="fs/namei.c · may_delete(), фрагмент" tag="Linux v6.18" fontSize="0.43rem">
-  <TCallout :line="1" :col="2" :span="70" :n="4" />
-  <TCallout :line="4" :col="2" :span="20" :n="5" />
-  <TCallout :line="7" :col="2" :span="69" :rows="4" :n="6" />
+  <TCallout :line="1" :col="9" :span="59" :n="4" />
+  <TCallout :line="4" :col="9" :span="19" :n="5" />
+  <TCallout :line="7" :col="9" :span="59" :rows="4" :n="6" />
 </CodeSnippet>
 
-<div class="text-xs mt-2 space-y-1.5">
-<div><span class="co-ball">4</span> удаление сначала требует <code>w+x</code> на родительский каталог</div>
+<div class="text-xs space-y-1.5 mb-2">
+<div><span class="co-ball">1</span> при проверке права на запись (<code>MAY_WRITE</code>) установленный флаг <code>i</code> даёт <code>−EPERM</code> – <b>до</b> проверки DAC/ACL</div>
+<div><span class="co-ball">2</span> только после проверки права на запись и доп. атрибута <code>i</code> проверяются триплеты, ACL и capabilities</div>
+<div><span class="co-ball">3</span> завершает цепочку LSM-хук <code>security_inode_permission()</code></div>
+<div><span class="co-ball">4</span> при удалении сначала проверяется наличие <code>w+x</code> на родительский каталог</div>
 <div><span class="co-ball">5</span> атрибут <code>a</code> на каталоге запрещает удаление его записей</div>
 <div><span class="co-ball">6</span> атрибуты <code>a</code>/<code>i</code> на самом объекте также дают отказ; sticky-бит проверяется здесь же</div>
 </div>
@@ -2484,45 +2621,44 @@ layout: section
 
 **Расширенные атрибуты** (extended attributes, xattr) позволяют связать с
 файлом произвольные пары «имя–значение», интерпретируемые ядром, модулями
-безопасности (LSM) или прикладными программами (<Man p="xattr(7)" />,
-<Man p="setfattr(1)" />, <Man p="getfattr(1)" />).
+безопасности (LSM) или прикладными программами (<Man p="xattr(7)" />, <Man p="setfattr(1)" />, <Man p="getfattr(1)" />).
 </div>
 
-<div class="grid grid-cols-2 gap-4 mt-3 items-start">
+<div class="grid grid-cols-2 gap-4 mt-1 items-start">
 <div>
 
-Каждый атрибут состоит из:
+<div class="mb-2">Каждый атрибут состоит из:</div>
 
-- **имени** с обязательным префиксом пространства имён –
+- **пространства имён (namespace)**, определяющего политику доступа к атрибуту;
+- **названия (name)** с обязательным префиксом пространства имён –
   `user.comment`, `security.selinux`;
-- **значения** – произвольного двоичного блока (до единиц килобайт);
-- **пространства имён**, определяющего политику доступа к атрибуту.
+- **значения (value)** – произвольного двоичного блока (длиной до нескольких килобайт).
 
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+</div>
+<div>
+
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Стандартные утилиты (<code>ls</code>, <Man p="stat(1)" />) xattr не
-показывают; работа с ними – отдельные вызовы
-(<code>getxattr</code>/<code>setxattr</code>) и утилиты пакета
+показывают; работа с ними вполняется посредством отдельных вызовов
+(<code>getxattr</code>/<code>setxattr</code>) и утилит пакета
 <code>attr</code>.
 </div>
 
-</div>
-<div>
-
-<HistoryNote class="text-xs">
-Расширенные атрибуты появились в BSD и IRIX в 1990-х; в Linux – в конце
-1990-х вместе с поддержкой ACL. Сегодня xattr – транспорт для меток
-SELinux/Smack/AppArmor, файловых capabilities и подписей целостности.
-</HistoryNote>
-
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 Мотивация та же, что в разделе 3: в девять битов триплетов не вмещаются
-ни многоуровневые политики (MAC), ни разграничение полномочий root,
+ни многоуровневые политики (DAC + RBAC + ABAC + MAC), ни разграничение полномочий root,
 ни контекст безопасности объекта. xattr – <b>место хранения</b> этих
 данных; семантику им придают другие подсистемы.
 </div>
 
 </div>
 </div>
+
+<HistoryNote class="text-xs">
+Расширенные атрибуты появились в BSD и IRIX в 1990-х; в Linux – в конце
+1990-х вместе с поддержкой ACL. Сегодня xattr – транспорт для меток
+SELinux/Smack/AppArmor, файловых capabilities и подписей целостности.
+</HistoryNote>
 
 <Refs ids="man-xattr kerrisk-tlpi" />
 
@@ -2537,13 +2673,13 @@ xattr файла обычно должны умещаться в один бло
 
 ---
 
-# Четыре пространства имён с разной политикой доступа
+# Пространства имён с разной политикой доступа
 
 <div class="t-table text-xs mt-2">
 
 | Пространство | Пример | Доступ | Назначение |
 |---|---|---|---|
-| `user.` | `user.comment` | обычные права файла; особые правила для sticky-каталогов | пользовательские метаданные |
+| `user.` | `user.comment` | согласно триплету прав файла; особые правила для sticky-каталогов | пользовательские метаданные |
 | `trusted.` | `trusted.md5` | только процессы с `CAP_SYS_ADMIN` | данные системных служб |
 | `security.` | `security.selinux`, `security.capability` | модули LSM; чтение – по правилам модуля | метки MAC, файловые capabilities, подписи |
 | `system.` | `system.posix_acl_access` | только ядро – через специальные вызовы | ACL и другие структуры ядра |
@@ -2554,13 +2690,13 @@ xattr файла обычно должны умещаться в один бло
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
 Пространство имён – <b>часть модели доступа</b>: один механизм хранения
 обслуживает и пользовательские заметки (<code>user.</code>), и данные,
-которые обычному пользователю нельзя ни читать, ни подделывать
+которые обычному пользователю нельзя ни читать, ни записывать
 (<code>trusted.</code>, <code>security.</code>).
 </div>
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
 Листинг <code>getfattr -d</code> по умолчанию показывает <b>только</b>
 <code>user.</code> – даже от root; атрибуты других пространств
-запрашиваются явно (<code>-n имя</code> или <code>-m шаблон</code>).
+запрашиваются явно<br/>(<code>-n имя</code> или <code>-m шаблон</code>).
 </div>
 </div>
 
@@ -2583,13 +2719,14 @@ system – вообще не доступно напрямую, только ч�
 <div>
 
 <TerminalCapture src="captures/12-xattr.txt" section="1" title="bob@srv · setfattr и getfattr" fontSize="0.47rem">
-  <TCallout :line="4" :col="15" :span="12" :n="1" />
+  <TCallout :line="4" :col="1" :span="42" :n="1" />
   <TCallout :line="7" :col="1" :rows="2" :span="40" :n="2" />
   <TCallout :line="14" :col="1" :rows="3" :span="24" :n="3" />
-  <TCallout :line="27" :col="1" :span="37" :n="4" />
+  <TCallout :line="27" :col="1" :span="41" :n="4" />
 </TerminalCapture>
 
 </div>
+<div>
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
@@ -2597,6 +2734,7 @@ system – вообще не доступно напрямую, только ч�
 <div><span class="co-ball">2</span> запись в <code>trusted.</code> от обычного пользователя – отказ</div>
 <div><span class="co-ball">3</span> <code>getfattr -d</code> даже от root показывает только <code>user.</code>; <code>trusted.</code>/<code>security.</code> – по явному запросу <code>-n</code></div>
 <div><span class="co-ball">4</span> удаление атрибута – <code>setfattr -x</code></div>
+</div>
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
@@ -2630,29 +2768,25 @@ system – вообще не доступно напрямую, только ч�
 - **SELinux**: контекст безопасности файла – `security.selinux`
   (например, `system_u:object_r:etc_t:s0`); проверяется ядром при каждом
   обращении по загруженной политике.
-- **Файловые capabilities**: `security.capability` наделяет исполняемый
-  файл долями привилегий root – замена setuid-root
-  (следующая лекция).
 - **Целостность**: подсистемы IMA/EVM хранят хеши и подписи файлов
   в `security.ima` и `security.evm`.
-
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-ACL-списки раздела 6 – тоже xattr: <code>system.posix_acl_access</code>
+- **Файловые capabilities**: `security.capability` наделяет исполняемый
+  файл долями привилегий root – замена setuid-root.
+- **ACL-списки**: <code>system.posix_acl_access</code>
 и <code>system.posix_acl_default</code>.
-</div>
 
 </div>
 <div>
 
 <TerminalCapture src="captures/12-xattr.txt" section="2" title="bob@srv · setcap и security.capability" fontSize="0.55rem" padBottom="0.4em">
-  <TCallout :line="2" :col="15" :span="24" :n="1" />
-  <TCallout :line="7" :col="1" :span="20" :n="2" />
+  <TCallout :line="2" :col="3" :span="44" :n="1" />
+  <TCallout :line="7" :col="1" :span="50" :n="2" />
 </TerminalCapture>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<span class="co-ball">1</span> <code>setcap</code> наделяет файл capability
-<code>cap_net_bind_service</code> (привилегированные порты)&ensp;
-<span class="co-ball">2</span> «под капотом» это запись атрибута
+<div class="mt-1 space-y-1.5 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div><span class="co-ball">1</span> <code>setcap</code> наделяет файл capability
+<code>cap_net_bind_service</code> (привилегированные порты)</div>
+<div><span class="co-ball">2</span> «под капотом» это запись атрибута</div>
 <code>security.capability</code>
 </div>
 
@@ -2687,16 +2821,117 @@ layout: section
 
 ---
 
+# ФС связывает значения xattr с inode
+
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/xattr-shmem-inode.h" title="include/linux/shmem_fs.h · inode tmpfs" tag="Linux v6.18" fontSize="0.36rem" collapse="2-15,17-22">
+  <TCallout :line="16" :col="9" :span="60" :n="1" />
+</CodeSnippet>
+
+<div class="grid grid-cols-2 gap-2 items-start">
+<div>
+
+<CodeSnippet src="snippets/xattr-representation.h" title="include/linux/xattr.h · simple_xattr" tag="Linux v6.18" fontSize="0.34rem">
+  <TCallout :line="2" :col="9" :rows="2" :span="23" :n="2" />
+  <TCallout :line="8" :col="9" :rows="3" :span="13" :n="3" />
+</CodeSnippet>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/rbtree-types.h" title="include/linux/rbtree_types.h" tag="Linux v6.18" fontSize="0.34rem" highlight="1-5,8-10" />
+
+</div>
+</div>
+
+<div class="text-xs mt-1 space-y-1">
+<div><span class="co-ball">1</span> tmpfs объединяет <code>xattrs</code> и <code>vfs_inode</code> в <code>shmem_inode_info</code></div>
+<div><span class="co-ball">2</span> <code>rb_root.rb_node</code> указывает на <code>rb_node</code>; <code>rwlock_t</code> защищает дерево</div>
+<div><span class="co-ball">3</span> структура <code>simple_xattr</code> хранит имя, размер и массив байт</div>
+</div>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/fs-super-block-xattr.h" title="include/linux/fs.h · super_block" tag="Linux v6.18" fontSize="0.38rem">
+  <TCallout :line="3" :col="9" :span="44" :n="5" />
+</CodeSnippet>
+
+<CodeSnippet src="snippets/xattr-handler.h" title="include/linux/xattr.h · xattr_handler" tag="Linux v6.18" fontSize="0.36rem">
+  <TCallout :line="2" :col="9" :rows="11" :span="69" :n="6" />
+  <TCallout :line="17" :col="9" :span="40" :n="7" />
+</CodeSnippet>
+
+<div class="text-xs mt-1 space-y-1">
+<div><span class="co-ball">5</span> <code>super_block.s_xattr</code> – массив обработчиков ФС</div>
+<div><span class="co-ball">6</span> обработчик задаёт <code>name</code>/<code>prefix</code> и методы <code>list</code>, <code>get</code>, <code>set</code></div>
+<div><span class="co-ball">7</span> <code>xattr_prefix()</code> возвращает <code>prefix</code>, иначе <code>name</code></div>
+</div>
+
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/xattr-simple-get.c" title="fs/xattr.c · simple_xattr_get()" tag="Linux v6.18" fontSize="0.34rem">
+  <TCallout :line="2" :col="9" :rows="4" :span="63" :n="4" />
+</CodeSnippet>
+
+</div>
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+<span class="co-ball">4</span> <code>rb_find()</code> возвращает <code>struct rb_node *</code>.
+<code>rb_entry(rbp, struct simple_xattr, rb_node)</code> через
+<code>container_of()</code> вычитает смещение встроенного поля
+<code>rb_node</code> и возвращает указатель на весь <code>simple_xattr</code>;
+после этого доступны <code>name</code>, <code>size</code> и <code>value</code>.
+</div>
+</div>
+
+<div class="text-xs opacity-70 mt-1">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/shmem_fs.h#L22">shmem_fs.h#L22–45</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/xattr.h#L40">xattr.h#L40–52, 103–118</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/rbtree_types.h#L5">rbtree_types.h#L5–14</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L1306">fs/xattr.c#L1306–1320</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L1445">fs.h#L1445, 1466</a>.
+</div>
+
+<Refs ids="linux-kernel man-xattr" />
+
+<!--
+Здесь важно разделить хранение значений и интерфейс доступа. В generic struct
+inode нет универсального указателя на все xattr. На примере tmpfs видно, как
+файловая система расширяет inode: shmem_inode_info содержит и vfs_inode, и
+simple_xattrs. Коллекция организована как красно-чёрное дерево с rwlock:
+rb_root.rb_node указывает на корневой rb_node, а каждый узел содержит указатель
+родителя и цвет, упакованные в __rb_parent_color, и ссылки на правого и левого
+потомков. simple_xattr хранит полное имя, размер значения и само значение в гибком
+массиве. Дерево ссылается только на встроенный rb_node, а не на simple_xattr
+целиком. В simple_xattr_get функция rb_find возвращает rb_node *, после чего
+rb_entry(rbp, struct simple_xattr, rb_node) через container_of вычитает из адреса
+поля его смещение внутри simple_xattr. Полученный указатель позволяет обратиться
+к name, size и value. Для дисковых ФС представление иное, поэтому этот пример нельзя
+генерализовать как формат ext4. Единая часть VFS – массив xattr_handler в
+super_block.s_xattr. Поля name и prefix задают два способа сопоставления:
+точное имя либо префикс с непустым суффиксом; get/set/list реализует ФС.
+xattr_prefix выбирает prefix, если он задан, иначе name. Следующий слайд
+показывает, как этот массив используется при разрешении имени.
+-->
+
+---
+
 # Обработчик xattr выбирается по префиксу
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
 <CodeSnippet src="snippets/xattr-resolve-name.c" title="fs/xattr.c · xattr_resolve_name()" tag="Linux v6.18" fontSize="0.38rem">
-  <TCallout :line="4" :col="2" :span="81" :n="1" />
-  <TCallout :line="15" :col="3" :span="58" :n="2" />
-  <TCallout :line="22" :col="4" :span="13" :rows="2" :n="3" />
-  <TCallout :line="26" :col="2" :span="29" :n="4" />
+  <TCallout :line="4" :col="9" :span="68" :n="1" />
+  <TCallout :line="15" :col="17" :span="48" :n="2" />
+  <TCallout :line="22" :col="25" :span="15" :rows="2" :n="3" />
+  <TCallout :line="26" :col="9" :span="28" :n="4" />
 </CodeSnippet>
 
 <div class="text-xs mt-1 space-y-1">
@@ -2709,21 +2944,22 @@ layout: section
 </div>
 <div>
 
-<CodeSnippet src="snippets/xattr-set-locked.c" title="fs/xattr.c · __vfs_setxattr_locked()" tag="Linux v6.18" fontSize="0.38rem">
-  <TCallout :line="9" :col="2" :span="72" :n="5" />
-  <TCallout :line="14" :col="2" :span="71" :rows="2" :n="6" />
-  <TCallout :line="22" :col="2" :span="64" :rows="2" :n="7" />
+<CodeSnippet src="snippets/xattr-get.c" title="fs/xattr.c · __vfs_getxattr()" tag="Linux v6.18" fontSize="0.38rem">
+  <TCallout :line="10" :col="9" :span="43" :n="5" />
+  <TCallout :line="13" :col="9" :rows="2" :span="27" :n="6" />
+  <TCallout :line="15" :col="9" :span="63" :n="7" />
 </CodeSnippet>
 
 <div class="text-xs mt-1 space-y-1">
-<div><span class="co-ball">5</span> сначала проверяется политика пространства имён</div>
-<div><span class="co-ball">6</span> затем LSM может отклонить запись</div>
-<div><span class="co-ball">7</span> только после проверок вызывается обработчик ФС</div>
+<div><span class="co-ball">5</span> <code>xattr_resolve_name()</code> возвращает обработчик и заменяет <code>name</code> суффиксом без префикса</div>
+<div><span class="co-ball">6</span> отсутствие метода <code>get</code> означает <code>−EOPNOTSUPP</code></div>
+<div><span class="co-ball">7</span> выбранный обработчик читает значение в буфер <code>value</code> и возвращает его длину либо код ошибки</div>
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-Путь записи: <code>setxattr() → do_setxattr() → vfs_setxattr() →
-__vfs_setxattr_locked()</code>; чтение использует <code>vfs_getxattr()</code>.
+Путь чтения: <code>getxattr() → do_getxattr() → vfs_getxattr() →
+__vfs_getxattr()</code>. Обёртка <code>vfs_getxattr()</code> предварительно
+выполняет <code>xattr_permission()</code> и LSM-хук.
 </div>
 
 </div>
@@ -2731,21 +2967,23 @@ __vfs_setxattr_locked()</code>; чтение использует <code>vfs_getx
 
 <div class="text-xs opacity-70 mt-1">
 Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L55">fs/xattr.c#L55–81</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L274">#L274–300</a>.
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L409">#L409–425</a>.
 </div>
 
 <Refs ids="linux-kernel man-xattr" />
 
 <!--
-Вызов setxattr проходит path_setxattrat, filename_setxattr и do_setxattr;
-последняя для обычных атрибутов вызывает vfs_setxattr. Под блокировкой inode
-__vfs_setxattr_locked выполняет xattr_permission, LSM-хук и лишь затем запись.
-__vfs_setxattr_noperm через __vfs_setxattr обращается к xattr_resolve_name.
-Файловая система публикует массив xattr_handler в s_xattr; VFS сопоставляет
-префикс, удаляет его из имени и вызывает метод set выбранного обработчика.
-Отсутствие поддержки IOP_XATTR или подходящего префикса приводит к EOPNOTSUPP.
-Таким образом, VFS реализует общий порядок проверок, а физическое хранение
-остаётся ответственностью конкретной файловой системы.
+Вызов getxattr проходит path_getxattrat и do_getxattr; последняя для обычных
+атрибутов вызывает vfs_getxattr. Обёртка сначала выполняет xattr_permission и
+security_inode_getxattr, затем обращается к __vfs_getxattr. Показанная функция
+вызывает xattr_resolve_name, которая использует массив xattr_handler из
+super_block.s_xattr, сопоставляет префикс и заменяет name суффиксом без префикса.
+Если обработчик не найден или не имеет метода get, возвращается EOPNOTSUPP.
+Иначе __vfs_getxattr вызывает handler->get с суффиксом имени, буфером value и
+его размером; результат – длина значения либо отрицательный код ошибки.
+Отсутствие поддержки IOP_XATTR также приводит к EOPNOTSUPP. Таким образом, VFS
+реализует общий порядок проверок, а чтение из физического хранилища выполняет
+обработчик конкретной файловой системы.
 -->
 
 ---
@@ -2756,11 +2994,11 @@ __vfs_setxattr_noperm через __vfs_setxattr обращается к xattr_re
 <div>
 
 <CodeSnippet src="snippets/xattr-permission.c" title="fs/xattr.c · xattr_permission()" tag="Linux v6.18" fontSize="0.4rem" collapse="13-16,21-23,30-33" maxHeight="355px" calloutId="xattr-permission">
-  <TCallout :line="5" :col="2" :span="25" :n="1" />
-  <TCallout :line="17" :col="2" :span="83" :rows="3" :n="2" />
-  <TCallout :line="24" :col="2" :span="81" :rows="5" :n="3" />
-  <TCallout :line="35" :col="2" :span="77" :rows="8" :n="4" />
-  <TCallout :line="44" :col="2" :span="48" :n="5" />
+  <TCallout :line="5" :col="9" :span="23" :n="1" />
+  <TCallout :line="17" :col="9" :span="71" :rows="3" :n="2" />
+  <TCallout :line="24" :col="9" :span="69" :rows="5" :n="3" />
+  <TCallout :line="35" :col="9" :span="66" :rows="8" :n="4" />
+  <TCallout :line="44" :col="9" :span="44" :n="5" />
 </CodeSnippet>
 
 </div>
@@ -2822,8 +3060,8 @@ layout: section
 
 <div>
 
-**Список контроля доступа** (POSIX ACL) – прямое расширение девятибитной
-модели: ряд записей, каждая из которых выдаёт триплет прав отдельному
+**Список контроля доступа** (POSIX ACL) – прямое расширение модели триплетов. 
+Список образован записями, каждая из которых выдаёт триплет прав отдельному
 пользователю или группе (<Man p="acl(5)" />; утилиты <Man p="setfacl(1)" />, <Man p="getfacl(1)" />).
 </div>
 
@@ -2836,8 +3074,10 @@ layout: section
 |---|:---:|:---:|---|
 | `ACL_USER_OBJ` | – | `rwx` | `user::rwx` |
 | `ACL_USER` | `1003` | `r-x` | `user:alice:r-x` |
+| `ACL_USER` | `1337` | `r-x` | `user:1337:rw-` |
 | `ACL_GROUP_OBJ` | – | `r-x` | `group::r-x` |
 | `ACL_GROUP` | `1010` | `rw-` | `group:dev:rw-` |
+| `ACL_GROUP` | `1042` | `rw-` | `group:1042:rwx` |
 | `ACL_MASK` | – | `r-x` | `mask::r-x` |
 | `ACL_OTHER` | – | `r--` | `other::r--` |
 
@@ -2848,19 +3088,20 @@ layout: section
 
 Каждая запись (ACL entry) состоит из трёх частей:
 
-1. **тип тега** – категория субъектов, к которой относится запись;
-2. **тег-квалификатор** – UID или GID конкретного пользователя/группы
-   (только для `ACL_USER` и `ACL_GROUP`);
-3. **права** – знакомый триплет `rwx`.
+1. **тип тега** – определяет (прямо или косвенно) тип субъекта и область применимости правила: 
+пользователь, группа, маска, остальные пользователи;
+2. **тег-квалификатор** – идентифицирует пользователя или группу по имени или числовому ID 
+(необязательная часть, присутствует только для записей с явно заданным пользователем или группой – `ACL_USER` и `ACL_GROUP`);
+3. **права доступа** – триплет прав `rwx`, назначаемых субъекту(-ам) доступа, обозначенным тегом.
+
+</div>
+</div>
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-В текстовой форме запись пишется как
+В текстовой форме запись представляется в виде строки 
 <code>тег:[квалификатор]:права</code>; длинная форма – по записи на
 строку, краткая – записи через запятую. Эти формы используют
 <Man p="getfacl(1)" /> и <Man p="setfacl(1)" />.
-</div>
-
-</div>
 </div>
 
 <Refs ids="man-acl kerrisk-tlpi man-setfacl" />
@@ -2879,12 +3120,12 @@ mask отложим до раздела 6.3.
 
 <div class="t-table text-xs mt-2">
 
-| Тип тега | Сколько в списке | Кому выдаёт права |
+| Тип тега | Количество записей | Кому выдаёт права |
 |---|---|---|
 | `ACL_USER_OBJ` | ровно одна | владельцу файла – соответствует первому триплету |
-| `ACL_USER` | 0 или более | именованному пользователю из квалификатора; не более одной записи на пользователя |
+| `ACL_USER` | 0 или более | пользователю, именованному квалификатором; не более одной записи на пользователя |
 | `ACL_GROUP_OBJ` | ровно одна | группе владельцев – соответствует второму триплету |
-| `ACL_GROUP` | 0 или более | именованной группе из квалификатора; не более одной записи на группу |
+| `ACL_GROUP` | 0 или более | группе, именованной квалификатором; не более одной записи на группу |
 | `ACL_MASK` | не более одной | верхняя граница прав записей «класса группы»; **обязательна** при наличии `ACL_USER`/`ACL_GROUP` |
 | `ACL_OTHER` | ровно одна | всем прочим – соответствует третьему триплету |
 
@@ -2894,11 +3135,11 @@ mask отложим до раздела 6.3.
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 <b>Минимальный список</b> – три обязательные записи
 (<code>ACL_USER_OBJ</code>, <code>ACL_GROUP_OBJ</code>,
-<code>ACL_OTHER</code>): семантически это те же триплеты, хранится он
-прямо в <code>i_mode</code>.
+<code>ACL_OTHER</code>): семантически это классические триплеты, хранятся они
+непосредственно в <code>i_mode</code>.
 </div>
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-<b>Расширенный список</b> – добавлены именованные записи и маска;
+<b>Расширенный список</b> – к минимальному списку добавлены именованные записи и маска;
 дополнительные записи хранятся в расширенном атрибуте
 <code>system.posix_acl_access</code> (раздел 5).
 </div>
@@ -2934,7 +3175,7 @@ ACL_USER/ACL_GROUP добавляют выразительность, котор
   <TCallout :line="11" :col="1" :span="14" :n="3" />
   <TCallout :line="13" :col="1" :span="10" :n="4" />
   <TCallout :line="17" :col="11" :span="1" :n="5" />
-  <TCallout :line="21" :col="1" :span="24" :n="6" />
+  <TCallout :line="21" :col="1" :span="63" :n="6" />
 </TerminalCapture>
 
 </div>
@@ -2984,24 +3225,24 @@ layout: section
 <div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-1. Процесс **привилегирован** → полный доступ
-   (исключение – в красной рамке).
+1. Процесс **привилегирован** → полный доступ.
 2. FSUID процесса = **владелец файла** → действует `ACL_USER_OBJ`,
    проверка **завершается**.
-3. FSUID совпал с квалификатором записи **`ACL_USER`** → действуют её
-   права `∧ ACL_MASK`, проверка завершается.
-4. **Группа файла** есть в списке групп процесса → действует
-   `ACL_GROUP_OBJ` `∧ ACL_MASK`, проверка завершается.
-5. Квалификатор какой-либо записи **`ACL_GROUP`** есть в списке групп
-   процесса → её права `∧ ACL_MASK`.
-6. Иначе – права записи `ACL_OTHER`.
+3. FSUID совпал с квалификатором записи **`ACL_USER`** → действует
+   `ACL_USER ∧ ACL_MASK`, проверка **завершается**.
+4. **Группа файла** содержится в списке групп процесса → действует
+   `ACL_GROUP_OBJ` `∧ ACL_MASK`, проверка **завершается**.
+5. Квалификатор какой-либо записи **`ACL_GROUP`** содержится в списке групп
+   процесса → действует `ACL_GROUP ∧ ACL_MASK`, проверка **завершается**.
+6. Иначе – действуют права записи `ACL_OTHER`.
 
 </div>
 <div>
 
 <div class="p-3 border-l-4 border-red-500 bg-red-500/10">
-<b>Исключение для привилегированных:</b> чтобы <b>исполнить</b> файл,
-даже root нужен бит <code>x</code> хотя бы в одной записи списка.
+Если привилегированный процесс запускает исполняемый файл, <b>требуется наличие 
+права на исполнение <code>x</code> хотя бы в одном из правил ACL-списка</b>!
+
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
@@ -3013,7 +3254,7 @@ layout: section
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Знак <code>∧</code> – поразрядное И с маской: эффективные права записей
-«класса группы» ограничены <code>ACL_MASK</code> (раздел 6.3).
+«класса группы» ограничены <code>ACL_MASK</code><br/>(раздел 6.3).
 </div>
 
 </div>
@@ -3040,7 +3281,7 @@ layout: section
 
 <TerminalCapture src="captures/14-acl-algorithm.txt" section="1" title="bob@srv · исполнение и привилегии" fontSize="0.5rem">
   <TCallout :line="8" :col="1" :span="74" :n="1" />
-  <TCallout :line="14" :col="1" :span="17" :n="2" />
+  <TCallout :line="14" :col="1" :span="15" :n="2" />
   <TCallout :line="19" :col="1" :span="28" :n="3" />
   <TCallout :line="21" :col="1" :span="6" :n="4" />
 </TerminalCapture>
@@ -3075,7 +3316,7 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 
 ---
 
-# Демо 13: правило владельца, маска не применяется
+# Демо 13: правило владельца – маска не применяется
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -3083,9 +3324,10 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 <TerminalCapture src="captures/14-acl-algorithm.txt" section="2" title="bob@srv · ACL_USER_OBJ" fontSize="0.45rem">
   <TCallout :line="5" :col="1" :span="10" :n="1" />
   <TCallout :line="14" :col="1" :span="29" :n="2" />
-  <TCallout :line="25" :col="1" :span="10" :n="3" />
-  <TCallout :line="29" :col="1" :span="5" :n="4" />
-  <TCallout :line="31" :col="1" :span="29" :n="5" />
+  <TCallout :line="16" :col="1" :rows="3" :span="17" :n="3" />
+  <TCallout :line="25" :col="1" :span="9" :n="4" />
+  <TCallout :line="29" :col="1" :span="5" :n="5" />
+  <TCallout :line="31" :col="1" :span="29" :n="6" />
 </TerminalCapture>
 
 </div>
@@ -3093,10 +3335,11 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
 <div><span class="co-ball">1</span> у владельца снято право чтения (<code>--w-r--r--+</code>), остальным чтение разрешено</div>
-<div><span class="co-ball">2</span> владелец <code>bob</code> не может прочитать <b>собственный</b> файл – проверка завершилась на <code>user::-w-</code>, щедрые правила дальше по списку не рассматриваются</div>
-<div><span class="co-ball">3</span> устанавливаем маску <code>--x</code>: <Man p="getfacl(1)" /> подсказывает эффективные права <code>#effective:---</code></div>
-<div><span class="co-ball">4</span> владелец читает файл: к <code>ACL_USER_OBJ</code> маска <b>не применяется</b></div>
-<div><span class="co-ball">5</span> для именованной записи <code>alice</code> маска действует – отказ</div>
+<div><span class="co-ball">2</span> владелец <code>bob</code> не может прочитать <b>собственный</b> файл – проверка завершилась на <code>user::-w-</code>, щедрые правила дальше по списку не применяются</div>
+<div><span class="co-ball">3</span> после возврата <code>к</code> владельцу чтение разрешено</div>
+<div><span class="co-ball">4</span> устанавливаем маску <code>--x</code>: <Man p="getfacl(1)" /> подсказывает эффективные права <code>#effective:---</code></div>
+<div><span class="co-ball">5</span> владелец читает файл: к <code>ACL_USER_OBJ</code> маска <b>не применяется</b></div>
+<div><span class="co-ball">6</span> для именованной записи <code>alice</code> маска действует – отказ</div>
 </div>
 </div>
 </div>
@@ -3118,7 +3361,7 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 
 ---
 
-# Демо 13: именованный пользователь, маска применяется
+# Демо 13: именованный пользователь – маска применяется
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -3132,6 +3375,7 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 </TerminalCapture>
 
 </div>
+<div>
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <b>Читаем демонстрацию:</b>
 <div class="mt-1 space-y-1.5">
@@ -3141,9 +3385,10 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 <div><span class="co-ball">4</span> <code>carol</code> – отказ по <code>other::---</code></div>
 <div><span class="co-ball">5</span> после маски <code>--x</code> эффективные права <code>alice</code> пусты – отказ: к <code>ACL_USER</code> маска применяется</div>
 </div>
+</div>
 
 <div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10">
-Сценарий «права одному пользователю поверх триплетов» (задача i раздела 3)
+Задача сценария «права дополнительному пользователю» (задача i раздела 3)
 решается одной записью.
 </div>
 </div>
@@ -3172,14 +3417,14 @@ user:alice:r--. Три исхода: владелец – отказ (его п�
 <TerminalCapture src="captures/14-acl-algorithm.txt" section="4" title="bob@srv · ACL_GROUP_OBJ" fontSize="0.45rem">
   <TCallout :line="7" :col="3" :span="10" :n="1" />
   <TCallout :line="17" :col="1" :rows="2" :span="11" :n="2" />
-  <TCallout :line="20" :col="1" :rows="3" :span="24" :n="3" />
+  <TCallout :line="20" :col="1" :rows="4" :span="27" :n="3" />
 </TerminalCapture>
 
 </div>
 <div>
 
 <TerminalCapture src="captures/14-acl-algorithm.txt" section="5" title="bob@srv · ACL_GROUP" fontSize="0.45rem" padBottom="0.4em">
-  <TCallout :line="11" :col="1" :span="14" :n="4" />
+  <TCallout :line="11" :col="1" :span="13" :n="4" />
   <TCallout :line="18" :col="1" :rows="2" :span="11" :n="5" />
   <TCallout :line="21" :col="1" :rows="4" :span="37" :n="6" />
 </TerminalCapture>
@@ -3215,14 +3460,14 @@ group:bob:rwx открывает его участникам группы bob; �
 
 ---
 
-# Демо 13: подходящих записей несколько – права не складываются
+# Демо 13: права доступа могут предоставляться разными правилами ACL-списка
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
 <TerminalCapture src="captures/14-acl-algorithm.txt" section="6" title="bob@srv · johnny: r, w, x из трёх записей" fontSize="0.43rem" lines="1-25">
   <TCallout :line="3" :col="55" :rows="1" :span="34" :n="1" />
-  <TCallout :line="15" :col="1" :rows="3" :span="17" :n="2" />
+  <TCallout :line="15" :col="1" :rows="3" :span="15" :n="2" />
   <TCallout :line="23" :col="11" :span="9" :n="3" />
   <TCallout :line="25" :col="1" :span="6" :n="4" />
 </TerminalCapture>
@@ -3232,9 +3477,9 @@ group:bob:rwx открывает его участникам группы bob; �
 
 <TerminalCapture src="captures/14-acl-algorithm.txt" section="7" title="bob@srv · O_RDWR требует rw в одной записи" fontSize="0.43rem" lines="1-17">
   <TCallout :line="2" :col="27" :span="6" :n="5" />
-  <TCallout :line="5" :col="1" :span="46" :n="6" />
+  <TCallout :line="5" :col="1" :span="44" :n="6" />
   <TCallout :line="12" :col="1" :span="15" :n="7" />
-  <TCallout :line="17" :col="1" :span="33" :n="8" />
+  <TCallout :line="17" :col="1" :span="35" :n="8" />
 </TerminalCapture>
 
 </div>
@@ -3242,10 +3487,10 @@ group:bob:rwx открывает его участникам группы bob; �
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <span class="co-ball">1</span> <code>johnny</code> состоит в трёх группах&ensp;
-<span class="co-ball">2</span> каждой группе – один бит&ensp;
+<span class="co-ball">2</span> каждой группе выдан один бит досутпа&ensp;
 <span class="co-ball">3</span><span class="co-ball">4</span> <code>johnny</code> и читает (<code>r</code> от <code>alice</code>), и исполняет (<code>x</code> от <code>dave</code>) файл – <b>в разных операциях</b>&ensp;
-<span class="co-ball">5</span><span class="co-ball">6</span> но открытие <code>O_RDWR</code> отклонено: ни одна запись не даёт <code>rw</code> <b>одновременно</b>&ensp;
-<span class="co-ball">7</span><span class="co-ball">8</span> после <code>g:alice:rw-</code> открытие успешно
+<span class="co-ball">5</span><span class="co-ball">6</span> но открытие в режиме <code>O_RDWR</code> отклонено: ни одна запись не даёт <code>rw</code> <b>одновременно</b>&ensp;
+<span class="co-ball">7</span><span class="co-ball">8</span> после изменения правила на <code>g:alice:rw-</code> открытие успешно
 </div>
 
 <SrcRef>
@@ -3305,12 +3550,12 @@ static int open_shell_script (char *script_name)
 
 <div class="space-y-1.5">
 <div><span class="co-ball">1</span> интерактивный bash вызывает <code>execve("./8.sh", …)</code> – ядро проверяет право <b>исполнения</b>; запись <code>g:dave:--x</code> его даёт</div>
-<div><span class="co-ball">2</span> ядро извлекает шебанг и исполняет интерпретатор: <code>execve("/bin/bash", ["bash", "8.sh"], …)</code>; новый процесс bash <b>открывает скрипт на чтение</b> – отдельная проверка права <code>r</code>, её закрывает запись <code>g:alice:r--</code></div>
+<div><span class="co-ball">2</span> ядро извлекает шебанг и исполняет интерпретатор: <code>execve("/bin/bash", ["bash", "8.sh"], …)</code>; новый процесс bash <b>открывает скрипт на чтение</b> – отдельная проверка права <code>r</code>, её удовлетворяет запись <code>g:alice:r--</code></div>
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10">
-Противоречия с предыдущим слайдом нет: права по-прежнему не складываются
-<b>в одной проверке</b> – просто запуск скрипта состоит из <b>двух</b>
+Права от разных именованных групп <b>не складываются
+в одной проверке</b> – просто запуск скрипта состоит из <b>двух</b>
 проверок, и каждую удовлетворяет своя запись списка.
 </div>
 
@@ -3349,7 +3594,7 @@ layout: section
 
 ---
 
-# Зачем маска: chmod не знает про ACL
+# Назначение маски: chmod не знает про ACL
 
 <div>
 
@@ -3398,7 +3643,7 @@ other::---
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
 Назначение <code>ACL_MASK</code> – <b>совместимость</b>: традиционные
 операции с триплетами остаются осмысленными для файлов с расширенными
-списками, не разрушая сами списки.
+списками, при этом сами списки не разрушаются.
 </div>
 
 <Refs ids="kerrisk-tlpi man-acl" />
@@ -3544,12 +3789,12 @@ layout: section
 При создании объекта с запрошенным режимом `mode`:
 
 1. записи default-списка **копируются** в обычный список нового объекта;
-2. <Man p="umask(2)" /> **не используется вовсе**;
-3. триплет `ACL_USER_OBJ` ограничивается первым триплетом `mode`
+2. <Man p="umask(2)" /> **не участвует** в процессе формирования триплетов правил;
+3. триплет `ACL_USER_OBJ` ограничивается первым триплетом режима создания файла `mode`
    (поразрядное И);
-4. при отсутствии маски так же ограничивается `ACL_GROUP_OBJ`,
+4. триплетом режима создания файла `mode` ограничивается: при отсутствии маски `ACL_GROUP_OBJ`,
    при наличии – `ACL_MASK`; именованные записи копируются как есть;
-5. `ACL_OTHER` ограничивается третьим триплетом `mode`;
+5. `ACL_OTHER` ограничивается третьим триплетом режима создания файла `mode`;
 6. подкаталоги дополнительно наследуют **сам default-список** –
    иерархия продолжается.
 
@@ -3562,16 +3807,16 @@ layout: section
 </TerminalCapture>
 
 <div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<span class="co-ball">1</span> ключ <code>-d</code> – работа со списком по
-умолчанию&ensp;
-<span class="co-ball">2</span> default-записи видны в <Man p="getfacl(1)" />
-с префиксом <code>default:</code>
+<div><span class="co-ball">1</span> ключ <code>-d</code> – работа со списком по
+умолчанию</div>
+<div><span class="co-ball">2</span> default-записи видны в <Man p="getfacl(1)" />
+с префиксом <code>default:</code></div>
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Default-список можно читать как <b>расширение <code>umask</code></b>:
 маску максимальных прав для всего поддерева задаёт теперь каталог,
-причём отдельно по субъектам.
+причём отдельно по субъектам. 
 </div>
 
 </div>

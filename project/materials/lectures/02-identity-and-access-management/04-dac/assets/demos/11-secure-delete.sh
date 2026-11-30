@@ -19,6 +19,7 @@ run mkfs.ext2 "$LOOP"
 run file -sL "$LOOP"
 run mount "$LOOP" /mnt
 run bash -c 'echo "Hello, secure deletion via attr s!" > /mnt/file.txt'
+run cat /mnt/file.txt
 run sync
 
 echo; echo '===== Расположение данных на устройстве ====='

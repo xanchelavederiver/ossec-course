@@ -22,6 +22,8 @@ Writing superblocks and filesystem accounting information: done
 # mount $LOOP /mnt
 
 # echo "Hello, secure deletion via attr s!" > /mnt/file.txt
+# cat /mnt/file.txt
+Hello, secure deletion via attr s!
 # sync
 
 ===== Ищем содержимое файла непосредственно на устройстве =====

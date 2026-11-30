@@ -32,12 +32,24 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | `namei-may_open-rest.c` | `fs/namei.c` | 3565–3584 |
 | `namei-link_path_walk.c` | `fs/namei.c` | 2441–2442, 2460–2461, 2466–2469 |
 | `namei-may_lookup.c` | `fs/namei.c` | 1852–1858 |
-| `fileattr-set-prepare.c` | `fs/file_attr.c` | 181–193 |
-| `fileattr-vfs-set.c` | `fs/file_attr.c` | 265–279, 292–306 |
+| `fs-fileattr-storage.h` | `include/linux/fs.h` | 793–798, 2503–2506, 2552–2554 |
+| `inode-set-flags.c` | `fs/inode.c` | 2708–2714 |
+| `bitops-set-mask-bits.h` | `include/linux/bitops.h` | 358–369 |
+| `fileattr-vfs-get.c` | `fs/file_attr.c` | 81–95 |
+| `fileattr-kattr.h` | `include/linux/fileattr.h` | 43–54 |
+| `fileattr-set-prepare.c` | `fs/file_attr.c` | 181–247 |
+| `fileattr-vfs-set.c` | `fs/file_attr.c` | 265–306 |
 | `namei-inode-permission.c` | `fs/namei.c` | 568–602 |
 | `namei-may-delete-attrs.c` | `fs/namei.c` | 3274–3283 |
+| `xattr-shmem-inode.h` | `include/linux/shmem_fs.h` | 22–45 |
+| `xattr-representation.h` | `include/linux/xattr.h` | 108–118 |
+| `rbtree-types.h` | `include/linux/rbtree_types.h` | 5–14 |
+| `xattr-handler.h` | `include/linux/xattr.h` | 40–52, 103–106 |
+| `fs-super-block-xattr.h` | `include/linux/fs.h` | 1445, 1466 |
 | `xattr-resolve-name.c` | `fs/xattr.c` | 55–81 |
 | `xattr-set-locked.c` | `fs/xattr.c` | 274–300 |
+| `xattr-get.c` | `fs/xattr.c` | 409–425 |
+| `xattr-simple-get.c` | `fs/xattr.c` | 1306–1310, 1318–1320 |
 | `xattr-permission.c` | `fs/xattr.c` | 112–156 |
 | `namei-check-acl.c` | `fs/namei.c` | 317–344 |
 | `posix-acl-permission.c` | `fs/posix_acl.c` | 373–385, 393–398, 407–415, 418–422, 429–442 |
