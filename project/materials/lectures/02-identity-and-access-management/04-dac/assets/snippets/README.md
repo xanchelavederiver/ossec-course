@@ -52,6 +52,7 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | `xattr-simple-get.c` | `fs/xattr.c` | 1306–1310, 1318–1320 |
 | `xattr-permission.c` | `fs/xattr.c` | 112–156 |
 | `namei-check-acl.c` | `fs/namei.c` | 317–344 |
+| `posix-acl-struct.h` | `include/linux/posix_acl.h` | 20–37, 41–42 |
 | `posix-acl-permission.c` | `fs/posix_acl.c` | 373–385, 393–398, 407–415, 418–422, 429–442 |
 | `posix-acl-create.c` | `fs/posix_acl.c` | 632–673, 681 |
 | `posix-acl-set.c` | `fs/posix_acl.c` | 933–955 |

@@ -4134,38 +4134,89 @@ layout: section
 
 ---
 
-# check_acl() → posix_acl_permission()
+# `struct posix_acl`: объект с массивом записей
 
-<div class="grid grid-cols-[0.9fr_1.1fr] gap-3 mt-1 items-start">
+<div class="text-xs mt-1">
+В памяти ядра POSIX ACL – объект с счётчиком ссылок и гибким массивом записей;
+порядок элементов массива задаёт порядок их разбора при проверке доступа.
+</div>
+
+<div class="grid grid-cols-[1.15fr_0.85fr] gap-4 mt-2 items-start">
+<div>
+
+<CodeSnippet src="snippets/posix-acl-struct.h" title="include/linux/posix_acl.h" tag="Linux v6.18" fontSize="0.42rem" calloutId="acl-struct">
+  <TCallout :line="1" :col="1" :rows="8" :span="39" :n="1" />
+  <TCallout :line="12" :col="9" :rows="4" :span="43" :n="2" />
+  <TCallout :line="17" :col="9" :span="58" :n="3" />
+  <TCallout :line="20" :col="1" :rows="2" :span="68" :n="4" />
+</CodeSnippet>
+
+</div>
+<div class="text-xs mt-1 space-y-2.5">
+<div><CodeCallout target="acl-struct" :line="1" :rows="8" :n="1" /> <code>posix_acl_entry</code>: <code>e_tag</code> – тип записи, <code>e_perm</code> – триплет прав доступа; объединение <code>e_uid</code>/<code>e_gid</code> хранит квалификатор именованного пользователя или группы</div>
+<div><CodeCallout target="acl-struct" :line="12" :rows="4" :n="2" /> <code>a_refcount</code> учитывает владельцев объекта, <code>a_count</code> – число записей; <code>a_rcu</code> поддерживает отложенное освобождение после RCU-чтения</div>
+<div><CodeCallout target="acl-struct" :line="17" :n="3" /> <code>a_entries[]</code> – гибкий массив: записи размещены непосредственно за заголовком; <code>__counted_by(a_count)</code> связывает его границу со счётчиком</div>
+<div><CodeCallout target="acl-struct" :line="20" :rows="2" :n="4" /> <code>FOREACH_ACL_ENTRY</code> проходит массив от <code>a_entries</code> до <code>a_entries + a_count</code>; этот макрос использует <code>posix_acl_permission()</code></div>
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+Единое выделение памяти: <code>struct_size(acl, a_entries, count)</code> – заголовок и <code>count</code> записей.
+</div>
+</div>
+</div>
+
+<div class="text-xs opacity-70 mt-1">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/posix_acl.h#L20">include/linux/posix_acl.h#L20–37</a>,
+<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/posix_acl.h#L41">#L41–42</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L203">fs/posix_acl.c#L203–212</a>.
+</div>
+
+<Refs ids="linux-kernel man-acl" />
+
+<!--
+Сначала рассматриваем представление списка, которое дальше встретится во всех
+функциях раздела. Одна запись содержит тип тега, права и, для именованных
+пользователя или группы, внутренний идентификатор kuid_t или kgid_t. Для
+ACL_USER_OBJ, ACL_GROUP_OBJ, ACL_OTHER и ACL_MASK квалификатор не используется.
+Сам список разделяемый: счётчик ссылок управляет временем жизни, а RCU позволяет
+читать объект без блокировки и откладывает освобождение до завершения чтений.
+Гибкий массив размещает записи в том же выделении памяти, что и заголовок;
+a_count задаёт его логический размер, а макрос FOREACH_ACL_ENTRY – границы
+перебора. Следующий слайд показывает, откуда этот объект получает check_acl.
+-->
+
+---
+
+# check_acl() → get_inode_acl()
+
+<div class="text-xs mt-1">
+<code>check_acl()</code> получает ACL и передаёт его в <code>posix_acl_permission()</code>;
+<code>get_inode_acl()</code> возвращает список из кеша либо запрашивает его у файловой системы и обновляет кеш.
+</div>
+
+<div class="grid grid-cols-[1fr_1fr] gap-3 mt-1 items-start">
 <div>
 
 <CodeSnippet src="snippets/namei-check-acl.c" title="fs/namei.c · check_acl()" tag="Linux v6.18" fontSize="0.4rem">
-  <TCallout :line="7" :col="2" :span="29" :rows="8" :n="1" />
-  <TCallout :line="17" :col="2" :span="52" :rows="7" :n="2" />
-  <TCallout :line="26" :col="2" :span="16" :n="3" />
+  <TCallout :line="7" :col="9" :span="61" :rows="8" :n="1" />
+  <TCallout :line="17" :col="9" :span="66" :rows="7" :n="2" />
+  <TCallout :line="27" :col="9" :span="15" :n="3" />
 </CodeSnippet>
-
-<div class="text-xs mt-2 space-y-1.5">
-<div><span class="co-ball">1</span> RCU-путь использует только кеш; отсутствие списка → <code>−EAGAIN</code>, незаполненный кеш → <code>−ECHILD</code></div>
-<div><span class="co-ball">2</span> обычный путь получает <code>ACL_TYPE_ACCESS</code> через <code>get_inode_acl()</code> и освобождает его после проверки</div>
-<div><span class="co-ball">3</span> <code>−EAGAIN</code> возвращает <code>acl_permission_check()</code> к триплетам группы и остальных</div>
-</div>
 
 </div>
 <div>
 
-<CodeSnippet src="snippets/posix-acl-permission.c" title="fs/posix_acl.c · posix_acl_permission(), фрагменты" tag="Linux v6.18" fontSize="0.37rem" collapse="5-13,16-20,23-30,33-37" maxHeight="300px">
-  <TCallout :line="15" :col="25" :span="19" :n="4" />
-  <TCallout :line="22" :col="25" :span="21" :n="5" />
-  <TCallout :line="38" :col="1" :span="65" :rows="8" :n="6" />
-  <TCallout :line="47" :col="1" :span="45" :rows="4" :n="7" />
+<CodeSnippet src="snippets/posix-acl-get.c" title="fs/posix_acl.c · __get_acl() → get_inode_acl()" tag="Linux v6.18" fontSize="0.36rem" collapse="6-15,20-34,36-43,52-59,61-63" height="205px" maxHeight="205px">
+  <TCallout :line="16" :col="9" :span="34" :rows="3" :n="4" />
+  <TCallout :line="44" :col="9" :span="61" :rows="8" :n="5" />
+  <TCallout :line="64" :col="9" :span="46" :rows="4" :n="6" />
 </CodeSnippet>
 
-<div class="text-xs mt-1 space-y-1">
-<div><span class="co-ball">4</span> именованный пользователь сравнивается с FSUID</div>
-<div><span class="co-ball">5</span> групповые записи перебираются, пока одна не даст все запрошенные права</div>
-<div><span class="co-ball">6</span> для класса группы применяется <code>ACL_MASK</code></div>
-<div><span class="co-ball">7</span> владелец и <code>ACL_OTHER</code> проверяются без маски</div>
+<div class="text-[0.65rem] leading-snug mt-1 space-y-1">
+<div><span class="co-ball">1</span> RCU-путь использует только кеш; отсутствие списка → <code>−EAGAIN</code>, незаполненный кеш → <code>−ECHILD</code></div>
+<div><span class="co-ball">2</span> обычный путь получает <code>ACL_TYPE_ACCESS</code> через <code>get_inode_acl()</code> и освобождает его после проверки</div>
+<div><span class="co-ball">3</span> <code>−EAGAIN</code> возвращает <code>acl_permission_check()</code> к триплетам группы и остальных</div>
+<div><span class="co-ball">4</span> заполненный кеш возвращается без обращения к файловой системе</div>
+<div><span class="co-ball">5</span> метод <code>get_acl</code> или <code>get_inode_acl</code> конкретной ФС загружает список</div>
+<div><span class="co-ball">6</span> полученный список сохраняется в кеше и возвращается вызывающей стороне</div>
 </div>
 
 </div>
@@ -4173,23 +4224,71 @@ layout: section
 
 <div class="text-xs opacity-70 mt-1">
 Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L317">fs/namei.c#L317–344</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L373">fs/posix_acl.c#L373–442</a>.
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L114">fs/posix_acl.c#L114–186</a>.
 </div>
 
 <Refs ids="linux-kernel man-acl" />
 
 <!--
 В разделе 2.8 acl_permission_check вызывал check_acl, но сама проверка списка
-была свёрнута. Теперь виден её путь. В RCU-режиме разрешено использовать
-только закешированный ACL: обращение к файловой системе могло бы блокироваться,
-поэтому при незаполненном кеше возвращается ECHILD и VFS повторяет операцию в
-обычном режиме. posix_acl_permission реализует алгоритм раздела 6.2: владелец,
-именованные пользователи, группа владельцев и именованные группы, остальные.
-Переменная found запоминает подходящую группу; если ни одна групповая запись
-не дала все запрошенные биты, ACL_OTHER уже не может разрешить доступ. Метка
-mask применяет маску к классу группы, check_perm – к владельцу и остальным.
-Capabilities здесь не проверяются: этот следующий этап остаётся в
-generic_permission после отказа DAC/ACL.
+была свёрнута. Теперь виден путь получения списка. В RCU-режиме разрешено
+использовать только закешированный ACL: обращение к файловой системе могло бы
+блокироваться, поэтому при незаполненном кеше возвращается ECHILD и VFS повторяет
+операцию в обычном режиме. В обычном режиме get_inode_acl сначала проверяет кеш,
+а при промахе вызывает метод get_acl или get_inode_acl конкретной файловой системы.
+Полученный список кешируется; sentinel и cmpxchg разрешают гонку параллельных
+обращений к кешу. Следующий слайд отдельно раскрывает алгоритм проверки списка.
+-->
+
+---
+
+# posix_acl_permission(): шесть шагов алгоритма
+
+<div class="text-xs mt-1">
+Нумерация повторяет алгоритм раздела 6.2. Функция возвращает <code>0</code> при разрешении и <code>−EACCES</code> при отказе; выноски в пояснениях прокручивают листинг к соответствующей проверке.
+</div>
+
+<div class="grid grid-cols-[0.95fr_1.05fr] gap-3 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/posix-acl-permission.c" title="fs/posix_acl.c · posix_acl_permission()" tag="Linux v6.18" fontSize="0.38rem" calloutId="acl-steps" height="335px" maxHeight="335px">
+  <TCallout :line="16" :col="25" :rows="6" :span="45" :n="2" />
+  <TCallout :line="22" :col="25" :rows="6" :span="45" :n="3" />
+  <TCallout :line="28" :col="25" :rows="8" :span="40" :n="4" />
+  <TCallout :line="36" :col="25" :rows="8" :span="40" :n="5" />
+  <TCallout :line="47" :col="25" :rows="5" :span="26" :n="6" />
+</CodeSnippet>
+
+</div>
+<div class="text-[0.68rem] leading-snug mt-1 space-y-1.5">
+<div><span class="co-ball">1</span> <b>Привилегированный процесс:</b> проверка capabilities находится не здесь, а в <code>generic_permission()</code> и выполняется после отказа DAC/ACL</div>
+<div><CodeCallout target="acl-steps" :line="16" :rows="6" :n="2" /> <b><code>ACL_USER_OBJ</code>:</b> FSUID равен владельцу файла → <code>check_perm</code> без маски; результат окончателен</div>
+<div><CodeCallout target="acl-steps" :line="22" :rows="6" :n="3" /> <b><code>ACL_USER</code>:</b> FSUID равен квалификатору записи → <code>mask</code>; эффективные права – <code>ACL_USER ∧ ACL_MASK</code>, результат окончателен</div>
+<div><CodeCallout target="acl-steps" :line="28" :rows="8" :n="4" /> <b><code>ACL_GROUP_OBJ</code>:</b> группа файла входит в группы процесса; при достаточных правах → <code>mask</code>, иначе <code>found = 1</code> и перебор продолжается</div>
+<div><CodeCallout target="acl-steps" :line="36" :rows="8" :n="5" /> <b><code>ACL_GROUP</code>:</b> перебираются именованные группы процесса; первая запись со всеми запрошенными правами → <code>mask</code>. Если ни одна не даёт их, <code>found</code> приводит к отказу на <code>ACL_OTHER</code></div>
+<div><CodeCallout target="acl-steps" :line="47" :rows="5" :n="6" /> <b><code>ACL_OTHER</code>:</b> только при <code>found = 0</code> выполняется <code>check_perm</code> без маски; иначе возвращается <code>−EACCES</code></div>
+<div class="p-1.5 border-l-4 border-amber-500 bg-amber-500/10">
+Для шага 1 при запросе <code>MAY_EXEC</code> требуется <code>x</code> хотя бы в одной записи ACL; <code>mask</code> обслуживает шаги 3–5, <code>check_perm</code> – шаги 2 и 6.
+</div>
+</div>
+</div>
+
+<div class="text-xs opacity-70 mt-1">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L373">fs/posix_acl.c#L373–442</a>.
+</div>
+
+<Refs ids="linux-kernel man-acl" />
+
+<!--
+Выноски 2–6 связывают шесть шагов раздела 6.2 с конкретными ветвями функции.
+Шаг 1 намеренно не отмечен в листинге: capabilities проверяются не здесь, а в
+generic_permission после отказа DAC/ACL. Владелец и именованный пользователь
+завершают проверку на первой подходящей по субъекту записи. Для групп переменная
+found запоминает совпадение по субъекту; если ни одна групповая запись не дала
+все запрошенные биты, ACL_OTHER уже не может разрешить доступ. Метка mask
+применяет маску к классу группы, check_perm – к владельцу и остальным. Листинг
+изначально полностью развёрнут; фиксированная высота включает прокрутку, а
+выноски в правой колонке автоматически показывают нужные строки.
 -->
 
 ---
@@ -4200,9 +4299,9 @@ generic_permission после отказа DAC/ACL.
 <div>
 
 <CodeSnippet src="snippets/posix-acl-set.c" title="fs/posix_acl.c · set_posix_acl()" tag="Linux v6.18" fontSize="0.4rem">
-  <TCallout :line="14" :col="2" :span="48" :n="1" />
-  <TCallout :line="17" :col="2" :span="66" :rows="5" :n="2" />
-  <TCallout :line="22" :col="2" :span="66" :n="3" />
+  <TCallout :line="14" :col="9" :span="42" :n="1" />
+  <TCallout :line="17" :col="9" :span="63" :rows="5" :n="2" />
+  <TCallout :line="22" :col="9" :span="54" :n="3" />
 </CodeSnippet>
 
 <div class="text-xs mt-2 space-y-1.5">
@@ -4211,20 +4310,15 @@ generic_permission после отказа DAC/ACL.
 <div><span class="co-ball">3</span> запись выполняет <code>inode_operations.set_acl</code> конкретной ФС</div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-<code>setfacl</code> → <code>setxattr()</code> → <code>do_set_acl()</code> →
-<code>vfs_set_acl()</code> → <code>set_posix_acl()</code>.
-</div>
-
 </div>
 <div>
 
-<CodeSnippet src="snippets/posix-acl-create.c" title="fs/posix_acl.c · posix_acl_create()" tag="Linux v6.18" fontSize="0.38rem" collapse="5-15,21-24,30-37,43-44" maxHeight="300px">
-  <TCallout :line="16" :col="2" :span="51" :n="4" />
-  <TCallout :line="17" :col="2" :span="55" :rows="4" :n="5" />
-  <TCallout :line="25" :col="2" :span="48" :n="6" />
-  <TCallout :line="29" :col="2" :span="50" :n="7" />
-  <TCallout :line="38" :col="2" :span="25" :rows="4" :n="8" />
+<CodeSnippet src="snippets/posix-acl-create.c" title="fs/posix_acl.c · posix_acl_create()" tag="Linux v6.18" fontSize="0.38rem" collapse="5-15,21-24,30-37,43-44" height="228px" maxHeight="228px">
+  <TCallout :line="16" :col="9" :span="38" :n="4" />
+  <TCallout :line="17" :col="17" :span="26" :rows="2" :n="5" />
+  <TCallout :line="25" :col="9" :span="11" :n="6" />
+  <TCallout :line="28" :col="9" :span="41" :n="7" />
+  <TCallout :line="38" :col="9" :span="29" :rows="3" :n="8" />
 </CodeSnippet>
 
 <div class="text-xs mt-1 space-y-1">
@@ -4236,6 +4330,11 @@ generic_permission после отказа DAC/ACL.
 </div>
 
 </div>
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+<code>setfacl</code> → <code>setxattr()</code> → <code>do_set_acl()</code> →
+<code>vfs_set_acl()</code> → <code>set_posix_acl()</code>.
 </div>
 
 <div class="text-xs opacity-70 mt-1">

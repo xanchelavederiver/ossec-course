@@ -60,6 +60,8 @@ const props = defineProps({
   calloutId: { type: String, default: '' },
   /** CSS max-height of the scrollable body, e.g. "280px". */
   maxHeight: { type: String, default: '' },
+  /** Fixed CSS height of the scrollable body; expansion does not resize it. */
+  height: { type: String, default: '' },
   /** CSS font-size override for the code. */
   fontSize: { type: String, default: '' },
   /** Extra bottom padding, e.g. "2.2em" — room for labels below the last line. */
@@ -444,7 +446,14 @@ provide('tc-gutter-ch', gutterCh)
 // a neighbouring box on the adjacent line.
 provide('tc-callout-registry', reactive([]))
 
-const bodyStyle = computed(() => props.maxHeight ? { maxHeight: props.maxHeight } : {})
+const bodyStyle = computed(() => {
+  const style = {}
+  if (props.height)
+    style.height = props.height
+  if (props.maxHeight)
+    style.maxHeight = props.maxHeight
+  return style
+})
 const rootStyle = computed(() => props.fontSize ? { fontSize: props.fontSize } : {})
 const innerStyle = computed(() => props.padBottom ? { paddingBottom: props.padBottom } : {})
 const numStyle = computed(() => ({ width: `${numWidth.value}ch` }))
