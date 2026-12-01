@@ -9,3 +9,9 @@ static int link_path_walk(const char *name, struct nameidata *nd)
 		err = may_lookup(idmap, nd);
 		if (unlikely(err))
 			return err;
+@@ 2516
+			link = walk_component(nd, 0);
+		} else {
+			/* not the last component */
+			link = walk_component(nd, WALK_MORE);
+		}

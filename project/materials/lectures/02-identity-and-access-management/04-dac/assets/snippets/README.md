@@ -31,8 +31,8 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | `namei-do_open.c` | `fs/namei.c` | 3961–3977 |
 | `namei-may_open.c` | `fs/namei.c` | 3527–3563 |
 | `namei-may_open-rest.c` | `fs/namei.c` | 3565–3584 |
-| `namei-link_path_walk.c` | `fs/namei.c` | 2441–2442, 2460–2461, 2466–2469 |
-| `namei-may_lookup.c` | `fs/namei.c` | 1852–1858 |
+| `namei-link_path_walk.c` | `fs/namei.c` | 2441–2442, 2460–2461, 2466–2469, 2516–2520 |
+| `namei-may_lookup.c` | `fs/namei.c` | 1852–1873 |
 | `fs-fileattr-storage.h` | `include/linux/fs.h` | 793–798, 2503–2506, 2552–2554 |
 | `inode-set-flags.c` | `fs/inode.c` | 2708–2714 |
 | `bitops-set-mask-bits.h` | `include/linux/bitops.h` | 358–369 |

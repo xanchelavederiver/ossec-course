@@ -1664,46 +1664,47 @@ Linux v6.18:
 доступа <code>r</code>, <code>w</code> и <code>x</code>, соответственно.
 </div>
 
-<BlockFlow size="0.54rem" class="mt-2" :blocks="[
-  { head: 'may_open() · may_create()', mono: true, sub: 'may_delete() · may_lookup() · …', flex: 1.35 },
+<BlockFlow size="0.48rem" class="mt-2" :blocks="[
+  { head: 'may_open() · may_create()', mono: true, sub: 'may_delete() · may_lookup() · …', flex: 1.3 },
   { head: 'inode_permission()', mono: true, fill: 'accent', sub: 'idmap, inode, mask', flex: 1.05 },
-  { head: 'do_inode_permission()', mono: true, sub: 'выбор реализации DAC', flex: 1.1 },
-  { head: 'generic_permission()', mono: true, fill: 'dark', sub: 'если нет i_op->permission', flex: 1.1 },
+  { head: 'do_inode_permission()', mono: true, sub: 'выбор реализации DAC', flex: 1.45 },
+  { head: 'generic_permission()', mono: true, fill: 'dark', sub: 'если нет i_op->permission', flex: 1.2 },
   { head: 'acl_permission_check()', mono: true, sub: 'триплеты / POSIX ACL', flex: 1.25 },
 ]" />
 
 <div class="grid grid-cols-[1fr_1.12fr] gap-3 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v6.18" fontSize="0.37rem" collapse="6-25" height="190px" maxHeight="190px">
-  <TCallout :line="26" :col="9" :span="49" :n="1" />
-  <TCallout :line="30" :col="9" :rows="5" :span="49" :n="2" />
+<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v6.18" fontSize="0.33rem" collapse="6-9,18-25" maxHeight="250px">
+  <TCallout :line="10" :col="9" :span="33" :n="1" />
+  <TCallout :line="14" :col="9" :rows="2" :span="34" :n="2" />
+  <TCallout :line="26" :col="9" :span="49" :n="3" />
+  <TCallout :line="30" :col="9" :rows="5" :span="49" :n="4" />
 </CodeSnippet>
-
-<div class="text-[0.65rem] leading-snug mt-1 space-y-1">
-<div><span class="co-ball">1</span> после проверок read-only FS, immutable и отображения UID/GID вызывается диспетчер DAC</div>
-<div><span class="co-ball">2</span> затем выполняются проверки device cgroup и LSM</div>
-</div>
 
 </div>
 <div>
 
-<CodeSnippet src="snippets/namei-do-inode-permission.c" title="fs/namei.c · do_inode_permission()" tag="Linux v6.18" fontSize="0.38rem">
-  <TCallout :line="5" :col="17" :rows="2" :span="59" :n="3" />
-  <TCallout :line="9" :col="17" :rows="3" :span="33" :n="4" />
-  <TCallout :line="13" :col="9" :span="46" :n="5" />
+<CodeSnippet src="snippets/namei-do-inode-permission.c" title="fs/namei.c · do_inode_permission()" tag="Linux v6.18" fontSize="0.3rem">
+  <TCallout :line="5" :col="17" :rows="2" :span="59" :n="5" />
+  <TCallout :line="9" :col="17" :rows="3" :span="33" :n="6" />
+  <TCallout :line="13" :col="9" :span="46" :n="7" />
 </CodeSnippet>
 
-<div class="text-[0.65rem] leading-snug mt-1 space-y-1">
-<div><span class="co-ball">3</span> если FS определила <code>inode_operations.permission</code>, вызывается её реализация</div>
-<div><span class="co-ball">4</span> иначе флаг <code>IOP_FASTPERM</code> запоминает отсутствие специального метода на время жизни inode</div>
-<div><span class="co-ball">5</span> без специального метода вызывается <code>generic_permission()</code>: триплеты, POSIX ACL, затем capabilities</div>
+<div class="text-[0.55rem] leading-snug mt-1 space-y-0.5">
+<div><span class="co-ball">1</span> при записи (<code>MAY_WRITE</code>) ядро отдельно проверяет дополнительные атрибуты</div>
+<div><span class="co-ball">2</span> так проверяется атрибут <code>i</code> (immutable): <code>IS_IMMUTABLE(inode)</code> приводит к <code>−EPERM</code> до DAC/ACL и capabilities</div>
+<div><span class="co-ball">3</span> после проверок read-only FS, immutable и отображения UID/GID вызывается диспетчер DAC</div>
+<div><span class="co-ball">4</span> затем выполняются проверки device cgroup и LSM</div>
+<div><span class="co-ball">5</span> если FS определила <code>inode_operations.permission</code>, вызывается её реализация</div>
+<div><span class="co-ball">6</span> иначе флаг <code>IOP_FASTPERM</code> запоминает отсутствие специального метода на время жизни inode</div>
+<div><span class="co-ball">7</span> без специального метода вызывается <code>generic_permission()</code>: триплеты, POSIX ACL, затем capabilities</div>
 </div>
 
 </div>
 </div>
 
-<div class="text-xs opacity-70 mt-1">
+<div class="text-xs opacity-70 mt-0">
 Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L521">fs/namei.c#L521–534</a> ·
 <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L568">#L568–603</a>.
 </div>
@@ -1717,8 +1718,9 @@ inode_permission встречается 50 раз в 24 C-файлах, generic_
 утверждение ограничено функциями рассматриваемой цепочки; это не статистика всех
 возможных механизмов авторизации ядра. Вызовы inode_permission охватывают открытие
 и исполнение, поиск компонентов пути, создание и удаление, ссылки, переименование,
-xattr и другие операции над объектами с inode. do_inode_permission выбирает
-специальный inode->i_op->permission, если он задан; иначе кеширует IOP_FASTPERM
+xattr и другие операции над объектами с inode. Выноски 1–2 показывают проверку
+immutable: при MAY_WRITE макрос IS_IMMUTABLE возвращает −EPERM до DAC/ACL.
+do_inode_permission выбирает специальный inode->i_op->permission, если он задан; иначе кеширует IOP_FASTPERM
 и вызывает generic_permission. Специальная реализация FS также может сама вызвать
 generic_permission как часть своей логики. После DAC inode_permission выполняет
 проверки device cgroup и LSM, поэтому generic_permission – не вся проверка доступа.
@@ -4458,8 +4460,7 @@ CAP_DAC_OVERRIDE</div></div>
 <div class="text-xs mt-2 space-y-1">
 <div><span class="co-ball">1</span> <code>dir</code> – inode каталога; <code>victim</code> – dentry файла; права на сам файл не проверяются (<Man p="unlink(2)" />)</div>
 <div><span class="co-ball">2</span> sticky и атрибуты <code>a</code>/<code>i</code> запрещают удаление независимо от DAC и capabilities</div>
-<div><span class="co-ball">3</span> LSM: <code>security_path_unlink()</code> и <code>security_inode_unlink()</code>; возможна проверка меток <code>security.*</code> xattr</div>
-<div><span class="co-ball">4</span> некорректное отображение UID/GID → <code>−EOVERFLOW</code></div>
+<div><span class="co-ball">3</span> некорректное отображение UID/GID → <code>−EOVERFLOW</code></div>
 </div>
 
 </div>
@@ -4469,7 +4470,7 @@ CAP_DAC_OVERRIDE</div></div>
   <TCallout :line="20" :col="9" :span="59" :n="1" />
   <TCallout :line="23" :col="9" :span="19" :n="2" />
   <TCallout :line="26" :col="9" :span="58" :rows="4" :n="2" />
-  <TCallout :line="14" :col="9" :span="53" :rows="3" :n="4" />
+  <TCallout :line="14" :col="9" :span="53" :rows="3" :n="3" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
@@ -4482,7 +4483,7 @@ Linux v6.18:
 </div>
 </div>
 
-<Refs ids="linux-kernel man-capabilities man-xattr" />
+<Refs ids="linux-kernel man-capabilities" />
 
 <style>
 .op-chain { display: flex; flex-direction: column; gap: 0.25em; font-size: 0.52rem; text-align: center; }
@@ -4685,7 +4686,7 @@ acc_mode обнуляется, поскольку разрешение на со
 <div class="text-xs mt-2 space-y-1">
 <div><span class="co-ball">1</span> <code>i_mode &amp; S_IFMT</code> – проверки <b>типа</b>: запрещены ссылка, запись в каталог и исполнение специальных файлов</div>
 <div><span class="co-ball">2</span> <code>path_noexec()</code>: <code>noexec</code> запрещает исполнение независимо от триплетов</div>
-<div><span class="co-ball">3</span> DAC/ACL для <code>acc_mode</code>; при отказе – <code>CAP_DAC_OVERRIDE</code> / <code>CAP_DAC_READ_SEARCH</code></div>
+<div><span class="co-ball">3</span> DAC/ACL для <code>acc_mode</code></div>
 <div><span class="co-ball">4</span> <b>append-only</b>: запись только с <code>O_APPEND</code>, без <code>O_TRUNC</code></div>
 <div><span class="co-ball">5</span> <code>O_NOATIME</code>: владелец inode или <code>CAP_FOWNER</code></div>
 </div>
@@ -4696,6 +4697,10 @@ LSM: <code>vfs_open()</code>, <code>security_file_post_open()</code>; метки
 </div>
 
 </div>
+</div>
+
+<div class="text-xs opacity-70 mt-1">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3527">may_open: fs/namei.c#L3527–3584</a>.
 </div>
 
 <Refs ids="linux-kernel man-open man-capabilities man-xattr" />
@@ -4716,30 +4721,30 @@ inode_permission с триплетами/ACL и возможным override че
 
 # Проверка пути: MAY_EXEC на каждом каталоге
 
-<BlockFlow size="0.57rem" :blocks="[
-  { head: 'link_path_walk(s, nd)', mono: true, sub: 'цикл по компонентам\nnd.path – текущий каталог' },
-  { head: 'may_lookup(idmap, nd)', mono: true, sub: 'inode = nd.path.dentry->d_inode' },
-  { head: 'inode_permission(..., MAY_EXEC)', mono: true, sub: 'права x на текущий каталог' },
-  { head: 'generic_permission()', mono: true, sub: 'триплеты и ACL → capabilities' },
-  { head: 'acl_permission_check()', mono: true, fill: 'dark', sub: 'i_mode, i_uid, i_gid' },
+<BlockFlow size="0.45rem" :blocks="[
+  { head: 'link_path_walk(s, nd)', mono: true, sub: 'цикл по компонентам\nnd.path – текущий каталог', flex: 1.2 },
+  { head: 'may_lookup(idmap, nd)', mono: true, sub: 'inode = nd.path.dentry->d_inode', flex: 1.2 },
+  { head: 'inode_permission(..., MAY_EXEC)', mono: true, sub: 'права x на текущий каталог', flex: 1.7 },
+  { head: 'generic_permission()', mono: true, sub: 'триплеты и ACL → capabilities', flex: 1.25 },
+  { head: 'acl_permission_check()', mono: true, fill: 'dark', sub: 'i_mode, i_uid, i_gid', flex: 1.3 },
 ]" />
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c · link_path_walk(): место вызова" tag="Linux v6.18" fontSize="0.45rem">
+<CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c · link_path_walk(): цикл разрешения пути" tag="Linux v6.18" fontSize="0.34rem">
   <TCallout :line="5" :col="9" :span="7" :n="1" />
   <TCallout :line="8" :col="23" :span="22" :n="2" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/namei-may_lookup.c" title="fs/namei.c · may_lookup() — полностью" tag="Linux v6.18" fontSize="0.45rem" class="mt-1">
+<CodeSnippet src="snippets/namei-may_lookup.c" title="fs/namei.c · may_lookup() — полностью" tag="Linux v6.18" fontSize="0.32rem" class="mt-1">
   <TCallout :line="7" :col="9" :span="58" :n="3" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
 Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L2441">link_path_walk: #L2441</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L1852">may_lookup: #L1852–1858</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L2441">link_path_walk: #L2441–2442, 2460–2469, 2516–2520</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L1852">may_lookup: #L1852–1873</a> ·
 <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L568">inode_permission: #L568–602</a>.
 </div>
 
@@ -4772,7 +4777,9 @@ Linux v6.18:
 <!--
 Схема замыкает общий шаблон: call site link_path_walk передаёт may_lookup
 idmap и nameidata; последняя получает inode текущего каталога и требует
-MAY_EXEC. Дальше цепочка совпадает с операциями удаления и создания.
+MAY_EXEC. Продолжение link_path_walk показывает переход к walk_component, а
+полный may_lookup – повторную проверку после выхода из RCU-режима.
+Дальше цепочка совпадает с операциями удаления и создания.
 inode_permission также проверяет read-only FS, immutable при MAY_WRITE и
 вызывает security_inode_permission. Поэтому итоговый список не сводится к
 триплетам: тип и монтирование, дополнительные атрибуты, capabilities и LSM
