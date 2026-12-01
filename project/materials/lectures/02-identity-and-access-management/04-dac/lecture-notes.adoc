@@ -30,7 +30,7 @@ include::../../00 - title/lecture-notes-defaults.adoc[]
 // links
 :dac-wiki: https://en.wikipedia.org/wiki/Discretionary_access_control
 :rh-dac: https://www.redhat.com/en/blog/linux-file-permissions-explained
-:rh-special-permitions: https://www.redhat.com/en/blog/suid-sgid-sticky-bit
+:rh-special-permissions: https://www.redhat.com/en/blog/suid-sgid-sticky-bit
 :unix-se-setuid-ignored: https://unix.stackexchange.com/a/2910
 :file-attribute-wiki: https://en.wikipedia.org/wiki/File_attribute
 
@@ -53,8 +53,8 @@ include::../../00 - title/lecture-notes-defaults.adoc[]
 :secure-del-corbet: https://lwn.net/Articles/462437/
 :secure-del-gutmann: https://ru.wikipedia.org/wiki/%D0%9C%D0%B5%D1%82%D0%BE%D0%B4_%D0%93%D1%83%D1%82%D0%BC%D0%B0%D0%BD%D0%B0
 
-:bash-source-execute_cmd_c-shell_execve: https://github.com/bminor/bash/blob/master/execute_cmd.c#L6126
-:bash-source-shell_c-shell_open_shell_script: https://github.com/bminor/bash/blob/master/shell.c#L1572
+:bash-source-execute_cmd_c-shell_execve: https://git.savannah.gnu.org/cgit/bash.git/tree/execute_cmd.c#n6126
+:bash-source-shell_c-shell_open_shell_script: https://git.savannah.gnu.org/cgit/bash.git/tree/shell.c#n1572
 
 // kernel sources
 :kernel-source-posix_types_h-uid-gid: https://github.com/torvalds/linux/blob/v6.18/include/uapi/asm-generic/posix_types.h#L48
@@ -358,7 +358,7 @@ $ ls f3/
 1-copy.txt  2.txt
 ----
 
-[#section-unix_alogorithm]
+[#section-unix_algorithm]
 === Алгоритм проверки прав доступа
 
 Проверка прав доступа осуществляется ядром ОС при выполнении каждого системного вызова, содержащего путь к файлу в списке аргументов.
@@ -2444,7 +2444,7 @@ other::r--
 
 ==== Алгоритм проверки прав доступа
 
-Проверка прав доступа к файлу с ассоциированным списком контроля доступа аналогичен алгоритму проверки классической модели (см. <<section-unix_alogorithm>>).
+Проверка прав доступа к файлу с ассоциированным списком контроля доступа аналогична алгоритму проверки классической модели (см. <<section-unix_algorithm>>).
 
 Принципиально, алгоритм проверки прав доступа выглядит следующим образом{nbsp}<<Kerrisk,[4,{nbsp}р.{nbsp}17.2]>><<ACL-MAN>>.
 
@@ -3708,7 +3708,7 @@ No Starch Press, 2019.
 Linux API.
 Исчерпывающее руководство."Питер", 2017.
 * [[[RH-DAC,5]]] link:{rh-dac}[[Red Hat Blog\] Linux file permissions explained]
-* [[[RH-3S,6]]] link:{rh-special-permitions}[[Red Hat Blog\] Linux permissions: SUID,SGID,and sticky bit]
+* [[[RH-3S,6]]] link:{rh-special-permissions}[[Red Hat Blog\] Linux permissions: SUID,SGID,and sticky bit]
 * [[[UNIX-SE,7]]] link:{unix-se-setuid-ignored}[[Unix StackExchange\] Allow setuid on shell scripts]
 * [[[Tevault,8]]] Tevault, Donald A. Mastering Linux Security and Hardening: A practical guide to protecting your Linux system from cyber attacks.
 Packt Publishing Ltd, 2023.

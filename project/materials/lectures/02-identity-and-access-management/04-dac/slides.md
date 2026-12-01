@@ -1374,7 +1374,7 @@ layout: section
 </div>
 <div>
 
-<TerminalCapture src="captures/07-inodes.txt" title="сервер · счётчик inode корневой ФС" fontSize="0.52rem" />
+<TerminalCapture src="captures/07-inodes.txt" title="сервер · счётчик inode корневой FS" fontSize="0.52rem" />
 
 <v-click>
 
@@ -1590,7 +1590,7 @@ Linux v6.18:
 
 
 <!--
-generic_permission – общая проверка POSIX-подобной ФС. Две идеи. Первая:
+generic_permission – общая проверка POSIX-подобной FS. Две идеи. Первая:
 триплеты проверяются первыми, привилегии – только при отказе (оптимизация).
 Вторая: «привилегированность» в ядре гранулярна – это capabilities
 CAP_DAC_OVERRIDE и CAP_DAC_READ_SEARCH, а не сравнение euid с нулём;
@@ -1681,7 +1681,7 @@ Linux v6.18:
 </CodeSnippet>
 
 <div class="text-[0.65rem] leading-snug mt-1 space-y-1">
-<div><span class="co-ball">1</span> после проверок read-only ФС, immutable и отображения UID/GID вызывается диспетчер DAC</div>
+<div><span class="co-ball">1</span> после проверок read-only FS, immutable и отображения UID/GID вызывается диспетчер DAC</div>
 <div><span class="co-ball">2</span> затем выполняются проверки device cgroup и LSM</div>
 </div>
 
@@ -1695,7 +1695,7 @@ Linux v6.18:
 </CodeSnippet>
 
 <div class="text-[0.65rem] leading-snug mt-1 space-y-1">
-<div><span class="co-ball">3</span> если ФС определила <code>inode_operations.permission</code>, вызывается её реализация</div>
+<div><span class="co-ball">3</span> если FS определила <code>inode_operations.permission</code>, вызывается её реализация</div>
 <div><span class="co-ball">4</span> иначе флаг <code>IOP_FASTPERM</code> запоминает отсутствие специального метода на время жизни inode</div>
 <div><span class="co-ball">5</span> без специального метода вызывается <code>generic_permission()</code>: триплеты, POSIX ACL, затем capabilities</div>
 </div>
@@ -1719,7 +1719,7 @@ inode_permission встречается 50 раз в 24 C-файлах, generic_
 и исполнение, поиск компонентов пути, создание и удаление, ссылки, переименование,
 xattr и другие операции над объектами с inode. do_inode_permission выбирает
 специальный inode->i_op->permission, если он задан; иначе кеширует IOP_FASTPERM
-и вызывает generic_permission. Специальная реализация ФС также может сама вызвать
+и вызывает generic_permission. Специальная реализация FS также может сама вызвать
 generic_permission как часть своей логики. После DAC inode_permission выполняет
 проверки device cgroup и LSM, поэтому generic_permission – не вся проверка доступа.
 -->
@@ -1831,7 +1831,7 @@ append-only, запрет удаления при разрешённом соз�
 <div class="grid grid-cols-3 gap-3 mt-3">
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
 <b>Журналирование данных файла</b><br/><br/>
-Журналирование ФС защищает целостность при сбоях, но включать его для всех
+Журналирование FS защищает целостность при сбоях, но включать его для всех
 файлов дорого. Точечное включение для избранных файлов требует
 отдельного флага.
 </div>
@@ -1967,8 +1967,8 @@ layout: section
 Определение и главное предупреждение: три разных понятия с похожими именами.
 Linux file attributes – флаги inode (i_flags, мы видели поле в разделе 2.8);
 extended attributes – другой механизм, раздел 5. Механизм нестандартный:
-вырос из ext2, покрытие и семантика слегка различаются между ФС – область
-применимости каждого атрибута нужно проверять для своей ФС.
+вырос из ext2, покрытие и семантика слегка различаются между FS – область
+применимости каждого атрибута нужно проверять для своей FS.
 -->
 
 ---
@@ -1986,7 +1986,7 @@ extended attributes – другой механизм, раздел 5. Меха�
 | `j` | data journaling | `FS_JOURNAL_DATA_FL` | журналирование записей данных файла |
 | `A` | no atime update | `FS_NOATIME_FL` | не обновлять время последнего доступа |
 | `C` | no copy on write | `FS_NOCOW_FL` | отключить COW (btrfs) |
-| `c` | compressed | `FS_COMPR_FL` | прозрачное сжатие (при поддержке ФС) |
+| `c` | compressed | `FS_COMPR_FL` | прозрачное сжатие (при поддержке FS) |
 | `d` | no dump | `FS_NODUMP_FL` | исключить из резервной копии `dump` |
 | `S` | sync updates | `FS_SYNC_FL` | синхронная запись (аналог `mount -o sync`) |
 | `D` | dirsync | `FS_DIRSYNC_FL` | синхронное обновление каталога |
@@ -2016,7 +2016,7 @@ C – те самые смежные задачи хранения. Наслед
 <div class="grid grid-cols-[1.15fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-Чтение и изменение выполняется утилитами пакета `e2fsprogs` (<Man p="lsattr(1)" />, <Man p="chattr(1)" />):
+Чтение и изменение выполняются утилитами пакета `e2fsprogs` (<Man p="lsattr(1)" />, <Man p="chattr(1)" />):
 
 <TerminalCapture title="bob@srv · lsattr и chattr" content="$ lsattr file.conf&#10;--------------e------- file.conf&#10;$ sudo chattr +i file.conf    # установить&#10;$ sudo chattr -i file.conf    # снять&#10;$ sudo chattr =ae journal.log # задать ровно эти" />
 
@@ -2305,11 +2305,11 @@ layout: section
 <Refs ids="man-chattr secure-del-lwn" />
 
 <!--
-Методика эксперимента: loop-устройство, ext2 (единственная ФС, для которой
+Методика эксперимента: loop-устройство, ext2 (единственная FS, для которой
 secure delete вообще заявлялся), debugfs находит номер блока данных, dd
 читает блок в обход файловой системы. Теперь мы можем проверить, что
 останется в блоке после удаления файла с атрибутом s. Техника чтения
-устройства в обход ФС сама по себе поучительна: право на файл – не право
+устройства в обход FS сама по себе поучительна: право на файл – не право
 на устройство.
 -->
 
@@ -2396,7 +2396,7 @@ secure delete вообще заявлялся), debugfs находит номе�
 <li>надёжное стирание магнитных носителей требует многократной перезаписи
 (метод Гутмана);</li>
 <li>переназначение секторов (remapping) и wear-levelling SSD оставляют
-копии данных вне достижимости ФС.</li>
+копии данных вне достижимости FS.</li>
 </ul>
 </div>
 
@@ -2465,7 +2465,7 @@ layout: section
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Пользовательские константы <code>FS_APPEND_FL</code>/<code>FS_IMMUTABLE_FL</code>
 и внутренние <code>S_APPEND</code>/<code>S_IMMUTABLE</code> принадлежат разным
-интерфейсам. Их преобразование и запись выполняет метод конкретной ФС.
+интерфейсам. Их преобразование и запись выполняет метод конкретной FS.
 </div>
 
 </div>
@@ -2520,7 +2520,7 @@ i_flags напрямую: проверки VFS
 <div class="space-y-2">
 <div><span class="co-ball">1</span> без метода <code>fileattr_get</code> операция не поддерживается: <code>−ENOIOCTLCMD</code></div>
 <div><span class="co-ball">2</span> LSM-хук может запретить чтение атрибутов до обращения к методу файловой системы</div>
-<div><span class="co-ball">3</span> метод ФС заполняет единый контейнер <code>file_kattr</code></div>
+<div><span class="co-ball">3</span> метод FS заполняет единый контейнер <code>file_kattr</code></div>
 <div><span class="co-ball">4</span> <code>flags</code> – классические флаги <code>FS_*_FL</code> для <code>FS_IOC_GETFLAGS</code>/<code>FS_IOC_SETFLAGS</code></div>
 <div><span class="co-ball">5</span> <code>fsx_xflags</code> – флаги XFS; <code>fsx_extsize</code> и <code>fsx_cowextsize</code> – подсказки о размере экстентов; <code>fsx_nextents</code> – их число при чтении; <code>fsx_projid</code> – идентификатор проекта</div>
 <div><span class="co-ball">6</span> <code>flags_valid</code> и <code>fsx_valid</code> показывают, какая группа полей инициализирована</div>
@@ -2550,7 +2550,7 @@ Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/file_attr.
 идентификатор. Биты flags_valid и fsx_valid выбирают, какая группа полей
 действительна; vfs_fileattr_set использует их при слиянии со старым состоянием.
 vfs_fileattr_get сначала проверяет
-наличие метода ФС, затем вызывает security_inode_file_getattr и только после
+наличие метода FS, затем вызывает security_inode_file_getattr и только после
 успеха LSM-хука обращается к inode->i_op->fileattr_get. Возврат ENOIOCTLCMD
 позволяет вызывающему коду распознать отсутствие реализации. На следующем
 слайде важно проследить повторное использование этого пути: vfs_fileattr_set
@@ -2590,7 +2590,7 @@ vfs_fileattr_get сначала проверяет
 <div><span class="co-ball">1</span> любое изменение требует владения inode или <code>CAP_FOWNER</code></div>
 <div><span class="co-ball">2</span> VFS читает прежние значения и дополняет незаданные поля</div>
 <div><span class="co-ball">3</span> после общих проверок выполняется LSM-хук</div>
-<div><span class="co-ball">4</span> запись выполняет метод <code>fileattr_set</code> конкретной ФС</div>
+<div><span class="co-ball">4</span> запись выполняет метод <code>fileattr_set</code> конкретной FS</div>
 <div><span class="co-ball">5</span> изменение <code>i</code>/<code>a</code> дополнительно требует <code>CAP_LINUX_IMMUTABLE</code></div>
 </div>
 
@@ -2712,7 +2712,7 @@ layout: section
 
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Стандартные утилиты (<code>ls</code>, <Man p="stat(1)" />) xattr не
-показывают; работа с ними вполняется посредством отдельных вызовов
+показывают; работа с ними выполняется посредством отдельных вызовов
 (<code>getxattr</code>/<code>setxattr</code>) и утилит пакета
 <code>attr</code>.
 </div>
@@ -2894,7 +2894,7 @@ layout: section
 
 ---
 
-# ФС связывает значения xattr с inode
+# FS связывает значения xattr с inode
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
@@ -2938,7 +2938,7 @@ layout: section
 </CodeSnippet>
 
 <div class="text-xs mt-1 space-y-1">
-<div><span class="co-ball">5</span> <code>super_block.s_xattr</code> – массив обработчиков ФС</div>
+<div><span class="co-ball">5</span> <code>super_block.s_xattr</code> – массив обработчиков FS</div>
 <div><span class="co-ball">6</span> обработчик задаёт <code>name</code>/<code>prefix</code> и методы <code>list</code>, <code>get</code>, <code>set</code></div>
 <div><span class="co-ball">7</span> <code>xattr_prefix()</code> возвращает <code>prefix</code>, иначе <code>name</code></div>
 </div>
@@ -2985,10 +2985,10 @@ rb_root.rb_node указывает на корневой rb_node, а кажды�
 целиком. В simple_xattr_get функция rb_find возвращает rb_node *, после чего
 rb_entry(rbp, struct simple_xattr, rb_node) через container_of вычитает из адреса
 поля его смещение внутри simple_xattr. Полученный указатель позволяет обратиться
-к name, size и value. Для дисковых ФС представление иное, поэтому этот пример нельзя
+к name, size и value. Для дисковых FS представление иное, поэтому этот пример нельзя
 генерализовать как формат ext4. Единая часть VFS – массив xattr_handler в
 super_block.s_xattr. Поля name и prefix задают два способа сопоставления:
-точное имя либо префикс с непустым суффиксом; get/set/list реализует ФС.
+точное имя либо префикс с непустым суффиксом; get/set/list реализует FS.
 xattr_prefix выбирает prefix, если он задан, иначе name. Следующий слайд
 показывает, как этот массив используется при разрешении имени.
 -->
@@ -3079,7 +3079,7 @@ super_block.s_xattr, сопоставляет префикс и заменяет
 
 <div class="space-y-1.5">
 <div><CodeCallout target="xattr-permission" :line="5" :n="1" /> запись запрещена для immutable/append-only inode и при некорректном отображении UID/GID</div>
-<div><CodeCallout target="xattr-permission" :line="17" :n="2" /> <code>security.*</code> и <code>system.*</code>: VFS не принимает решение; его выполняют ФС, LSM или специализированный путь ACL</div>
+<div><CodeCallout target="xattr-permission" :line="17" :n="2" /> <code>security.*</code> и <code>system.*</code>: VFS не принимает решение; его выполняют FS, LSM или специализированный путь ACL</div>
 <div><CodeCallout target="xattr-permission" :line="24" :n="3" /> <code>trusted.*</code>: требуется <code>CAP_SYS_ADMIN</code>; при чтении без неё возвращается <code>−ENODATA</code></div>
 <div><CodeCallout target="xattr-permission" :line="35" :n="4" /> <code>user.*</code>: только обычные файлы и каталоги; запись в sticky-каталоге требует владения inode или соответствующей capability</div>
 <div><CodeCallout target="xattr-permission" :line="44" :n="5" /> для <code>user.*</code> итоговая проверка использует обычные <code>MAY_READ</code>/<code>MAY_WRITE</code> через <code>inode_permission()</code></div>
@@ -3087,7 +3087,7 @@ super_block.s_xattr, сопоставляет префикс и заменяет
 
 <div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10">
 Возврат <code>0</code> для <code>security.*</code> и <code>system.*</code>
-<b>не означает разрешение операции</b>: далее действуют LSM и обработчик ФС.
+<b>не означает разрешение операции</b>: далее действуют LSM и обработчик FS.
 </div>
 
 </div>
@@ -3158,10 +3158,10 @@ layout: section
 |---|:---:|:---:|---|
 | `ACL_USER_OBJ` | – | `rwx` | `user::rwx` |
 | `ACL_USER` | `1003` | `r-x` | `user:alice:r-x` |
-| `ACL_USER` | `1337` | `r-x` | `user:1337:rw-` |
+| `ACL_USER` | `1337` | `r-x` | `user:1337:r-x` |
 | `ACL_GROUP_OBJ` | – | `r-x` | `group::r-x` |
 | `ACL_GROUP` | `1010` | `rw-` | `group:dev:rw-` |
-| `ACL_GROUP` | `1042` | `rw-` | `group:1042:rwx` |
+| `ACL_GROUP` | `1042` | `rw-` | `group:1042:rw-` |
 | `ACL_MASK` | – | `r-x` | `mask::r-x` |
 | `ACL_OTHER` | – | `r--` | `other::r--` |
 
@@ -3466,7 +3466,7 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 <div class="mt-1 space-y-1.5">
 <div><span class="co-ball">1</span> у владельца снято право чтения (<code>--w-r--r--+</code>), остальным чтение разрешено</div>
 <div><span class="co-ball">2</span> владелец <code>bob</code> не может прочитать <b>собственный</b> файл – проверка завершилась на <code>user::-w-</code>, щедрые правила дальше по списку не применяются</div>
-<div><span class="co-ball">3</span> после возврата <code>к</code> владельцу чтение разрешено</div>
+<div><span class="co-ball">3</span> после возврата владельцу права <code>r</code> чтение разрешено</div>
 <div><span class="co-ball">4</span> устанавливаем маску <code>--x</code>: <Man p="getfacl(1)" /> подсказывает эффективные права <code>#effective:---</code></div>
 <div><span class="co-ball">5</span> владелец читает файл: к <code>ACL_USER_OBJ</code> маска <b>не применяется</b></div>
 <div><span class="co-ball">6</span> для именованной записи <code>alice</code> маска действует – отказ</div>
@@ -3666,8 +3666,8 @@ file_reader – программа из assets/src, открывающая ар�
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
-<a href="https://github.com/bminor/bash/blob/master/execute_cmd.c#L6126">bash/execute_cmd.c#L6126</a> ·
-<a href="https://github.com/bminor/bash/blob/master/shell.c#L1572">bash/shell.c#L1572</a>
+<a href="https://git.savannah.gnu.org/cgit/bash.git/tree/execute_cmd.c#n6126">bash/execute_cmd.c#L6126</a> ·
+<a href="https://git.savannah.gnu.org/cgit/bash.git/tree/shell.c#n1572">bash/shell.c#L1572</a>
 </div>
 
 </div>
@@ -4202,7 +4202,7 @@ layout: section
 # `struct posix_acl`: объект с массивом записей
 
 <div class="text-xs mt-1">
-В памяти ядра POSIX ACL – объект с счётчиком ссылок и гибким массивом записей;
+В памяти ядра POSIX ACL – объект со счётчиком ссылок и гибким массивом записей;
 порядок элементов массива задаёт порядок их разбора при проверке доступа.
 </div>
 
@@ -4280,7 +4280,7 @@ a_count задаёт его логический размер, а макрос F
 <div><span class="co-ball">2</span> обычный путь получает <code>ACL_TYPE_ACCESS</code> через <code>get_inode_acl()</code> и освобождает его после проверки</div>
 <div><span class="co-ball">3</span> <code>−EAGAIN</code> возвращает <code>acl_permission_check()</code> к триплетам группы и остальных</div>
 <div><span class="co-ball">4</span> заполненный кеш возвращается без обращения к файловой системе</div>
-<div><span class="co-ball">5</span> метод <code>get_acl</code> или <code>get_inode_acl</code> конкретной ФС загружает список</div>
+<div><span class="co-ball">5</span> метод <code>get_acl</code> или <code>get_inode_acl</code> конкретной FS загружает список</div>
 <div><span class="co-ball">6</span> полученный список сохраняется в кеше и возвращается вызывающей стороне</div>
 </div>
 
@@ -4372,7 +4372,7 @@ found запоминает совпадение по субъекту; если 
 <div class="text-xs mt-2 space-y-1.5">
 <div><span class="co-ball">1</span> изменять ACL может владелец inode или процесс с <code>CAP_FOWNER</code></div>
 <div><span class="co-ball">2</span> <code>posix_acl_valid()</code> проверяет порядок записей, обязательные элементы и отображения UID/GID</div>
-<div><span class="co-ball">3</span> запись выполняет <code>inode_operations.set_acl</code> конкретной ФС</div>
+<div><span class="co-ball">3</span> запись выполняет <code>inode_operations.set_acl</code> конкретной FS</div>
 </div>
 
 </div>
@@ -4757,7 +4757,7 @@ Linux v6.18:
 <ul class="mt-1">
 <li><code>x</code> на каждый каталог пути – <code>link_path_walk()</code>;</li>
 <li>тип и <code>noexec</code> – <code>may_open()</code>;</li>
-<li>read-only ФС и immutable при записи – <code>inode_permission()</code>;</li>
+<li>read-only FS и immutable при записи – <code>inode_permission()</code>;</li>
 <li>триплеты, POSIX ACL, затем capabilities – <code>generic_permission()</code>;</li>
 <li>append-only и <code>O_NOATIME</code> – <code>may_open()</code>;</li>
 <li>LSM – <code>security_inode_permission()</code>, <code>vfs_open()</code>, <code>security_file_post_open()</code>; возможны проверки меток <code>security.*</code> xattr.</li>
@@ -4773,7 +4773,7 @@ Linux v6.18:
 Схема замыкает общий шаблон: call site link_path_walk передаёт may_lookup
 idmap и nameidata; последняя получает inode текущего каталога и требует
 MAY_EXEC. Дальше цепочка совпадает с операциями удаления и создания.
-inode_permission также проверяет read-only ФС, immutable при MAY_WRITE и
+inode_permission также проверяет read-only FS, immutable при MAY_WRITE и
 вызывает security_inode_permission. Поэтому итоговый список не сводится к
 триплетам: тип и монтирование, дополнительные атрибуты, capabilities и LSM
 могут независимо отклонить операцию. Расширенные атрибуты участвуют опосредованно
@@ -4789,7 +4789,7 @@ inode_permission также проверяет read-only ФС, immutable при 
 | Механизм | Что добавляет | Границы применимости |
 |---|---|---|
 | Триплеты, специальные биты, umask | базовое разграничение по владельцу, группе, остальным | три категории субъектов; `root` вне ограничений; право `w` неделимо |
-| Дополнительные атрибуты (`chattr`) | режимы файла: immutable, append-only, свойства хранения | снимаются обладателем `CAP_LINUX_IMMUTABLE`; набор зависит от ФС; `s` не реализован |
+| Дополнительные атрибуты (`chattr`) | режимы файла: immutable, append-only, свойства хранения | снимаются обладателем `CAP_LINUX_IMMUTABLE`; набор зависит от FS; `s` не реализован |
 | Расширенные атрибуты (xattr) | хранение меток LSM, capabilities, подписей, ACL | только контейнер: семантику придают потребители |
 | POSIX ACL | права именованным пользователям и группам, наследуемые умолчания | права не складываются в одной проверке; `ls` показывает маску; сложнее аудит |
 

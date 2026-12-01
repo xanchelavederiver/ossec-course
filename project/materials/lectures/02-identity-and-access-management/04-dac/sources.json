@@ -21,7 +21,7 @@
   { "id": "man-acl", "text": "acl(5) – Linux manual page: Access Control Lists.", "url": "https://man7.org/linux/man-pages/man5/acl.5.html" },
   { "id": "man-setfacl", "text": "setfacl(1), getfacl(1) – Linux manual pages (пакет acl).", "url": "https://man7.org/linux/man-pages/man1/setfacl.1.html" },
   { "id": "linux-kernel", "text": "Linux kernel: исходный код, версия v6.18.", "url": "https://github.com/torvalds/linux/tree/v6.18" },
-  { "id": "bash-src", "text": "GNU Bash: исходный код (зеркало bminor/bash): execute_cmd.c, shell.c.", "url": "https://github.com/bminor/bash" },
+  { "id": "bash-src", "text": "GNU Bash: исходный код (официальный репозиторий): execute_cmd.c, shell.c.", "url": "https://git.savannah.gnu.org/cgit/bash.git/" },
   { "id": "secure-del-bauer", "text": "Bauer S., Priyantha N. B. Secure Data Deletion for Linux File Systems. Proc. 10th USENIX Security Symposium, 2001.", "url": "https://www.usenix.org/legacy/events/sec01/full_papers/bauer/bauer.pdf" },
   { "id": "secure-del-lwn", "text": "Corbet J. The brief history of \"secure delete\". LWN.net, 2011.", "url": "https://lwn.net/Articles/462437/" },
   { "id": "gutmann", "text": "Gutmann P. Secure Deletion of Data from Magnetic and Solid-State Memory. Proc. 6th USENIX Security Symposium, 1996.", "url": "https://www.cs.auckland.ac.nz/~pgut001/pubs/secure_del.html" },

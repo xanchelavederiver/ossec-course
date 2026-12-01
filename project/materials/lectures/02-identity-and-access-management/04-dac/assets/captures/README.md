@@ -64,7 +64,7 @@
   root не может усечь/удалить; след `hehehe` затем удалён, rsyslog перезапущен.
 - `10-chattr-dir.txt` – `a`/`i` на каталоге /tmp/experiments.
 - `11-secure-delete.txt` – ext2 на loop: `+s` не перезаписывает блок
-  (debugfs/dd – чтение устройства в обход ФС).
+  (debugfs/dd – чтение устройства в обход FS).
 - `12-xattr.txt` – пространства имён user/trusted/security; setcap и
   `security.capability`.
 - `13-acl-basics.txt` – минимальный vs расширенный ACL;
