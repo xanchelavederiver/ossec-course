@@ -1652,6 +1652,79 @@ Linux v6.18:
 -->
 
 ---
+
+# inode_permission(): общий вход проверки доступа VFS
+
+<div class="text-xs mt-1">
+<b>Наиболее часто используемая из функций этой цепочки VFS.</b> Она проверяет
+<code>MAY_READ</code>, <code>MAY_WRITE</code> и <code>MAY_EXEC</code> для inode обычных файлов,
+каталогов и других объектов при открытии, разрешении пути, создании, удалении,
+связывании, переименовании и изменении атрибутов.<br>
+<code>MAY_READ</code>, <code>MAY_WRITE</code> и <code>MAY_EXEC</code> обозначают биты запрошенного
+доступа <code>r</code>, <code>w</code> и <code>x</code>, соответственно.
+</div>
+
+<BlockFlow size="0.54rem" class="mt-2" :blocks="[
+  { head: 'may_open() · may_create()', mono: true, sub: 'may_delete() · may_lookup() · …', flex: 1.35 },
+  { head: 'inode_permission()', mono: true, fill: 'accent', sub: 'idmap, inode, mask', flex: 1.05 },
+  { head: 'do_inode_permission()', mono: true, sub: 'выбор реализации DAC', flex: 1.1 },
+  { head: 'generic_permission()', mono: true, fill: 'dark', sub: 'если нет i_op->permission', flex: 1.1 },
+  { head: 'acl_permission_check()', mono: true, sub: 'триплеты / POSIX ACL', flex: 1.25 },
+]" />
+
+<div class="grid grid-cols-[1fr_1.12fr] gap-3 mt-2 items-start">
+<div>
+
+<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v6.18" fontSize="0.37rem" collapse="6-25" height="190px" maxHeight="190px">
+  <TCallout :line="26" :col="9" :span="49" :n="1" />
+  <TCallout :line="30" :col="9" :rows="5" :span="49" :n="2" />
+</CodeSnippet>
+
+<div class="text-[0.65rem] leading-snug mt-1 space-y-1">
+<div><span class="co-ball">1</span> после проверок read-only ФС, immutable и отображения UID/GID вызывается диспетчер DAC</div>
+<div><span class="co-ball">2</span> затем выполняются проверки device cgroup и LSM</div>
+</div>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/namei-do-inode-permission.c" title="fs/namei.c · do_inode_permission()" tag="Linux v6.18" fontSize="0.38rem">
+  <TCallout :line="5" :col="17" :rows="2" :span="59" :n="3" />
+  <TCallout :line="9" :col="17" :rows="3" :span="33" :n="4" />
+  <TCallout :line="13" :col="9" :span="46" :n="5" />
+</CodeSnippet>
+
+<div class="text-[0.65rem] leading-snug mt-1 space-y-1">
+<div><span class="co-ball">3</span> если ФС определила <code>inode_operations.permission</code>, вызывается её реализация</div>
+<div><span class="co-ball">4</span> иначе флаг <code>IOP_FASTPERM</code> запоминает отсутствие специального метода на время жизни inode</div>
+<div><span class="co-ball">5</span> без специального метода вызывается <code>generic_permission()</code>: триплеты, POSIX ACL, затем capabilities</div>
+</div>
+
+</div>
+</div>
+
+<div class="text-xs opacity-70 mt-1">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L521">fs/namei.c#L521–534</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L568">#L568–603</a>.
+</div>
+
+<Refs ids="linux-kernel" />
+
+<!--
+Проверка утверждения о частоте выполнена по полному дереву Git тега v6.18:
+inode_permission встречается 50 раз в 24 C-файлах, generic_permission – 22 раза
+в 17 файлах, acl_permission_check – два раза в одном файле. Поэтому на слайде
+утверждение ограничено функциями рассматриваемой цепочки; это не статистика всех
+возможных механизмов авторизации ядра. Вызовы inode_permission охватывают открытие
+и исполнение, поиск компонентов пути, создание и удаление, ссылки, переименование,
+xattr и другие операции над объектами с inode. do_inode_permission выбирает
+специальный inode->i_op->permission, если он задан; иначе кеширует IOP_FASTPERM
+и вызывает generic_permission. Специальная реализация ФС также может сама вызвать
+generic_permission как часть своей логики. После DAC inode_permission выполняет
+проверки device cgroup и LSM, поэтому generic_permission – не вся проверка доступа.
+-->
+
+---
 layout: section
 ---
 
@@ -3875,45 +3948,37 @@ setfacl пересчитывает маску как ИЛИ прав класс�
 
 # Демо 14: chmod и маска
 
-<div class="grid grid-cols-[0.92fr_1.08fr_0.92fr] gap-3 mt-2 items-start">
-<div>
+<div class="grid grid-cols-[0.92fr_1.08fr_0.92fr] gap-x-3 gap-y-2 mt-2">
 
 <TerminalCapture src="captures/15-acl-mask.txt" section="1" title="bob@srv · минимальный ACL" fontSize="0.4rem">
   <TCallout :line="15" :col="1" :span="10" :n="1" />
 </TerminalCapture>
-
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<span class="co-ball">1</span> в минимальном списке маски нет:
-<code>chmod 0770</code> изменяет саму запись <code>ACL_GROUP_OBJ</code> на <code>rwx</code>
-</div>
-
-</div>
-<div>
 
 <TerminalCapture src="captures/15-acl-mask.txt" section="2" title="bob@srv · расширенный ACL" fontSize="0.4rem">
   <TCallout :line="12" :col="1" :span="17" :n="2" />
   <TCallout :line="17" :col="1" :rows="3" :span="30" :n="3" />
 </TerminalCapture>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<span class="co-ball">2</span> <code>chmod 0333</code> применяется к расширенному списку&ensp;
-<span class="co-ball">3</span> записи сохранены, а второй триплет записан в <code>mask::-wx</code>; <code>#effective</code> показывает результат маскирования
-</div>
-
-</div>
-<div>
-
 <TerminalCapture src="captures/15-acl-mask.txt" section="3" title="bob@srv · явная смена маски" fontSize="0.4rem" padBottom="0.4em">
   <TCallout :line="13" :col="1" :span="28" :n="4" />
   <TCallout :line="15" :col="5" :span="3" :n="4" />
 </TerminalCapture>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="h-full p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<span class="co-ball">1</span> в минимальном списке маски нет:
+<code>chmod 0770</code> изменяет саму запись <code>ACL_GROUP_OBJ</code> на <code>rwx</code>
+</div>
+
+<div class="h-full p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<span class="co-ball">2</span> <code>chmod 0333</code> применяется к расширенному списку&ensp;
+<span class="co-ball">3</span> записи сохранены, а второй триплет записан в <code>mask::-wx</code>; <code>#effective</code> показывает результат маскирования
+</div>
+
+<div class="h-full p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
 <span class="co-ball">4</span> <code>setfacl -m mask::--x</code> меняет маску,
 и именно она появляется во втором триплете <code>ls</code>: <code>-rw---xr--+</code>
 </div>
 
-</div>
 </div>
 
 <SrcRef>
@@ -4401,10 +4466,10 @@ CAP_DAC_OVERRIDE</div></div>
 <div>
 
 <CodeSnippet src="snippets/namei-may_delete.c" title="fs/namei.c · may_delete() — полностью" tag="Linux v6.18" fontSize="0.37rem">
-  <TCallout :line="20" :col="2" :span="65" :n="1" />
-  <TCallout :line="23" :col="2" :span="22" :n="2" />
-  <TCallout :line="26" :col="2" :span="69" :rows="4" :n="2" />
-  <TCallout :line="14" :col="2" :span="61" :rows="3" :n="4" />
+  <TCallout :line="20" :col="9" :span="59" :n="1" />
+  <TCallout :line="23" :col="9" :span="19" :n="2" />
+  <TCallout :line="26" :col="9" :span="58" :rows="4" :n="2" />
+  <TCallout :line="14" :col="9" :span="53" :rows="3" :n="4" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
@@ -4472,13 +4537,13 @@ MAY_WRITE | MAY_EXEC)</div></div>
 <div>
 
 <CodeSnippet src="snippets/namei-vfs_create.c" title="fs/namei.c · vfs_create() — полностью" tag="Linux v6.18" fontSize="0.38rem">
-  <TCallout :line="6" :col="2" :span="40" :n="2" />
-  <TCallout :line="13" :col="2" :span="71" :n="3" />
-  <TCallout :line="14" :col="2" :span="50" :n="4" />
+  <TCallout :line="6" :col="9" :span="39" :n="2" />
+  <TCallout :line="13" :col="9" :span="62" :n="3" />
+  <TCallout :line="14" :col="9" :span="49" :n="4" />
 </CodeSnippet>
 
 <CodeSnippet src="snippets/namei-may_create.c" title="fs/namei.c · may_create() — полностью" tag="Linux v6.18" fontSize="0.4rem" class="mt-1">
-  <TCallout :line="13" :col="2" :span="62" :n="1" />
+  <TCallout :line="12" :col="9" :span="58" :n="1" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
@@ -4551,13 +4616,13 @@ inode_permission(idmap, inode, MAY_OPEN | acc_mode)</div></div>
 <div>
 
 <CodeSnippet src="snippets/open-sys_open.c" title="fs/open.c · системный вызов open" tag="Linux v6.18" fontSize="0.43rem">
-  <TCallout :line="5" :col="2" :span="60" :n="1" />
+  <TCallout :line="5" :col="9" :span="52" :n="1" />
 </CodeSnippet>
 
 <CodeSnippet src="snippets/namei-do_open.c" title="fs/namei.c · do_open(): передача режима и пути" tag="Linux v6.18" fontSize="0.4rem" class="mt-1">
-  <TCallout :line="6" :col="2" :span="15" :n="2" />
-  <TCallout :line="13" :col="2" :span="67" :n="3" />
-  <TCallout :line="17" :col="2" :span="61" :n="4" />
+  <TCallout :line="6" :col="17" :span="13" :n="2" />
+  <TCallout :line="13" :col="9" :span="56" :n="3" />
+  <TCallout :line="17" :col="17" :span="52" :n="4" />
 </CodeSnippet>
 
 <div class="text-xs mt-2 space-y-1">
@@ -4604,17 +4669,17 @@ acc_mode обнуляется, поскольку разрешение на со
 <div>
 
 <CodeSnippet src="snippets/namei-may_open.c" title="fs/namei.c · may_open(), строки 3527–3563" tag="Linux v6.18" fontSize="0.4rem">
-  <TCallout :line="11" :col="2" :span="34" :n="1" />
-  <TCallout :line="31" :col="2" :span="55" :rows="4" :n="2" />
+  <TCallout :line="11" :col="9" :span="33" :n="1" />
+  <TCallout :line="31" :col="9" :span="55" :rows="4" :n="2" />
 </CodeSnippet>
 
 </div>
 <div>
 
 <CodeSnippet src="snippets/namei-may_open-rest.c" title="fs/namei.c · may_open(), продолжение" tag="Linux v6.18" fontSize="0.43rem">
-  <TCallout :line="1" :col="2" :span="66" :n="3" />
-  <TCallout :line="8" :col="2" :span="70" :rows="6" :n="4" />
-  <TCallout :line="16" :col="2" :span="72" :rows="2" :n="5" />
+  <TCallout :line="1" :col="9" :span="60" :n="3" />
+  <TCallout :line="8" :col="9" :span="66" :rows="6" :n="4" />
+  <TCallout :line="16" :col="9" :span="62" :rows="2" :n="5" />
 </CodeSnippet>
 
 <div class="text-xs mt-2 space-y-1">
@@ -4664,11 +4729,11 @@ inode_permission с триплетами/ACL и возможным override че
 
 <CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c · link_path_walk(): место вызова" tag="Linux v6.18" fontSize="0.45rem">
   <TCallout :line="5" :col="9" :span="7" :n="1" />
-  <TCallout :line="8" :col="23" :span="21" :n="2" />
+  <TCallout :line="8" :col="23" :span="22" :n="2" />
 </CodeSnippet>
 
 <CodeSnippet src="snippets/namei-may_lookup.c" title="fs/namei.c · may_lookup() — полностью" tag="Linux v6.18" fontSize="0.45rem" class="mt-1">
-  <TCallout :line="7" :col="2" :span="63" :n="3" />
+  <TCallout :line="7" :col="9" :span="58" :n="3" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
