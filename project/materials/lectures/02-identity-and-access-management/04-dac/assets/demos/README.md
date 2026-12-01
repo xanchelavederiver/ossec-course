@@ -19,7 +19,7 @@ sudo env OSSEC_DEMO_VM=1 bash 01-file-perms.sh
 не установлены: `sudo apt-get install gcc acl attr`), `libcap2-bin`,
 `e2fsprogs`, `xxd`; для 09 – работающие `rsyslog` и `openssh-server`;
 для 11 – возможность создавать loop-устройства. Исходные тексты программ
-(`userinfo.c`, `groupinfo.c`, `hello.c`, `file_reader.c`) – в `../src/`.
+(`userinfo.c`, `groupinfo.c`, `hello.c`, `file_reader.c`, `bind_low_port.c`) – в `../src/`.
 
 | Сценарий | Слайды | Что показывает |
 |---|---|---|
@@ -29,19 +29,22 @@ sudo env OSSEC_DEMO_VM=1 bash 01-file-perms.sh
 | `04-setgid.sh` | раздел 2.5 | setgid на файле и каталоге |
 | `05-sticky.sh` | раздел 2.6 | sticky-бит в /tmp |
 | `06-umask.sh` | раздел 2.7 | umask 022/077 |
-| `08-chattr-immutable.sh` | раздел 5.2 | `+i` на PAM-конфигах (с восстановлением) |
-| `09-chattr-append.sh` | раздел 5.2 | `+a` на auth.log |
-| `10-chattr-dir.sh` | раздел 5.2 | `a`/`i` на каталоге |
-| `11-secure-delete.sh` | раздел 5.3 | атрибут `s` не работает (ext2, loop) |
-| `12-xattr.sh` | раздел 6 | пространства имён, setcap |
-| `13-acl-basics.sh` | раздел 7.1 | минимальный/расширенный ACL |
-| `14-acl-algorithm.sh` | раздел 7.2 | алгоритм проверки, johnny, O_RDWR |
-| `15-acl-mask.sh` | раздел 7.3 | chmod и ACL_MASK |
-| `16-acl-default.sh` | раздел 7.4 | default ACL |
+| `08-chattr-immutable.sh` | раздел 4.2 | `+i` на PAM-конфигах (с восстановлением) |
+| `09-chattr-append.sh` | раздел 4.2 | `+a` на auth.log |
+| `10-chattr-dir.sh` | раздел 4.2 | `a`/`i` на каталоге |
+| `11-secure-delete.sh` | раздел 4.3 | атрибут `s` не работает (ext2, loop) |
+| `12-xattr.sh` | раздел 5 | пространства имён, setcap |
+| `13-acl-basics.sh` | раздел 6.1 | минимальный/расширенный ACL |
+| `14-acl-algorithm.sh` | раздел 6.2 | алгоритм проверки, johnny, O_RDWR |
+| `15-acl-mask.sh` | раздел 6.3 | chmod и ACL_MASK |
+| `16-acl-default.sh` | раздел 6.4 | default ACL |
+| `17-capabilities-process.sh` | раздел 7.2 | наборы capabilities, `/proc`, `capsh` |
+| `18-capabilities-file.sh` | разделы 7.3–7.4 | файловые capabilities, `execve`, `no_new_privs` |
 
-Сценарии проверены 17.11.2026 на установленном Ubuntu Server 26.04.1
+Сценарии 01–16 проверены 17.11.2026 на установленном Ubuntu Server 26.04.1
 (эталонная ВМ, `project/scripts/vm/`): все 15 завершаются с кодом 0 и
-возвращают систему в исходное состояние. Особенности сервера: `/tmp` – tmpfs
+возвращают систему в исходное состояние. Сценарии 17–18 проверены так же
+01.12.2026: оба завершаются с кодом 0 и удаляют созданных пользователей. Особенности сервера: `/tmp` – tmpfs
 (демо 05, 10, 16 работают на нём: sticky-бит, `chattr +a/+i` и ACL
 поддерживаются; формат-атрибута `e` в `lsattr` там нет, поэтому демо 10
 снимает атрибут `chattr -i`, а не `chattr =e`); домашние каталоги создаются

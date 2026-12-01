@@ -1,0 +1,27 @@
+===== Без файловой capability =====
+
+$ gcc -Wall -Wextra -o bind_low_port bind_low_port.c
+
+$ ./bind_low_port
+bind 127.0.0.1:81: Permission denied
+
+===== cap_net_bind_service=ep =====
+
+# setcap cap_net_bind_service=ep /home/ossec-bob/bind_low_port
+
+# getcap /home/ossec-bob/bind_low_port
+/home/ossec-bob/bind_low_port cap_net_bind_service=ep
+
+# getfattr -n security.capability /home/ossec-bob/bind_low_port
+# file: home/ossec-bob/bind_low_port
+security.capability=0sAQAAAgAEAAAAAAAAAAAAAAAAAAA=
+
+getfattr: Removing leading '/' from absolute path names
+
+$ ./bind_low_port
+bind 127.0.0.1:81: success
+
+===== no_new_privs запрещает получение capability при execve =====
+
+$ setpriv --no-new-privs ./bind_low_port
+bind 127.0.0.1:81: Permission denied

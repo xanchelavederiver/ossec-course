@@ -1,0 +1,31 @@
+===== Непривилегированный процесс =====
+
+$ id; capsh --print | grep -E "^(Current:|Ambient set|Securebits:|uid=)"
+uid=1001(ossec-bob) gid=1001(ossec-bob) groups=1001(ossec-bob)
+Current: =
+Ambient set =
+Securebits: 00/0x0/1'b0 (no-new-privs=0)
+uid=1001(ossec-bob) euid=1001(ossec-bob)
+
+$ grep -E "^(Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs):" /proc/$$/status
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+
+===== Привилегированный процесс =====
+
+# sh -c grep\ -E\ \"\^\(Cap\(Inh\|Prm\|Eff\|Bnd\|Amb\)\|NoNewPrivs\):\"\ /proc/\$\$/status
+CapInh:	0000000000000000
+CapPrm:	000001ffffffffff
+CapEff:	000001ffffffffff
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+
+===== Декодирование маски =====
+
+# capsh --decode=0000000000000002
+0x0000000000000002=cap_dac_override

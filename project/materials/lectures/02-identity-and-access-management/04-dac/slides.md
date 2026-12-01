@@ -5,7 +5,7 @@ author: OSSec
 addons: [../../../theme]
 layout: cover
 colorSchema: light
-duration: 90min
+duration: 115min
 mdc: true
 selectable: true
 transition: slide-left
@@ -40,20 +40,21 @@ layout: default
 2. **Классическая модель Unix** – триплеты прав, специальные биты, umask
 3. **Ограничения классической модели** – задачи, которые трудно или невозможно
 решить с помощью триплетов
+4. **Дополнительные атрибуты файлов** – `chattr`: immutable, append-only
 
 </div>
 <div>
 
-4. **Дополнительные атрибуты файлов** – `chattr`: immutable, append-only
 5. **Расширенные атрибуты xattr** – метаданные «ключ–значение»
 6. **Списки контроля доступа** – POSIX ACL: записи, маска, наследование
-7. **Базовые файловые операции в ядре Linux** – `open`, создание, `unlink`
+7. **Linux Capabilities** – наборы процесса, файловые capabilities, `execve`, ограничения
+8. **Базовые файловые операции в ядре Linux** – `open`, создание, `unlink`
 
 <div class="mt-4 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Сквозной пример: сервер Ubuntu 26.04 (хост <code>srv</code>), пользователи
 <code>bob</code>, <code>alice</code>, <code>carol</code>, <code>dave</code>;
 разделы 2, 4–6 сопровождаются демонстрациями
-(<code>demos/01–16</code>).
+(<code>demos/01–18</code>).
 </div>
 
 </div>
@@ -64,14 +65,16 @@ layout: default
 </style>
 
 <!--
-Семь разделов. Центральный вывод лекции: классическая дискреционная модель
+Восемь разделов. Центральный вывод лекции: классическая дискреционная модель
 Unix остаётся ядром разграничения доступа в Linux, однако на практике её
 дополняют три механизма – дополнительные атрибуты файлов, расширенные
 атрибуты и списки контроля доступа, – каждый из которых решает свой класс
 задач и имеет собственные ограничения. Разделы 1–2 вводят модель, её
 механизмы и представление в VFS, раздел 3 формулирует ограничения, разделы
 4–6 разбирают расширения и их реализацию в ядре. Раздел 7 объединяет эти
-сведения на путях исполнения open, создания и unlink. Лекция опирается на
+сведения на путях исполнения open, создания и unlink. Раздел 7 разбирает
+ограничение полномочий субъекта через process/file capabilities, переходы при
+execve, no_new_privs и user namespaces. Лекция опирается на
 материал лекции 2: пользователи и группы, идентификаторы процесса.
 -->
 
@@ -350,7 +353,7 @@ layout: section
 <!--
 Таблица интерпретации прав. Следующие два слайда раскрывают по четыре
 практических следствия для файлов и каталогов. В ядре право прохода проверяется
-при разрешении каждого компонента пути (раздел 7.2, функция may_lookup).
+при разрешении каждого компонента пути (раздел 8.2, функция may_lookup).
 -->
 
 ---
@@ -424,7 +427,7 @@ layout: section
 <code>/home</code>, <code>/home/bob</code> и <code>r</code> на файл. В
 относительном пути проверяются только входящие в него каталоги.
 </div>
-<div class="mt-2">Демо 02 → слайд «Демо 02: относительный путь начинается с текущего каталога»; реализация – раздел 7.2.</div>
+<div class="mt-2">Демо 02 → слайд «Демо 02: относительный путь начинается с текущего каталога»; реализация – раздел 8.2.</div>
 </div>
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>3. <code>x</code> без <code>r</code>: доступ по известному имени.</b>
@@ -1594,7 +1597,7 @@ generic_permission – общая проверка POSIX-подобной FS. Д
 триплеты проверяются первыми, привилегии – только при отказе (оптимизация).
 Вторая: «привилегированность» в ядре гранулярна – это capabilities
 CAP_DAC_OVERRIDE и CAP_DAC_READ_SEARCH, а не сравнение euid с нулём;
-подробно о capabilities – в следующей лекции.
+подробно о capabilities – в разделе 8.
 -->
 
 ---
@@ -1677,7 +1680,7 @@ Linux v6.18:
 
 <CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v6.18" fontSize="0.33rem" collapse="6-9,18-25" maxHeight="250px">
   <TCallout :line="10" :col="9" :span="33" :n="1" />
-  <TCallout :line="14" :col="9" :rows="2" :span="34" :n="2" />
+  <TCallout :line="14" :col="17" :rows="2" :span="34" :n="2" />
   <TCallout :line="26" :col="9" :span="49" :n="3" />
   <TCallout :line="30" :col="9" :rows="5" :span="49" :n="4" />
 </CodeSnippet>
@@ -1883,7 +1886,7 @@ copy-on-write мешает базам данных. Нужны флаги «не
 | Метаданные подсистем безопасности (метки, подписи) | – | расширенные атрибуты xattr | **5** |
 | Права дополнительному пользователю / дополнительной группе | – | ACL: записи `ACL_USER`, `ACL_GROUP` | **6** |
 | Умолчания для создаваемых файлов | `umask`, setgid-каталог | ACL по умолчанию | **6** |
-| Исполнение от имени владельца файла | setuid/setgid | (capabilities – следующая лекция) | 2 |
+| Исполнение с ограниченными привилегиями | setuid/setgid | файловые и процессные capabilities | **7** |
 
 </div>
 
@@ -1901,7 +1904,8 @@ copy-on-write мешает базам данных. Нужны флаги «не
 лекции: не «замена» модели, а расширения вокруг неё; у каждого расширения –
 своя область применимости и свои ограничения, которые мы будем называть
 явно. POSIX ACL тоже хранятся в расширенных атрибутах, поэтому строка xattr
-связывает разделы 5 и 6. Последняя строка – анонс capabilities в следующей лекции.
+связывает разделы 5 и 6. Последняя строка ведёт к разделу 7: capabilities
+разделяют привилегии субъекта, а не добавляют очередной атрибут объекта.
 -->
 
 ---
@@ -2182,7 +2186,7 @@ layout: section
 
 <!--
 Задача 2 из раздела 3: append-only журнал. Проверки при удалении разобраны
-в разделе 4.4, а may_open в разделе 7.2 навязывает O_APPEND и запрещает
+в разделе 4.4, а may_open в разделе 8.2 навязывает O_APPEND и запрещает
 O_TRUNC для IS_APPEND-файлов.
 Демонстрация: после +a службы (rsyslog, sshd) продолжают работать – им
 достаточно дописывания; усечение, удаление, переименование от root
@@ -2201,7 +2205,7 @@ O_TRUNC для IS_APPEND-файлов.
 <TerminalCapture src="captures/10-chattr-dir.txt" section="2" title="bob@srv · +a: удалять нельзя, создавать можно" fontSize="0.47rem">
   <TCallout :line="3" :col="6" :span="1" :n="1" />
   <TCallout :line="5" :col="1" :rows="9" :span="50" :n="2" />
-  <TCallout :line="15" :col="1" :rows="2" :span="28" :n="3" />
+  <TCallout :line="15" :col="1" :rows="2" :span="25" :n="3" />
 </TerminalCapture>
 
 </div>
@@ -2448,7 +2452,7 @@ layout: section
 </CodeSnippet>
 
 <CodeSnippet src="snippets/bitops-set-mask-bits.h" title="include/linux/bitops.h · set_mask_bits()" tag="Linux v6.18" fontSize="0.34rem">
-  <TCallout :line="6" :col="1" :rows="4" :span="65" :n="5" />
+  <TCallout :line="6" :col="9" :rows="4" :span="57" :n="5" />
 </CodeSnippet>
 
 </div>
@@ -2652,7 +2656,7 @@ fileattr_set файловой системы. Для i и a действует �
 
 <div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 При открытии <code>may_open()</code> дополнительно запрещает <code>O_TRUNC</code>
-для append-only файла и требует <code>O_APPEND</code> при записи (раздел 7.2).
+для append-only файла и требует <code>O_APPEND</code> при записи (раздел 8.2).
 </div>
 
 </div>
@@ -2674,7 +2678,7 @@ immutable inode; поэтому ни DAC, ни CAP_DAC_OVERRIDE не обход�
 07–09, включая отказ для root без снятия атрибута. При открытии семантика a
 реализована отдельно в may_open: разрешено только дописывание с O_APPEND,
 усечение запрещено. Полные цепочки unlink и open собраны в заключительном
-разделе 7.
+разделе 8.
 -->
 
 ---
@@ -2877,7 +2881,7 @@ system – вообще не доступно напрямую, только ч�
 <!--
 Потребители xattr: SELinux (метки контекста – сверяются ядром по политике),
 файловые capabilities (гранулированная замена setuid-root – тема следующей
-лекции, здесь только транспорт), IMA/EVM (хеши и подписи для контроля
+лекции, здесь только транспорт; полный разбор – в разделе 7), IMA/EVM (хеши и подписи для контроля
 целостности). Демонстрация setcap показывает соответствие: высокоуровневая
 команда – это запись security.capability. И мост к разделу 6: ACL тоже
 живут в xattr, в пространстве system.
@@ -3289,7 +3293,7 @@ other::r--" lang="text" title="Длинная форма · getfacl" :numbers="f
 
 <TerminalCapture src="captures/13-acl-basics.txt" section="1" title="bob@srv · минимальный ACL" fontSize="0.5rem">
   <TCallout :line="8" :col="1" :rows="3" :span="10" :n="1" />
-  <TCallout :line="13" :col="1" :span="44" :n="2" />
+  <TCallout :line="13" :col="1" :span="43" :n="2" />
 </TerminalCapture>
 
 </div>
@@ -3297,7 +3301,7 @@ other::r--" lang="text" title="Длинная форма · getfacl" :numbers="f
 
 <TerminalCapture src="captures/13-acl-basics.txt" section="2" title="bob@srv · setfacl добавляет записи" fontSize="0.5rem" padBottom="0.4em">
   <TCallout :line="11" :col="1" :span="14" :n="3" />
-  <TCallout :line="13" :col="1" :span="10" :n="4" />
+  <TCallout :line="13" :col="1" :span="9" :n="4" />
   <TCallout :line="17" :col="11" :span="1" :n="5" />
   <TCallout :line="21" :col="1" :span="63" :n="6" />
 </TerminalCapture>
@@ -3454,7 +3458,7 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 <div>
 
 <TerminalCapture src="captures/14-acl-algorithm.txt" section="2" title="bob@srv · ACL_USER_OBJ" fontSize="0.45rem">
-  <TCallout :line="5" :col="1" :span="10" :n="1" />
+  <TCallout :line="5" :col="1" :span="11" :n="1" />
   <TCallout :line="14" :col="1" :span="29" :n="2" />
   <TCallout :line="16" :col="1" :rows="3" :span="17" :n="3" />
   <TCallout :line="25" :col="1" :span="9" :n="4" />
@@ -4138,7 +4142,7 @@ default-списком файл получает rw--w---- – пересече�
 <TerminalCapture src="captures/16-acl-default.txt" section="4" title="bob@srv · default-список с маской" fontSize="0.42rem">
   <TCallout :line="2" :col="17" :span="11" :n="1" />
   <TCallout :line="8" :col="1" :span="9" :n="2" />
-  <TCallout :line="18" :col="1" :rows="2" :span="40" :n="3" />
+  <TCallout :line="18" :col="1" :rows="2" :span="38" :n="3" />
 </TerminalCapture>
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
@@ -4428,9 +4432,727 @@ ACL_MASK реализуется отдельно через posix_acl_chmod и _
 layout: section
 ---
 
-# 7. Базовые файловые операции в ядре Linux
+# 7. Linux Capabilities
 
 <SectionTOC prefix="7" :current="1" :items="[
+  'Модель привилегий',
+  'Наборы capabilities процесса',
+  'Файловые capabilities и execve()',
+  'Назначение и ограничение привилегий',
+  'Реализация проверки в ядре',
+]" />
+
+---
+
+# Capabilities разделяют полномочия root на отдельные проверки
+
+<div>
+
+**Linux capabilities** – наборы отдельных привилегий, которые ядро проверяет
+при конкретных операциях. Вместо бинарного деления «UID 0 разрешено всё»
+появляется возможность выдать только необходимые полномочия
+(<Man p="capabilities(7)" />).
+</div>
+
+<div class="grid grid-cols-2 gap-4 mt-2">
+<div class="p-2 text-xs border-l-4 border-red-500 bg-red-500/10">
+<b>Классическая модель</b>
+<ul class="mt-1">
+<li>непривилегированный процесс – проверки UID/GID;</li>
+<li>процесс с эффективным UID 0 – обход большинства проверок;</li>
+<li>setuid-root передаёт сразу широкий набор полномочий.</li>
+</ul>
+</div>
+<div class="p-2 text-xs border-l-4 border-teal-500 bg-teal-500/10">
+<b>Модель Linux</b>
+<ul class="mt-1">
+<li>привилегии назначаются независимо друг от друга;</li>
+<li>действие требует конкретной capability в effective-наборе;</li>
+<li>файл или поток получает только заданное подмножество.</li>
+</ul>
+</div>
+</div>
+
+<div class="t-table text-xs mt-3">
+
+| Capability | Пример операции |
+|---|---|
+| `CAP_DAC_OVERRIDE` | обход проверок чтения, записи и исполнения DAC |
+| `CAP_NET_BIND_SERVICE` | bind к привилегированному порту без смены UID |
+| `CAP_FOWNER` | операции с чужим inode, обычно требующие владения |
+| `CAP_LINUX_IMMUTABLE` | установка и снятие атрибутов `i` и `a` |
+
+</div>
+
+<div class="mt-1 p-1 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+Capabilities – атрибут <b>потока</b>, а не постоянное разрешение пользователя.
+Далее для краткости используется привычное «процесс», если многопоточность не
+меняет смысл примера.
+</div>
+
+<Refs ids="man-capabilities" />
+
+<!--
+Мост от ACL: предыдущий раздел отвечал, каким субъектам разрешён доступ к
+объекту; capabilities отвечают, какие привилегированные операции может выполнить
+субъект. Важно не уравнивать UID 0 и capability: в ядре проверяются конкретные
+права. Capabilities относятся к потоку; «процесс» на слайдах – упрощение для
+однопоточных примеров. Набор capability не заменяет политику безопасности и не
+является назначением прав пользователю на неопределённый срок.
+-->
+
+---
+
+# Capability – дополнительная проверка, а не самостоятельная политика
+
+<BlockFlow size="0.58rem" class="mt-3" :blocks="[
+  { head: 'Операция', sub: 'open / write / unlink / …', flex: 1.1 },
+  { head: 'DAC / POSIX ACL', sub: 'триплеты и записи ACL', flex: 1.25 },
+  { head: 'capable()', mono: true, fill: 'accent', sub: 'привилегия при отказе DAC', flex: 1.1 },
+  { head: 'LSM', sub: 'дополнительная политика', fill: 'dark', flex: 1.0 },
+]" />
+
+<div class="grid grid-cols-2 gap-4 mt-4">
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>Когда capability меняет результат</b><br/>
+В <code>generic_permission()</code> сначала проверяются триплеты и ACL. При
+<code>−EACCES</code> процесс с <code>CAP_DAC_OVERRIDE</code> или, для отдельных
+операций, <code>CAP_DAC_READ_SEARCH</code> может получить доступ.
+</div>
+<div class="p-3 border-l-4 border-red-500 bg-red-500/10">
+<b>Когда capability не является решающей</b><br/>
+<code>IS_IMMUTABLE()</code> отклоняет запись до вызова DAC. Проверка LSM также
+может запретить операцию. Иной порядок действует и в других путях ядра.
+</div>
+</div>
+
+<div class="mt-4 p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+Схема показывает уже знакомый путь <code>generic_permission()</code>, а не
+универсальный порядок всех проверок Linux. Раздел 8 прослеживает этот путь на
+конкретных файловых операциях.
+</div>
+
+<Refs ids="linux-kernel man-capabilities" />
+
+<!--
+Связь с разделом 2: capability не «разрешает файл» сама по себе, а используется
+в определённой точке проверки. В generic_permission обычные правила идут первыми,
+capabilities вычисляются после отказа. Immutable проверяется в inode_permission
+до DAC, поэтому CAP_DAC_OVERRIDE его не обходят. После DAC выполняются device
+cgroup и LSM. Не распространять этот порядок на все остальные операции ядра.
+-->
+
+---
+layout: section
+---
+
+# 7. Linux Capabilities
+
+<SectionTOC prefix="7" :current="2" :items="[
+  'Модель привилегий',
+  'Наборы capabilities процесса',
+  'Файловые capabilities и execve()',
+  'Назначение и ограничение привилегий',
+  'Реализация проверки в ядре',
+]" />
+
+---
+
+# Пять наборов описывают текущие и будущие привилегии потока
+
+<div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
+<div class="t-table text-xs">
+
+| Набор | Роль |
+|---|---|
+| **permitted** | верхняя граница capabilities, которые поток может использовать |
+| **effective** | capabilities, действующие при проверках прямо сейчас |
+| **inheritable** | capabilities, которые могут быть сохранены через `execve()` по правилам файла |
+| **bounding** | ограничение capabilities, которые могут попасть в permitted после `execve()` |
+| **ambient** | capabilities, сохраняемые при исполнении непривилегированной программы |
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/cred-capabilities.h" title="include/linux/cred.h · struct cred" tag="Linux v6.18" fontSize="0.38rem">
+  <TCallout :line="3" :col="9" :span="50" :n="1" />
+  <TCallout :line="7" :col="9" :span="73" :n="2" />
+</CodeSnippet>
+
+<div class="text-xs mt-2 space-y-1">
+<div><span class="co-ball">1</span> при проверке ядро читает <code>cap_effective</code></div>
+<div><span class="co-ball">2</span> <code>user_ns</code> задаёт пространство, относительно которого действуют credentials</div>
+</div>
+
+</div>
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<b>Effective ⊆ permitted</b>. Остальные наборы не являются дополнительными
+текущими разрешениями: они ограничивают или сохраняют привилегии при последующих
+операциях и <code>execve()</code>.
+</div>
+
+<Refs ids="man-capabilities linux-kernel" />
+
+<!--
+Пять наборов нельзя пересказывать как пять одинаковых списков прав. Effective
+используется при проверке, permitted ограничивает effective, inheritable и
+ambient участвуют в переходах через execve, bounding ограничивает возможный рост.
+Capabilities относятся к потоку и хранятся в struct cred вместе с UID/GID.
+Поля user_ns связывает credentials с пространством имён; область действия будет
+рассмотрена в разделе 7.4. Не углубляться в RCU и счётчики ссылок – они уже
+разобраны на примере credentials в лекции 2.
+-->
+
+---
+
+# Наборы видны в /proc, а изменяются через capget() и capset()
+
+<div class="grid grid-cols-2 gap-4 mt-2 items-start">
+<div>
+
+<div class="t-table text-xs">
+
+| Поле `/proc/<pid>/status` | Набор |
+|---|---|
+| `CapInh` | inheritable |
+| `CapPrm` | permitted |
+| `CapEff` | effective |
+| `CapBnd` | bounding |
+| `CapAmb` | ambient |
+| `NoNewPrivs` | запрет получения новых привилегий при `execve()` |
+
+</div>
+
+<div class="mt-2 text-xs">
+Программный интерфейс – <Man p="capget(2)" /> и <Man p="capset(2)" />;
+для диагностики удобны <Man p="capsh(1)" /> и <Man p="proc_pid_status(5)" />.
+</div>
+
+</div>
+<div>
+
+<TerminalCapture title="bob@srv · чтение credentials" content="$ grep -E '^(Cap|NoNewPrivs)' /proc/$$/status&#10;CapInh: 0000000000000000&#10;CapPrm: 0000000000000000&#10;CapEff: 0000000000000000&#10;CapBnd: 000001ffffffffff&#10;CapAmb: 0000000000000000&#10;NoNewPrivs: 0&#10;$ capsh --decode=0000000000000002&#10;0x0000000000000002=cap_dac_override" fontSize="0.48rem" />
+
+<CodeSnippet src="snippets/proc-cap-status.c" title="fs/proc/array.c · формирование полей" tag="Linux v6.18" fontSize="0.36rem" class="mt-2" />
+
+</div>
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+Шестнадцатеричные значения – битовые маски. <code>CapEff = 0</code> означает,
+что ни одна capability не действует сейчас, даже если bounding-набор не пуст.
+</div>
+
+<Refs ids="man-capget man-capsh man-proc-status linux-kernel" />
+
+<!--
+Сначала сопоставить поля /proc с пятью наборами, затем показать практический
+способ чтения. capget/capset работают с версией ABI и битовыми массивами; для
+демонстрации достаточно capsh, поэтому libcap-dev не требуется. NoNewPrivs
+добавлен в таблицу как связанный атрибут, а не шестой набор capabilities.
+Поле CapBnd само по себе не предоставляет текущих полномочий. Код fs/proc/array.c
+подтверждает прямое чтение полей из struct cred.
+-->
+
+---
+
+# Демо 16: наборы процесса и декодирование маски
+
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
+<div>
+
+<TerminalCapture src="captures/17-capabilities-process.txt" section="1" title="ossec-bob@srv · обычный пользователь" fontSize="0.38rem">
+  <TCallout :line="11" :col="1" :span="28" :n="1" />
+</TerminalCapture>
+
+</div>
+<div>
+
+<TerminalCapture src="captures/17-capabilities-process.txt" section="2" title="root@srv · привилегированный процесс" fontSize="0.39rem">
+  <TCallout :line="4" :col="1" :span="28" :n="2" />
+</TerminalCapture>
+
+<TerminalCapture src="captures/17-capabilities-process.txt" section="3" title="capsh · бит 1" fontSize="0.46rem" class="mt-2">
+  <TCallout :line="3" :col="1" :span="37" :n="3" />
+</TerminalCapture>
+
+</div>
+</div>
+
+<div class="mt-2 grid grid-cols-3 gap-3 text-xs">
+<div><span class="co-ball">1</span> у обычного пользователя effective-набор пуст</div>
+<div><span class="co-ball">2</span> у root заполнены permitted и effective</div>
+<div><span class="co-ball">3</span> <code>capsh</code> переводит маску в имена capabilities</div>
+</div>
+
+<SrcRef>
+См. <code>demos/17-capabilities-process.sh</code>.
+</SrcRef>
+
+<Refs ids="man-capsh man-proc-status man-capabilities" />
+
+<!--
+Демонстрация выполнена на Ubuntu Server 26.04.1. У обычного пользователя
+CapInh/Prm/Eff/Amb равны нулю, но CapBnd содержит полный набор: это ограничение
+будущего роста, а не текущие права. У root permitted и effective заполнены.
+Последняя команда декодирует бит 1 как CAP_DAC_OVERRIDE. capsh также показывает
+securebits и no-new-privs; подробно no_new_privs появится в следующей демонстрации.
+-->
+
+---
+layout: section
+---
+
+# 7. Linux Capabilities
+
+<SectionTOC prefix="7" :current="3" :items="[
+  'Модель привилегий',
+  'Наборы capabilities процесса',
+  'Файловые capabilities и execve()',
+  'Назначение и ограничение привилегий',
+  'Реализация проверки в ядре',
+]" />
+
+---
+
+# Файловые capabilities назначают привилегии при execve(), а не при open()
+
+<div class="grid grid-cols-2 gap-4 mt-2 items-start">
+<div>
+
+<div>
+Исполняемому файлу назначают наборы <b>permitted</b>, <b>inheritable</b> и
+однобитовый признак <b>effective</b>. Они хранятся в расширенном атрибуте
+<code>security.capability</code> и участвуют в построении новых credentials при
+<Man p="execve(2)" />.
+</div>
+
+<div class="t-table text-xs mt-3">
+
+| Обозначение | Значение |
+|---|---|
+| `F(permitted)` | capabilities, которые файл может добавить в permitted |
+| `F(inheritable)` | ограничение вклада inheritable-набора потока |
+| `F(effective)` | если установлен, новый effective равен новому permitted |
+
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+Это <b>двоичная версионированная структура</b>, а не текстовая строка из вывода
+<code>getcap</code>. Назначение относится к конкретному файлу, а не к учётной
+записи пользователя на постоянной основе.
+</div>
+
+</div>
+<div>
+
+<TerminalCapture src="captures/12-xattr.txt" section="2" title="bob@srv · setcap и security.capability" fontSize="0.55rem" padBottom="0.4em">
+  <TCallout :line="2" :col="3" :span="44" :n="1" />
+  <TCallout :line="7" :col="1" :span="50" :n="2" />
+</TerminalCapture>
+
+<div class="mt-1 space-y-1.5 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div><span class="co-ball">1</span> <code>setcap</code> назначает <code>cap_net_bind_service</code> в permitted и effective</div>
+<div><span class="co-ball">2</span> <code>getfattr</code> показывает её физическое хранилище</div>
+</div>
+
+</div>
+</div>
+
+<SrcRef>
+См. <code>demos/12-xattr.sh</code>.
+</SrcRef>
+
+<Refs ids="man-capabilities man-xattr man-execve" />
+
+<!--
+Файловая capability начинает действовать при построении нового исполняемого
+образа в execve, а не при простом чтении или открытии файла. Обозначения F()
+относятся к файлу, P() – к потоку до execve, P'() – после него. Атрибут
+security.capability уже показан в разделе 5; здесь раскрывается его семантика.
+Значение base64 не разбирать вручную. Назначение capability конкретному файлу
+не означает постоянного разрешения пользователю. Это также мост к подробному
+разбору file/process capabilities в текущем разделе 7.
+-->
+
+---
+
+# execve() вычисляет новые наборы из старых credentials и файла
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
+<div>
+
+<CodeSnippet lang="text" :numbers="false" title="capabilities(7) · преобразование наборов" fontSize="0.5rem" code="P'(ambient)     = privileged(file) ? ∅ : P(ambient)
+P'(permitted)   = (P(inheritable) ∩ F(inheritable))
+                ∪ (F(permitted) ∩ P(bounding))
+                ∪ P'(ambient)
+P'(effective)   = F(effective) ? P'(permitted) : P'(ambient)
+P'(inheritable) = P(inheritable)
+P'(bounding)    = P(bounding)" />
+
+</div>
+<div class="text-xs">
+
+<ul class="space-y-1.5">
+<li><code>P()</code> – набор потока <b>до</b> <code>execve()</code>;</li>
+<li><code>P'()</code> – набор потока <b>после</b> <code>execve()</code>;</li>
+<li><code>F()</code> – файловый набор;</li>
+<li><code>∩</code> – пересечение, <code>∪</code> – объединение;</li>
+<li><code>privileged(file)</code> – файл с capabilities или setid-переходом.</li>
+</ul>
+
+<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10">
+Bounding и inheritable сохраняются; permitted объединяет три возможных источника.
+Effective заполняется из permitted, только если это требует файл.
+</div>
+
+</div>
+</div>
+
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+Формулы описывают обычный переход без специальных правил root и securebits.
+Они объясняют <b>построение</b> новых наборов, но не отменяют последующие проверки
+доступа и LSM.
+</div>
+
+<Refs ids="man-capabilities man-execve" />
+
+<!--
+Формулы дословно следуют capabilities(7), только & и | записаны как пересечение
+и объединение. ambient обнуляется для privileged-файла; permitted получает вклад
+inheritable, файлового permitted с учётом bounding и нового ambient. Effective
+равен permitted при F(effective), иначе ambient. Inheritable и bounding не
+меняются. Особые правила UID 0, set-user-ID-root, securebits, ptrace и инвариант
+ambient ⊆ permitted ∩ inheritable оговорить устно: они не помещаются на слайд и
+не должны превращать схему в ложное универсальное правило для всех случаев.
+-->
+
+---
+
+# cap_bprm_creds_from_file() строит credentials нового образа
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-1 items-start">
+<div>
+
+<CodeSnippet src="snippets/commoncap-exec.c" title="security/commoncap.c · cap_bprm_creds_from_file()" tag="Linux v6.18" fontSize="0.29rem" collapse="2-12,21-29,31-36,38-40,42-45,47-51" maxHeight="330px">
+  <TCallout :line="13" :col="9" :span="57" :n="1" />
+  <TCallout :line="19" :col="9" :span="72" :n="2" />
+  <TCallout :line="30" :col="17" :span="45" :n="3" />
+  <TCallout :line="46" :col="9" :span="77" :n="4" />
+  <TCallout :line="52" :col="9" :rows="4" :span="49" :n="5" />
+</CodeSnippet>
+
+</div>
+<div class="text-[0.65rem] leading-snug">
+<div class="space-y-1.5">
+<div><span class="co-ball">1</span> <code>get_file_caps()</code> читает файловые capabilities</div>
+<div><span class="co-ball">2</span> отдельная функция применяет особые правила root</div>
+<div><span class="co-ball">3</span> <code>NO_NEW_PRIVS</code> ограничивает рост привилегий</div>
+<div><span class="co-ball">4</span> permitted объединяется с вычисленным ambient</div>
+<div><span class="co-ball">5</span> effective заполняется из permitted либо ambient</div>
+</div>
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
+<code>bprm-&gt;cred</code> содержит <b>предлагаемые</b> credentials нового образа;
+прежний исполняемый образ не изменяется на месте.
+</div>
+</div>
+</div>
+
+<div class="text-xs opacity-70 mt-1">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/security/commoncap.c#L909">security/commoncap.c#L909–923, 925–927, 936–950, 956–958, 960–973</a>.
+</div>
+
+<Refs ids="linux-kernel man-execve man-capabilities man-prctl" />
+
+<!--
+Чтение листинга по выноскам. get_file_caps извлекает F(); handle_privileged_root
+учитывает UID 0. При небезопасном exec и NO_NEW_PRIVS permitted пересекается со
+старым permitted. File caps/setid очищают ambient, затем permitted объединяется
+с новым ambient, а effective вычисляется последним. Свёрнуты комментарии и
+вспомогательные присваивания; все выноски находятся на видимых строках. Новый
+набор формируется в bprm->cred для будущего образа, а не модифицирует старый
+процесс до успешного execve. Подробности audit и securebits намеренно опущены.
+-->
+
+---
+
+# Демо 17: одна capability вместо setuid-root
+
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
+<div>
+
+<TerminalCapture src="captures/18-capabilities-file.txt" section="1" title="ossec-bob@srv · без capability" fontSize="0.48rem">
+  <TCallout :line="3" :col="1" :rows="2" :span="38" :n="1" />
+</TerminalCapture>
+
+<TerminalCapture src="captures/18-capabilities-file.txt" section="2" title="root → ossec-bob · cap_net_bind_service=ep" fontSize="0.4rem" class="mt-1">
+  <TCallout :line="1" :col="3" :span="66" :n="2" />
+  <TCallout :line="12" :col="1" :rows="2" :span="34" :n="3" />
+</TerminalCapture>
+
+</div>
+<div>
+
+<TerminalCapture src="captures/18-capabilities-file.txt" section="3" title="ossec-bob@srv · no_new_privs" fontSize="0.48rem">
+  <TCallout :line="1" :col="1" :rows="2" :span="48" :n="4" />
+</TerminalCapture>
+
+<div class="text-xs mt-2 space-y-1.5">
+<div><span class="co-ball">1</span> без capability bind к порту 81 запрещён</div>
+<div><span class="co-ball">2</span> <code>setcap</code> записывает permitted + effective</div>
+<div><span class="co-ball">3</span> тот же пользователь успешно выполняет bind</div>
+<div><span class="co-ball">4</span> <code>no_new_privs</code> запрещает получение capability при <code>execve()</code></div>
+</div>
+
+</div>
+</div>
+
+<SrcRef>
+См. <code>demos/18-capabilities-file.sh</code> · <code>src/bind_low_port.c</code>.
+</SrcRef>
+
+<Refs ids="man-capabilities man-xattr man-setpriv man-prctl" />
+
+<!--
+Демонстрация выполнена на Ubuntu Server 26.04.1; порт 81 на loopback был свободен.
+Программа лишь создаёт TCP-сокет, выполняет bind и закрывает его. Без файловой
+capability получает Permission denied; после cap_net_bind_service=ep – success.
+UID пользователя не меняется и setuid-root не используется. getcap и getfattr
+показывают логическое и физическое представление. Под setpriv --no-new-privs тот
+же бинарный файл снова не может получить capability через execve. Это ограничение
+новых привилегий, а не отзыв всех уже существующих.
+-->
+
+---
+layout: section
+---
+
+# 7. Linux Capabilities
+
+<SectionTOC prefix="7" :current="4" :items="[
+  'Модель привилегий',
+  'Наборы capabilities процесса',
+  'Файловые capabilities и execve()',
+  'Назначение и ограничение привилегий',
+  'Реализация проверки в ядре',
+]" />
+
+---
+
+# Минимальная capability и no_new_privs уменьшают последствия компрометации
+
+<div class="grid grid-cols-2 gap-4 mt-3">
+<div class="p-3 border-l-4 border-teal-500 bg-teal-500/10">
+<b>Назначение</b>
+<ul class="mt-1">
+<li>выбирать одну необходимую capability, а не setuid-root;</li>
+<li>проверять результат через <code>getcap</code> и фактические наборы процесса;</li>
+<li>учитывать обновление пакета и копирование файла: xattr нужно проверить заново.</li>
+</ul>
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>Ограничение</b>
+<ul class="mt-1">
+<li><code>no_new_privs</code> запрещает получение новых привилегий при <code>execve()</code>;</li>
+<li>флаг не отзывает уже существующие capabilities;</li>
+<li>file capability – не постоянная авторизация пользователя.</li>
+</ul>
+</div>
+</div>
+
+<BlockFlow size="0.58rem" class="mt-4" :blocks="[
+  { head: 'setpriv --no-new-privs', mono: true, sub: 'атрибут потока', flex: 1.35 },
+  { head: 'execve()', mono: true, sub: 'файл с capabilities', flex: 1.0 },
+  { head: 'LSM_UNSAFE_NO_NEW_PRIVS', mono: true, sub: 'флаг небезопасного перехода', flex: 1.55 },
+  { head: 'cap_permitted ∩ old', mono: true, fill: 'accent', sub: 'рост отклонён', flex: 1.25 },
+]" />
+
+<div class="mt-4 p-3 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+Демо 17 подтверждает границу: после установки флага файл с
+<code>cap_net_bind_service=ep</code> снова не позволяет выполнить bind.
+Системный интерфейс – <Man p="prctl(2)" /> <code>PR_SET_NO_NEW_PRIVS</code>,
+утилита – <Man p="setpriv(1)" />.
+</div>
+
+<Refs ids="man-prctl man-setpriv man-capabilities" />
+
+<!--
+Практическая рекомендация – назначать минимально необходимую capability и
+проверять фактические наборы. При копировании или замене бинарного файла нельзя
+молча предполагать сохранение xattr: надо проверить конкретный способ установки
+или обновления. no_new_privs не отзывает существующие права, а предотвращает их
+рост при execve. В коде cap_bprm_creds_from_file это приводит к ограничению
+нового permitted старым набором; результат показан в демонстрации. Флаг наследуется
+и не сбрасывается обратно, но это свойство достаточно упомянуть устно.
+-->
+
+---
+
+# User namespace определяет область действия capability
+
+<div class="grid grid-cols-2 gap-4 mt-3">
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b><code>capable(cap)</code></b><br/>
+Эквивалентно <code>ns_capable(&amp;init_user_ns, cap)</code>: проверка относится к
+исходному пространству имён пользователей.
+</div>
+<div class="p-3 border-l-4 border-teal-500 bg-teal-500/10">
+<b><code>ns_capable(target_ns, cap)</code></b><br/>
+Проверка выполняется относительно пространства имён <b>целевого ресурса</b>,
+явно переданного вызывающим кодом.
+</div>
+</div>
+
+<BlockFlow size="0.62rem" class="mt-4" :blocks="[
+  { head: 'cred->user_ns', mono: true, sub: 'пространство credentials', flex: 1.25 },
+  { head: 'cap_effective', mono: true, fill: 'accent', sub: 'действующий набор', flex: 1.1 },
+  { head: 'target_ns', mono: true, sub: 'пространство ресурса', flex: 1.1 },
+  { head: '0 / −EPERM', mono: true, fill: 'dark', sub: 'результат cap_capable()', flex: 1.0 },
+]" />
+
+<div class="mt-4 p-3 border-l-4 border-red-500 bg-red-500/10">
+Capability, полученная в дочернем user namespace, <b>не предоставляет тем самым
+такой же привилегии в исходном namespace</b>. Для проверки важны оба пространства:
+пространство credentials и пространство ресурса.
+</div>
+
+<div class="mt-2 text-xs">
+Подробности отображения UID/GID, владельца namespace и наследования – в
+<Man p="user_namespaces(7)" />; на слайде важна только область действия проверки.
+</div>
+
+<Refs ids="man-user-namespaces man-capabilities linux-kernel" />
+
+<!--
+capable() всегда использует init_user_ns; ns_capable получает target_ns. В
+cap_capable_helper ядро сравнивает cred->user_ns с пространством ресурса и идёт
+по родительским namespace. Наличие capability в дочернем namespace не даёт её в
+родительском. Есть дополнительные правила для владельца namespace и проверки в
+предках; они будут видны в листинге раздела 7.5. Не превращать слайд в инструкцию
+по созданию namespace: эта тема относится к следующей теме курса об изоляции.
+-->
+
+---
+layout: section
+---
+
+# 7. Linux Capabilities
+
+<SectionTOC prefix="7" :current="5" :items="[
+  'Модель привилегий',
+  'Наборы capabilities процесса',
+  'Файловые capabilities и execve()',
+  'Назначение и ограничение привилегий',
+  'Реализация проверки в ядре',
+]" />
+
+---
+
+# Проверка проходит от capable() через LSM к effective-набору
+
+<BlockFlow size="0.45rem" :blocks="[
+  { head: 'capable(cap)', mono: true, sub: 'init_user_ns', flex: 1.0 },
+  { head: 'ns_capable(ns, cap)', mono: true, sub: 'явный target_ns', flex: 1.25 },
+  { head: 'security_capable()', mono: true, fill: 'accent', sub: 'вызов LSM-хука', flex: 1.2 },
+  { head: 'cap_capable()', mono: true, fill: 'dark', sub: 'effective + namespace', flex: 1.2 },
+]" />
+
+<div class="grid grid-cols-[1.1fr_1fr] gap-3 mt-2 items-start">
+<div>
+
+<CodeSnippet src="snippets/capability-checks.c" title="kernel/capability.c · capable()/ns_capable()" tag="Linux v6.18" fontSize="0.28rem" maxHeight="245px">
+  <TCallout :line="12" :col="9" :span="65" :n="1" />
+  <TCallout :line="28" :col="9" :span="39" :n="2" />
+</CodeSnippet>
+
+</div>
+<div>
+
+<CodeSnippet src="snippets/security-capable.c" title="security/security.c · LSM-хук" tag="Linux v6.18" fontSize="0.3rem">
+  <TCallout :line="6" :col="9" :span="52" :n="3" />
+</CodeSnippet>
+
+<CodeSnippet src="snippets/commoncap-capable.c" title="security/commoncap.c · cap_capable_helper()" tag="Linux v6.18" fontSize="0.27rem" maxHeight="175px" class="mt-1">
+  <TCallout :line="15" :col="17" :span="65" :n="4" />
+</CodeSnippet>
+
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-x-4 text-[0.62rem] leading-snug mt-1">
+<div><span class="co-ball">1</span> <code>ns_capable_common()</code> вызывает <code>security_capable()</code> с текущими credentials</div>
+<div><span class="co-ball">2</span> <code>capable()</code> задаёт <code>init_user_ns</code></div>
+<div><span class="co-ball">3</span> <code>call_int_hook()</code> передаёт решение зарегистрированным LSM</div>
+<div><span class="co-ball">4</span> общий механизм читает <code>cap_effective</code>; <code>0</code> означает успех, <code>−EPERM</code> – отказ</div>
+</div>
+
+<div class="text-[0.65rem] opacity-70 mt-1">
+Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/kernel/capability.c#L331">kernel/capability.c#L331–348, 361–365, 414–418</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/security/security.c#L1176">security.c#L1176–1182</a> ·
+<a href="https://github.com/torvalds/linux/blob/v6.18/security/commoncap.c#L68">commoncap.c#L68–103, 124–132</a>.
+</div>
+
+<Refs ids="linux-kernel man-capabilities man-user-namespaces" />
+
+<!--
+Читать цепочку слева направо. capable() задаёт init_user_ns, ns_capable() принимает
+namespace ресурса. ns_capable_common вызывает security_capable с current_cred(),
+а тот проходит через LSM hook. Общий обработчик cap_capable вызывает helper:
+при совпадении namespace проверяется cap_effective; далее действуют правила
+родительских namespace. Возвраты различаются: capable/ns_capable возвращают bool,
+cap_capable – 0 при успехе и отрицательный код при отказе. Поэтому нельзя
+представлять всю проверку как простую битовую операцию без LSM.
+-->
+
+---
+
+# Capabilities и DAC/ACL действуют в одном конвейере, но решают разные задачи
+
+<div class="t-table text-xs mt-3">
+
+| Критерий | DAC / POSIX ACL | Linux Capabilities |
+|---|---|---|
+| Основной вопрос | каким субъектам разрешён доступ к объекту? | какие привилегированные операции доступны субъекту? |
+| Данные | `i_mode`, записи `system.posix_acl_*` | наборы в `cred`, файловый `security.capability` |
+| Момент изменения | `chmod`, `setfacl`, наследование | `capset`, `execve`, назначение файлу |
+| Примеры | чтение, запись, исполнение для владельца, группы, именованного субъекта | `CAP_DAC_OVERRIDE`, `CAP_NET_BIND_SERVICE`, `CAP_LINUX_IMMUTABLE` |
+| Границы | не ограничивают root без дополнительных механизмов | не отменяют immutable, `no_new_privs`, namespace scope и LSM |
+
+</div>
+
+<div class="grid grid-cols-2 gap-4 mt-4">
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>Минимальная привилегия</b><br/>
+Вместо setuid-root – конкретная capability; вместо широкого доступа – точные
+записи DAC/ACL. Механизмы назначаются независимо и дополняют друг друга.
+</div>
+<div class="p-3 border-l-4 border-teal-500 bg-teal-500/10">
+<b>Переход к разделу 8</b><br/>
+При <code>open()</code>, создании, удалении и разрешении пути эти правила встречаются
+в конкретных цепочках ядра – с разным порядком и дополнительными условиями.
+</div>
+</div>
+
+<Refs ids="man-capabilities man-acl man-xattr linux-kernel" />
+
+<!--
+Финальный синтез не сводит модель к одной проверке. DAC/ACL описывают права на
+объект для субъектов; capabilities разделяют привилегии субъекта по операциям.
+Обе стороны участвуют в одном конвейере, но immutable, no_new_privs, namespace и
+LSM сохраняют самостоятельные ограничения. Теперь можно вернуться к полным путям
+open, создания, удаления и разрешения пути в разделе 8: читатель уже знает, что
+означает capability на схемах generic_permission.
+-->
+
+---
+layout: section
+---
+
+# 8. Базовые файловые операции в ядре Linux
+
+<SectionTOC prefix="8" :current="1" :items="[
   'Создание и удаление: mknod() и unlink()',
   'Открытие и разрешение пути: open()',
 ]" />
@@ -4582,9 +5304,9 @@ generic_permission может применить CAP_DAC_OVERRIDE. Полный 
 layout: section
 ---
 
-# 7. Базовые файловые операции в ядре Linux
+# 8. Базовые файловые операции в ядре Linux
 
-<SectionTOC prefix="7" :current="2" :items="[
+<SectionTOC prefix="8" :current="2" :items="[
   'Создание и удаление: mknod() и unlink()',
   'Открытие и разрешение пути: open()',
 ]" />
@@ -4808,7 +5530,8 @@ Linux – проверки в <code>acl_permission_check()</code> исполня
 каждого обращения к файлу. Механизмы-расширения снимают её ограничения
 точечно, и у каждого есть собственные границы – выбор механизма определяется
 задачей и моделью угроз. Разграничение полномочий самого <code>root</code> –
-тема следующей лекции (Linux Capabilities).
+ограничиваются capabilities из раздела 7, но DAC/ACL, immutable и LSM
+остаются самостоятельными условиями доступа.
 </div>
 
 <Refs ids="kerrisk-tlpi" />
@@ -4818,7 +5541,7 @@ Linux – проверки в <code>acl_permission_check()</code> исполня
 Центральный вывод лекции повторён явно: классическая модель – ядро, восемь
 проверок на каждый файловый вызов; расширения точечны, их границы названы.
 Открытый хвост – ограничение полномочий root: атрибут i лишь намекнул на
-направление, систематическое решение (capabilities) – следующая лекция.
+направление, систематическое решение (capabilities) разобрано в разделе 8.
 -->
 
 ---

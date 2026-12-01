@@ -57,6 +57,12 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | `posix-acl-permission.c` | `fs/posix_acl.c` | 373–385, 393–398, 407–415, 418–422, 429–442 |
 | `posix-acl-create.c` | `fs/posix_acl.c` | 632–673, 681 |
 | `posix-acl-set.c` | `fs/posix_acl.c` | 933–955 |
+| `cred-capabilities.h` | `include/linux/cred.h` | 122–126, 139 |
+| `proc-cap-status.c` | `fs/proc/array.c` | 324–328, 333 |
+| `commoncap-exec.c` | `security/commoncap.c` | 909–923, 925–927, 936–950, 956–958, 960–973 |
+| `capability-checks.c` | `kernel/capability.c` | 331–348, 361–365, 414–418 |
+| `security-capable.c` | `security/security.c` | 1176–1182 |
+| `commoncap-capable.c` | `security/commoncap.c` | 68–82, 88–89, 95–96, 102–103, 124–132 |
 
 Illustrative fragments that are not verbatim sources stay inline on the slides:
 the `ioctl(FS_IOC_GETFLAGS/SETFLAGS)` pseudocode (section 4, `CodeSnippet`
