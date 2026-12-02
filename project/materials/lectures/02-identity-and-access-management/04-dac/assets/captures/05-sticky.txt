@@ -16,6 +16,8 @@ drwxrwxrwt 14 root  root 300 Nov 17 19:02 ..
 -rw-r--r--  1 alice bob    6 Nov 17 19:02 file.txt
 $ whoami
 bob
+$ printf "cannot modify\n" >> /tmp/experiments/file.txt
+bash: /tmp/experiments/file.txt: Permission denied
 $ rm /tmp/experiments/file.txt
 $ ls -l /tmp/experiments/file.txt
 ls: cannot access '/tmp/experiments/file.txt': No such file or directory

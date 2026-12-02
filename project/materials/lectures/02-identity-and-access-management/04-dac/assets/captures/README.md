@@ -48,14 +48,15 @@
 
 - `01-file-perms.txt` – права файлов: ELF исполняется без `r` (копия
   сохраняет имя `ls` – coreutils 26.04 multi-call), скрипту нужны `r`+`x`,
-  шебанг.
+  шебанг; владелец, группа и остальные без перехода к следующему триплету.
 - `02-dir-perms.txt` – каталоги: `r` без `x` (включая исходные права на
   `f/3.txt` до `chmod` и знаки `?` после), `x` без `r`, `w` только с `x`,
   абсолютный и относительный путь из текущего каталога `restricted/f4`.
 - `03-setuid.txt` – setuid-root в /usr/bin; `S` на копии `passwd` без `x`;
   `userinfo` (src); setuid на скрипте игнорируется.
 - `04-setgid.txt` – `groupinfo`; setgid-каталог: наследование группы.
-- `05-sticky.txt` – удаление чужого файла: свой каталог vs `/tmp` c `t`.
+- `05-sticky.txt` – удаление чужого файла: свой каталог vs `/tmp` c `t`;
+  запись в read-only файл запрещена, а удаление через каталог разрешено.
 - `06-umask.txt` – umask 022/077 при создании файлов и каталогов.
 - `07-inodes.txt` – `df --inodes /` (мотивация хранения прав в inode).
 - `08-chattr-immutable.txt` – `+i` на /etc/pam.d/common-*: отказ root;
@@ -77,11 +78,23 @@
   независимость списков, `system.posix_acl_default`.
 - `17-capabilities-process.txt` – пять наборов capabilities в `/proc`, `capsh`,
   сравнение непривилегированного и привилегированного процессов.
-- `18-capabilities-file.txt` – `cap_net_bind_service=ep`, bind порта 81,
-  `security.capability`, ограничение через `no_new_privs`.
+- `18-capabilities-file.txt` – `cap_net_bind_service=p` и `=ep`, bind порта 81,
+  `security.capability`, `no_new_privs` до и после получения capability.
+- `19-capabilities-bounding.txt` – `EPERM` на `execve()` при усечении file
+  permitted; inheritable-вклад при том же bounding.
+- `20-capabilities-ambient.txt` – сохранение ambient при обычном `execve()` и
+  очистка при файле с capabilities.
+- `21-capabilities-uid0.txt` – setuid-root с file capabilities и без них;
+  effective UID 0 с полным и ограниченным наборами.
+- `22-capabilities-userns.txt` – одинаковый полный effective-набор в новом user
+  namespace; разный результат bind для исходного и нового network namespaces.
+- `23-open-descriptor.txt` – доступ через descriptor после `chmod`, `rename`,
+  `unlink`; `st_nlink=0` при сохранении данных.
 
 01.12.2026 транскрипты 17–18 записаны на отдельном одноразовом оверлее той же
-эталонной ВМ; обе демонстрации завершились с кодом 0.
+эталонной ВМ; обе демонстрации завершились с кодом 0. 02.12.2026 на новом
+оверлее перезаписаны затронутые секции 01, 05, 18 и добавлены транскрипты
+19–23; все восемь сценариев завершились с кодом 0.
 
 Курирование для ширины терминала (17.11.2026): в `09-chattr-append.txt` метки времени
 `auth.log` сокращены до `ЧЧ:ММ:СС`; в `13-acl-basics.txt` значение

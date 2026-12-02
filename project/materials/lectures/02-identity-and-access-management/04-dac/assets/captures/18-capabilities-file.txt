@@ -3,9 +3,40 @@
 $ gcc -Wall -Wextra -o bind_low_port bind_low_port.c
 
 $ ./bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
 bind 127.0.0.1:81: Permission denied
 
-===== cap_net_bind_service=ep =====
+===== permitted без effective: cap_net_bind_service=p =====
+
+# chown root:root /home/ossec-bob/bind_low_port
+
+# chmod 0755 /home/ossec-bob/bind_low_port
+
+# ls -l /home/ossec-bob/bind_low_port
+-rwxr-xr-x 1 root root 17192 Dec  2 13:01 /home/ossec-bob/bind_low_port
+
+# setcap cap_net_bind_service=p /home/ossec-bob/bind_low_port
+
+# getcap /home/ossec-bob/bind_low_port
+/home/ossec-bob/bind_low_port cap_net_bind_service=p
+
+$ ./bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000400
+CapEff: 0000000000000000
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+bind 127.0.0.1:81: Permission denied
+
+===== permitted + effective: cap_net_bind_service=ep =====
 
 # setcap cap_net_bind_service=ep /home/ossec-bob/bind_low_port
 
@@ -19,9 +50,35 @@ security.capability=0sAQAAAgAEAAAAAAAAAAAAAAAAAAA=
 getfattr: Removing leading '/' from absolute path names
 
 $ ./bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000400
+CapEff: 0000000000000400
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
 bind 127.0.0.1:81: success
 
-===== no_new_privs запрещает получение capability при execve =====
+===== no_new_privs до execve запрещает получение capability =====
 
 $ setpriv --no-new-privs ./bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 1
 bind 127.0.0.1:81: Permission denied
+
+===== no_new_privs после execve не отзывает effective =====
+
+$ ./bind_low_port --no-new-privs
+uid: real=1001 effective=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000400
+CapEff: 0000000000000400
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 1
+bind 127.0.0.1:81: success

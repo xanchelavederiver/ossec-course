@@ -1,0 +1,40 @@
+===== Без новых namespaces =====
+# sysctl net.ipv4.ip_unprivileged_port_start
+net.ipv4.ip_unprivileged_port_start = 1024
+$ /home/ossec-bob/bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+bind 127.0.0.1:81: Permission denied
+
+===== Root в user namespace, исходный network namespace =====
+# env BIND=/home/ossec-bob/bind_low_port unshare --user --map-root-user sh -c 'printf "user: "; readlink /proc/self/ns/user; printf "net: "; readlink /proc/self/ns/net; cat /proc/self/uid_map; exec "$BIND"'
+user: user:[4026532239]
+net: net:[4026531833]
+         0          0          1
+uid: real=0 effective=0
+CapInh: 0000000000000000
+CapPrm: 000001ffffffffff
+CapEff: 000001ffffffffff
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+bind 127.0.0.1:81: Permission denied
+
+===== Network namespace принадлежит новому user namespace =====
+# env BIND=/home/ossec-bob/bind_low_port unshare --user --map-root-user --net sh -c 'printf "user: "; readlink /proc/self/ns/user; printf "net: "; readlink /proc/self/ns/net; cat /proc/self/uid_map; exec "$BIND"'
+user: user:[4026532240]
+net: net:[4026532241]
+         0          0          1
+uid: real=0 effective=0
+CapInh: 0000000000000000
+CapPrm: 000001ffffffffff
+CapEff: 000001ffffffffff
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+bind 127.0.0.1:81: success

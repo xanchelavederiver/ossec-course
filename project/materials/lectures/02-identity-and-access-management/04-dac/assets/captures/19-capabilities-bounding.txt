@@ -1,0 +1,40 @@
+===== Полный bounding: capability получена из файла =====
+# setcap cap_net_bind_service=eip /home/ossec-bob/bind_low_port
+# getcap /home/ossec-bob/bind_low_port
+/home/ossec-bob/bind_low_port cap_net_bind_service=eip
+$ /home/ossec-bob/bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000400
+CapEff: 0000000000000400
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+bind 127.0.0.1:81: success
+
+===== Bounding маскирует F(permitted): execve завершается EPERM =====
+# env BIND=/home/ossec-bob/bind_low_port setpriv --reuid=ossec-bob --regid=ossec-bob --clear-groups --inh-caps=-all --bounding-set=-net_bind_service sh -c 'grep -E "^(Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs):" /proc/$$/status; exec "$BIND"'
+CapInh: 0000000000000000
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapBnd: 000001fffffffbff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+sh: 1: exec: /home/ossec-bob/bind_low_port: Operation not permitted
+
+===== Inheritable-вклад не маскируется bounding =====
+# env BIND=/home/ossec-bob/bind_low_port capsh --inh=cap_net_bind_service --drop=cap_net_bind_service --user=ossec-bob -- -c 'grep -E "^(Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs):" /proc/$$/status; exec "$BIND"'
+CapInh: 0000000000000400
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapBnd: 000001fffffffbff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+uid: real=1001 effective=1001
+CapInh: 0000000000000400
+CapPrm: 0000000000000400
+CapEff: 0000000000000400
+CapBnd: 000001fffffffbff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+bind 127.0.0.1:81: success

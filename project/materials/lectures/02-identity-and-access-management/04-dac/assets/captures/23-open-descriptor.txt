@@ -1,0 +1,11 @@
+===== Открытый descriptor сохраняет доступ к inode =====
+$ python3 open_descriptor.py
+initial read via fd: alpha
+chmod 000: done
+new open: Permission denied
+read via existing fd after chmod: alpha
+rename: done
+write via existing fd after rename: done
+unlink: done
+fstat via fd: nlink=0
+final read via fd: alpha-beta

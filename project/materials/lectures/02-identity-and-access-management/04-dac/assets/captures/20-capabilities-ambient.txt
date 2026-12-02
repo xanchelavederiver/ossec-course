@@ -1,0 +1,35 @@
+===== Обычный запуск без ambient =====
+$ /home/ossec-bob/bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+bind 127.0.0.1:81: Permission denied
+
+===== Ambient сохраняется при execve непривилегированного файла =====
+# setpriv --reuid=ossec-bob --regid=ossec-bob --clear-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service /home/ossec-bob/bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000400
+CapPrm: 0000000000000400
+CapEff: 0000000000000400
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000400
+NoNewPrivs: 0
+bind 127.0.0.1:81: success
+
+===== Файловые capabilities очищают ambient =====
+# setcap cap_dac_override=p /home/ossec-bob/bind_low_port
+# getcap /home/ossec-bob/bind_low_port
+/home/ossec-bob/bind_low_port cap_dac_override=p
+# setpriv --reuid=ossec-bob --regid=ossec-bob --clear-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service /home/ossec-bob/bind_low_port
+uid: real=1001 effective=1001
+CapInh: 0000000000000400
+CapPrm: 0000000000000002
+CapEff: 0000000000000000
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs: 0
+bind 127.0.0.1:81: Permission denied
