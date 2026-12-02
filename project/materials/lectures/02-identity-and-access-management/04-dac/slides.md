@@ -2564,7 +2564,7 @@ i_flags напрямую: проверки VFS
   <TCallout :line="13" :col="9" :span="45" :n="3" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/fileattr-kattr.h" title="include/linux/fileattr.h · struct file_kattr" tag="Linux v7.3" fontSize="0.36rem">
+<CodeSnippet src="snippets/fileattr-kattr.h" title="include/linux/fileattr.h · struct file_kattr" tag="Linux v7.3" fontSize="0.44rem">
   <TCallout :line="2" :col="9" :span="69" :n="4" />
   <TCallout :line="4" :col="9" :rows="5" :span="62" :n="5" />
   <TCallout :line="10" :col="9" :rows="2" :span="22" :n="6" />
@@ -2628,7 +2628,7 @@ vfs_fileattr_get сначала проверяет
 <div class="grid grid-cols-[1fr_1.05fr] gap-3 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/fileattr-vfs-set.c" title="fs/file_attr.c · vfs_fileattr_set()" tag="Linux v7.3" fontSize="0.38rem" collapse="18-27" maxHeight="245px">
+<CodeSnippet src="snippets/fileattr-vfs-set.c" title="fs/file_attr.c · vfs_fileattr_set()" tag="Linux v7.3" fontSize="0.38rem" collapse="18-27" maxHeight="320px">
   <TCallout :line="11" :col="9" :span="42" :n="1" />
   <TCallout :line="15" :col="9" :span="40" :n="2" />
   <TCallout :line="31" :col="17" :span="46" :n="3" />
@@ -2638,7 +2638,7 @@ vfs_fileattr_get сначала проверяет
 </div>
 <div>
 
-<CodeSnippet src="snippets/fileattr-set-prepare.c" title="fs/file_attr.c · fileattr_set_prepare()" tag="Linux v7.3" fontSize="0.4rem" collapse="15-65" maxHeight="160px">
+<CodeSnippet src="snippets/fileattr-set-prepare.c" title="fs/file_attr.c · fileattr_set_prepare()" tag="Linux v7.3" fontSize="0.4rem" collapse="15-65" maxHeight="180px">
   <TCallout :line="11" :col="9" :rows="2" :span="69" :n="5" />
 </CodeSnippet>
 
@@ -4270,6 +4270,12 @@ layout: section
   <TCallout :line="20" :col="1" :rows="2" :span="67" :n="4" />
 </CodeSnippet>
 
+<div class="text-xs opacity-70 mt-1">
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/posix_acl.h#L20">include/linux/posix_acl.h#L20–37</a>,
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/posix_acl.h#L41">#L41–42</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L210">fs/posix_acl.c#L210–219</a>.
+</div>
+
 </div>
 <div class="text-xs mt-1 space-y-2.5">
 <div><CodeCallout target="acl-struct" :line="1" :rows="8" :n="1" /> <code>posix_acl_entry</code>: <code>e_tag</code> – тип записи, <code>e_perm</code> – триплет прав доступа; объединение <code>e_uid</code>/<code>e_gid</code> хранит квалификатор именованного пользователя или группы</div>
@@ -4280,12 +4286,6 @@ layout: section
 Единое выделение памяти: <code>struct_size(acl, a_entries, count)</code> – заголовок и <code>count</code> записей.
 </div>
 </div>
-</div>
-
-<div class="text-xs opacity-70 mt-1">
-Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/posix_acl.h#L20">include/linux/posix_acl.h#L20–37</a>,
-<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/posix_acl.h#L41">#L41–42</a> ·
-<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L210">fs/posix_acl.c#L210–219</a>.
 </div>
 
 <Refs ids="linux-kernel man-acl" />
@@ -4320,13 +4320,18 @@ a_count задаёт его логический размер, а макрос F
   <TCallout :line="27" :col="9" :span="15" :n="3" />
 </CodeSnippet>
 
+<div class="text-xs opacity-70 mt-1">
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L374">fs/namei.c#L374–401</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L121">fs/posix_acl.c#L121–193</a>.
+</div>
+
 </div>
 <div>
 
-<CodeSnippet src="snippets/posix-acl-get.c" title="fs/posix_acl.c · __get_acl() → get_inode_acl()" tag="Linux v7.3" fontSize="0.36rem" collapse="6-15,20-34,36-43,52-59,61-63" height="205px" maxHeight="205px">
-  <TCallout :line="16" :col="9" :span="34" :rows="3" :n="4" />
-  <TCallout :line="44" :col="9" :span="61" :rows="8" :n="5" />
-  <TCallout :line="64" :col="9" :span="46" :rows="4" :n="6" />
+<CodeSnippet src="snippets/posix-acl-get.c" title="fs/posix_acl.c · __get_acl() → get_inode_acl()" tag="Linux v7.3" fontSize="0.36rem" collapse="6-14,20-34,35-42,52-59,60-62" height="205px" maxHeight="205px">
+  <TCallout :line="15" :col="9" :span="34" :rows="3" :n="4" />
+  <TCallout :line="43" :col="9" :span="61" :rows="9" :n="5" />
+  <TCallout :line="63" :col="9" :span="46" :rows="5" :n="6" />
 </CodeSnippet>
 
 <div class="text-[0.65rem] leading-snug mt-1 space-y-1">
@@ -4339,11 +4344,6 @@ a_count задаёт его логический размер, а макрос F
 </div>
 
 </div>
-</div>
-
-<div class="text-xs opacity-70 mt-1">
-Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L374">fs/namei.c#L374–401</a> ·
-<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L121">fs/posix_acl.c#L121–193</a>.
 </div>
 
 <Refs ids="linux-kernel man-acl" />
@@ -4371,21 +4371,20 @@ Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L374
 <div>
 
 <CodeSnippet src="snippets/posix-acl-permission.c" title="fs/posix_acl.c · posix_acl_permission()" tag="Linux v7.3" fontSize="0.38rem" calloutId="acl-steps" height="335px" maxHeight="335px">
-  <TCallout :line="16" :col="25" :rows="6" :span="45" :n="2" />
-  <TCallout :line="22" :col="25" :rows="6" :span="45" :n="3" />
-  <TCallout :line="28" :col="25" :rows="8" :span="40" :n="4" />
-  <TCallout :line="36" :col="25" :rows="8" :span="40" :n="5" />
-  <TCallout :line="47" :col="25" :rows="5" :span="26" :n="6" />
+  <TCallout :line="15" :col="25" :span="18" :n="2" />
+  <TCallout :line="21" :col="25" :span="14" :n="3" />
+  <TCallout :line="27" :col="25" :span="19" :n="4" />
+  <TCallout :line="35" :col="25" :span="15" :n="5" />
+  <TCallout :line="46" :col="25" :span="15" :n="6" />
 </CodeSnippet>
 
 </div>
 <div class="text-[0.68rem] leading-snug mt-1 space-y-1.5">
-<div><span class="co-ball">1</span> <b>Привилегированный процесс:</b> проверка capabilities находится не здесь, а в <code>generic_permission()</code> и выполняется после отказа DAC/ACL</div>
-<div><CodeCallout target="acl-steps" :line="16" :rows="6" :n="2" /> <b><code>ACL_USER_OBJ</code>:</b> FSUID равен владельцу файла → <code>check_perm</code> без маски; результат окончателен</div>
-<div><CodeCallout target="acl-steps" :line="22" :rows="6" :n="3" /> <b><code>ACL_USER</code>:</b> FSUID равен квалификатору записи → <code>mask</code>; эффективные права – <code>ACL_USER ∧ ACL_MASK</code>, результат окончателен</div>
-<div><CodeCallout target="acl-steps" :line="28" :rows="8" :n="4" /> <b><code>ACL_GROUP_OBJ</code>:</b> группа файла входит в группы процесса; при достаточных правах → <code>mask</code>, иначе <code>found = 1</code> и перебор продолжается</div>
-<div><CodeCallout target="acl-steps" :line="36" :rows="8" :n="5" /> <b><code>ACL_GROUP</code>:</b> перебираются именованные группы процесса; первая запись со всеми запрошенными правами → <code>mask</code>. Если ни одна не даёт их, <code>found</code> приводит к отказу на <code>ACL_OTHER</code></div>
-<div><CodeCallout target="acl-steps" :line="47" :rows="5" :n="6" /> <b><code>ACL_OTHER</code>:</b> только при <code>found = 0</code> выполняется <code>check_perm</code> без маски; иначе возвращается <code>−EACCES</code></div>
+<div><CodeCallout target="acl-steps" :line="15" :n="2" /> <b><code>ACL_USER_OBJ</code>:</b> FSUID равен владельцу файла → <code>check_perm</code> без маски; результат окончателен</div>
+<div><CodeCallout target="acl-steps" :line="21" :n="3" /> <b><code>ACL_USER</code>:</b> FSUID равен квалификатору записи → <code>mask</code>; эффективные права – <code>ACL_USER ∧ ACL_MASK</code>, результат окончателен</div>
+<div><CodeCallout target="acl-steps" :line="27" :n="4" /> <b><code>ACL_GROUP_OBJ</code>:</b> группа файла входит в группы процесса; при достаточных правах → <code>mask</code>, иначе <code>found = 1</code> и перебор продолжается</div>
+<div><CodeCallout target="acl-steps" :line="35" :n="5" /> <b><code>ACL_GROUP</code>:</b> перебираются именованные группы процесса; первая запись со всеми запрошенными правами → <code>mask</code>. Если ни одна не даёт их, <code>found</code> приводит к отказу на <code>ACL_OTHER</code></div>
+<div><CodeCallout target="acl-steps" :line="46" :n="6" /> <b><code>ACL_OTHER</code>:</b> только при <code>found = 0</code> выполняется <code>check_perm</code> без маски; иначе возвращается <code>−EACCES</code></div>
 <div class="p-1.5 border-l-4 border-amber-500 bg-amber-500/10">
 Для шага 1 при запросе <code>MAY_EXEC</code> требуется <code>x</code> хотя бы в одной записи ACL; <code>mask</code> обслуживает шаги 3–5, <code>check_perm</code> – шаги 2 и 6.
 </div>
@@ -4414,6 +4413,10 @@ found запоминает совпадение по субъекту; если 
 
 # ACL: методы set_acl и наследование
 
+<div class="text-xs mt-1">
+<b>Назначение:</b> <code>set_posix_acl()</code> — общие проверки и запись через метод FS; <code>posix_acl_create()</code> — независимый ACL нового объекта из default-списка с учётом <code>mode</code> и <code>umask</code>.
+</div>
+
 <div class="grid grid-cols-[0.9fr_1.1fr] gap-3 mt-1 items-start">
 <div>
 
@@ -4429,13 +4432,18 @@ found запоминает совпадение по субъекту; если 
 <div><span class="co-ball">3</span> запись выполняет <code>inode_operations.set_acl</code> конкретной FS</div>
 </div>
 
+<div class="text-xs opacity-70">
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L640">fs/posix_acl.c#L640–688</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L939">#L939–961</a>.
+</div>
+
 </div>
 <div>
 
-<CodeSnippet src="snippets/posix-acl-create.c" title="fs/posix_acl.c · posix_acl_create()" tag="Linux v7.3" fontSize="0.38rem" collapse="5-15,21-24,30-37,43-44" height="228px" maxHeight="228px">
-  <TCallout :line="16" :col="9" :span="38" :n="4" />
-  <TCallout :line="17" :col="17" :span="26" :rows="2" :n="5" />
-  <TCallout :line="25" :col="9" :span="11" :n="6" />
+<CodeSnippet src="snippets/posix-acl-create.c" title="fs/posix_acl.c · posix_acl_create()" tag="Linux v7.3" fontSize="0.38rem" collapse="5-14,20-23,30-37,43-44" height="228px" maxHeight="228px">
+  <TCallout :line="15" :col="9" :span="41" :n="4" />
+  <TCallout :line="16" :col="9" :span="37" :rows="3" :n="5" />
+  <TCallout :line="24" :col="9" :span="37" :rows="3" :n="6" />
   <TCallout :line="28" :col="9" :span="41" :n="7" />
   <TCallout :line="38" :col="9" :span="29" :rows="3" :n="8" />
 </CodeSnippet>
@@ -4448,24 +4456,18 @@ found запоминает совпадение по субъекту; если 
 <div><span class="co-ball">8</span> только подкаталог дополнительно наследует сам default-список</div>
 </div>
 
-</div>
-</div>
-
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-<code>setfacl()</code> → <code>setxattr()</code> → <code>do_set_acl()</code> →
-<code>vfs_set_acl()</code> → <code>set_posix_acl()</code>.
+<div class="mt-0.5 p-1 border-l-4 border-sky-500 bg-sky-500/10 text-[0.65rem] leading-snug">
+<code>setfacl</code> → <code>acl_set_file()</code> → <code>setxattr()</code> → <code>do_setxattr()</code> → <code>do_set_acl()</code> → <code>vfs_set_acl()</code> → <code>set_posix_acl()</code>.
 </div>
 
-<div class="text-xs opacity-70 mt-1">
-Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L640">fs/posix_acl.c#L640–688</a> ·
-<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L939">#L939–961</a>.
+</div>
 </div>
 
 <Refs ids="linux-kernel man-acl man-setfacl" />
 
 <!--
-setfacl использует интерфейс xattr, однако имена system.posix_acl_*
-перехватываются do_setxattr и направляются в do_set_acl. vfs_set_acl выполняет
+setfacl через acl_set_file() библиотеки libacl вызывает setxattr(), однако имена
+system.posix_acl_* перехватываются do_setxattr и направляются в do_set_acl. vfs_set_acl выполняет
 общие проверки записи и LSM-хуки, после чего set_posix_acl проверяет поддержку
 ACL, тип объекта, владение и корректность списка. Фактическую запись делает
 set_acl файловой системы. При создании posix_acl_create получает default ACL
