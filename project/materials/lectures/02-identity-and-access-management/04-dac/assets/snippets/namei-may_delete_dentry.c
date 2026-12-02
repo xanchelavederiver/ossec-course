@@ -1,5 +1,5 @@
-@@ 3255
-static int may_delete(struct mnt_idmap *idmap, struct inode *dir,
+@@ 3678
+int may_delete_dentry(struct mnt_idmap *idmap, struct inode *dir,
 		      struct dentry *victim, bool isdir)
 {
 	struct inode *inode = d_backing_inode(victim);

@@ -1,4 +1,4 @@
-@@ 1445
+@@ 135
 struct super_block {
-@@ 1466
-	const struct xattr_handler * const *s_xattr;
+@@ 157
+	const struct xattr_handler		*const *s_xattr;

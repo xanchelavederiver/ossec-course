@@ -2,10 +2,9 @@
 
 Verbatim excerpts shown via the `CodeSnippet` component on the kernel
 implementation slides. All snippets come from
-**Linux v6.18 (LTS)**: sparse clone in `.sources/kernel` (tag `v6.18`);
-`include/uapi/linux/stat.h` is outside the sparse checkout and was extracted
-with `git show v6.18:include/uapi/linux/stat.h`. Links on the slides point to
-`github.com/torvalds/linux/blob/v6.18/…`.
+**Linux v7.3**: sparse clone in `.sources/kernel-7.3` (mainline tag `v7.3`,
+commit `c03c1a14507dfaf8b856c2608f9ac216021fc222`). Links on the slides
+point to `github.com/torvalds/linux/blob/v7.3/…`.
 
 Format: lines are copied from the kernel byte-for-byte; a marker line `@@ <n>`
 says the following lines are file lines `<n>, <n+1>, …` (at the top of the file
@@ -16,52 +15,53 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 
 | Snippet | Source | Lines |
 |---|---|---|
-| `fs-inode.h` | `include/linux/fs.h` | 793–803 |
+| `fs-inode.h` | `include/linux/fs.h` | 762–771 |
 | `uidgid-kuid-kgid.h` | `include/linux/uidgid_types.h` | 7–13 |
-| `types-uid-gid.h` | `include/linux/types.h` | 24, 37–38 |
+| `types-uid-gid.h` | `include/linux/types.h` | 23, 36–37 |
 | `posix-uid-gid.h` | `include/uapi/asm-generic/posix_types.h` | 48–51 |
-| `stat-mode.h` | `include/uapi/linux/stat.h` | 9–43 |
-| `namei-generic_permission.c` | `fs/namei.c` | 464–507 |
-| `namei-do-inode-permission.c` | `fs/namei.c` | 521–534 |
-| `namei-acl_permission_check.c` | `fs/namei.c` | 381–440 |
-| `namei-may_delete.c` | `fs/namei.c` | 3255–3296 |
-| `namei-vfs_create.c` | `fs/namei.c` | 3477–3497 |
-| `namei-may_create.c` | `fs/namei.c` | 3307–3319 |
-| `open-sys_open.c` | `fs/open.c` | 1456–1461 |
-| `namei-do_open.c` | `fs/namei.c` | 3961–3977 |
-| `namei-may_open.c` | `fs/namei.c` | 3527–3563 |
-| `namei-may_open-rest.c` | `fs/namei.c` | 3565–3584 |
-| `namei-link_path_walk.c` | `fs/namei.c` | 2441–2442, 2460–2461, 2466–2469, 2516–2520 |
-| `namei-may_lookup.c` | `fs/namei.c` | 1852–1873 |
-| `fs-fileattr-storage.h` | `include/linux/fs.h` | 793–798, 2503–2506, 2552–2554 |
-| `inode-set-flags.c` | `fs/inode.c` | 2708–2714 |
-| `bitops-set-mask-bits.h` | `include/linux/bitops.h` | 358–369 |
-| `fileattr-vfs-get.c` | `fs/file_attr.c` | 81–95 |
-| `fileattr-kattr.h` | `include/linux/fileattr.h` | 43–54 |
-| `fileattr-set-prepare.c` | `fs/file_attr.c` | 181–247 |
-| `fileattr-vfs-set.c` | `fs/file_attr.c` | 265–306 |
-| `namei-inode-permission.c` | `fs/namei.c` | 568–602 |
-| `namei-may-delete-attrs.c` | `fs/namei.c` | 3274–3283 |
-| `xattr-shmem-inode.h` | `include/linux/shmem_fs.h` | 22–45 |
-| `xattr-representation.h` | `include/linux/xattr.h` | 108–118 |
-| `rbtree-types.h` | `include/linux/rbtree_types.h` | 5–14 |
-| `xattr-handler.h` | `include/linux/xattr.h` | 40–52, 103–106 |
-| `fs-super-block-xattr.h` | `include/linux/fs.h` | 1445, 1466 |
-| `xattr-resolve-name.c` | `fs/xattr.c` | 55–81 |
-| `xattr-set-locked.c` | `fs/xattr.c` | 274–300 |
-| `xattr-get.c` | `fs/xattr.c` | 409–425 |
-| `xattr-simple-get.c` | `fs/xattr.c` | 1306–1310, 1318–1320 |
-| `xattr-permission.c` | `fs/xattr.c` | 112–156 |
-| `namei-check-acl.c` | `fs/namei.c` | 317–344 |
+| `stat-mode.h` | `include/uapi/linux/stat.h` | 9–42 |
+| `namei-generic_permission.c` | `fs/namei.c` | 521–564 |
+| `namei-do-inode-permission.c` | `fs/namei.c` | 578–591 |
+| `namei-acl_permission_check.c` | `fs/namei.c` | 438–497 |
+| `namei-may_delete_dentry.c` | `fs/namei.c` | 3678–3719 |
+| `namei-vfs_create.c` | `fs/namei.c` | 4177–4201 |
+| `namei-may_create.c` | `fs/namei.c` | 3731–3743 |
+| `open-sys_open.c` | `fs/open.c` | 1427–1432 |
+| `namei-do_open.c` | `fs/namei.c` | 4822–4838 |
+| `namei-may_open.c` | `fs/namei.c` | 4231–4267 |
+| `namei-may_open-rest.c` | `fs/namei.c` | 4269–4288 |
+| `namei-link_path_walk.c` | `fs/namei.c` | 2578–2579, 2597–2598, 2603–2606, 2653–2657 |
+| `namei-may_lookup.c` | `fs/namei.c` | 1955–1977 |
+| `fs-fileattr-storage.h` | `include/linux/fs.h` | 762–765, 2098–2101, 2146–2148 |
+| `inode-set-flags.c` | `fs/inode.c` | 2813–2819 |
+| `bitops-set-mask-bits.h` | `include/linux/bitops.h` | 364–375 |
+| `fileattr-vfs-get.c` | `fs/file_attr.c` | 86–100 |
+| `fileattr-kattr.h` | `include/linux/fileattr.h` | 44–55 |
+| `fileattr-set-prepare.c` | `fs/file_attr.c` | 184–250 |
+| `fileattr-vfs-set.c` | `fs/file_attr.c` | 268–310 |
+| `namei-inode-permission.c` | `fs/namei.c` | 628–662 |
+| `namei-may-delete-attrs.c` | `fs/namei.c` | 3697–3706 |
+| `xattr-shmem-inode.h` | `include/linux/shmem_fs.h` | 34–57 |
+| `xattr-representation.h` | `include/linux/xattr.h` | 109–121 |
+| `xattr-rhashtable.c` | `fs/xattr.c` | 1308–1314 |
+| `xattr-handler.h` | `include/linux/xattr.h` | 41–53, 104–107 |
+| `fs-super-block-xattr.h` | `include/linux/fs/super_types.h` | 135, 157 |
+| `xattr-resolve-name.c` | `fs/xattr.c` | 61–87 |
+| `xattr-set-locked.c` | `fs/xattr.c` | 297–323 |
+| `xattr-get.c` | `fs/xattr.c` | 432–448 |
+| `xattr-simple-get.c` | `fs/xattr.c` | 1336–1337, 1343–1346, 1354–1355 |
+| `xattr-permission.c` | `fs/xattr.c` | 125–179 |
+| `namei-check-acl.c` | `fs/namei.c` | 374–401 |
 | `posix-acl-struct.h` | `include/linux/posix_acl.h` | 20–37, 41–42 |
-| `posix-acl-permission.c` | `fs/posix_acl.c` | 373–385, 393–398, 407–415, 418–422, 429–442 |
-| `posix-acl-create.c` | `fs/posix_acl.c` | 632–673, 681 |
-| `posix-acl-set.c` | `fs/posix_acl.c` | 933–955 |
-| `cred-capabilities.h` | `include/linux/cred.h` | 122–126, 139 |
-| `proc-cap-status.c` | `fs/proc/array.c` | 324–328, 333 |
-| `commoncap-exec.c` | `security/commoncap.c` | 909–923, 925–927, 936–950, 956–958, 960–973 |
-| `capability-checks.c` | `kernel/capability.c` | 331–348, 361–365, 414–418 |
-| `security-capable.c` | `security/security.c` | 1176–1182 |
+| `posix-acl-permission.c` | `fs/posix_acl.c` | 380–449 |
+| `posix-acl-create.c` | `fs/posix_acl.c` | 639–680, 688 |
+| `posix-acl-set.c` | `fs/posix_acl.c` | 939–961 |
+| `posix-acl-get.c` | `fs/posix_acl.c` | 121–193 |
+| `cred-capabilities.h` | `include/linux/cred.h` | 126–130, 143 |
+| `proc-cap-status.c` | `fs/proc/array.c` | 325–329, 334 |
+| `commoncap-exec.c` | `security/commoncap.c` | 919–933, 935–937, 946–961, 966–968, 970–983 |
+| `capability-checks.c` | `kernel/capability.c` | 330–347, 360–364, 413–417 |
+| `security-capable.c` | `security/security.c` | 655–661 |
 | `commoncap-capable.c` | `security/commoncap.c` | 68–82, 88–89, 95–96, 102–103, 124–132 |
 
 Illustrative fragments that are not verbatim sources stay inline on the slides:
@@ -71,5 +71,5 @@ with `code=`) and the two bash excerpts on the «Запуск скрипта» s
 To (re-)extract a range verbatim:
 
 ```sh
-{ echo "@@ 381"; sed -n '381,385p' .sources/kernel/fs/namei.c; } >> snippet.c
+{ echo "@@ 438"; sed -n '438,442p' .sources/kernel-7.3/fs/namei.c; } >> snippet.c
 ```

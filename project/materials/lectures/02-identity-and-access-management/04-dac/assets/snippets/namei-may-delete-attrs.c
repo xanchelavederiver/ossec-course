@@ -1,4 +1,4 @@
-@@ 3274
+@@ 3697
 	error = inode_permission(idmap, dir, MAY_WRITE | MAY_EXEC);
 	if (error)
 		return error;

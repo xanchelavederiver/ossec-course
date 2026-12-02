@@ -1,4 +1,4 @@
-@@ 1176
+@@ 655
 int security_capable(const struct cred *cred,
 		     struct user_namespace *ns,
 		     int cap,

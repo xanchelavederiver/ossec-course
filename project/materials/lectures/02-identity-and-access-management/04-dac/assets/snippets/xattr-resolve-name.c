@@ -1,4 +1,4 @@
-@@ 55
+@@ 61
 static const struct xattr_handler *
 xattr_resolve_name(struct inode *inode, const char **name)
 {

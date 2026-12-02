@@ -1,4 +1,4 @@
-@@ 358
+@@ 364
 #define set_mask_bits(ptr, mask, bits)	\
 ({								\
 	const typeof(*(ptr)) mask__ = (mask), bits__ = (bits);	\

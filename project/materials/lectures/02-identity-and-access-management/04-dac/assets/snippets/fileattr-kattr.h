@@ -1,4 +1,4 @@
-@@ 43
+@@ 44
 struct file_kattr {
 	u32	flags;		/* flags (FS_IOC_GETFLAGS/FS_IOC_SETFLAGS) */
 	/* struct fsxattr: */

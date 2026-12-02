@@ -1,4 +1,4 @@
-@@ 521
+@@ 578
 static inline int do_inode_permission(struct mnt_idmap *idmap,
 				      struct inode *inode, int mask)
 {

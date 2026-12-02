@@ -1,4 +1,4 @@
-@@ 3961
+@@ 4822
 	do_truncate = false;
 	acc_mode = op->acc_mode;
 	if (file->f_mode & FMODE_CREATED) {

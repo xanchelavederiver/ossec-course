@@ -27,7 +27,7 @@
   { "id": "man-prctl", "text": "prctl(2) – Linux manual page: PR_SET_NO_NEW_PRIVS.", "url": "https://man7.org/linux/man-pages/man2/prctl.2.html" },
   { "id": "man-user-namespaces", "text": "user_namespaces(7) – Linux manual page: области действия capabilities.", "url": "https://man7.org/linux/man-pages/man7/user_namespaces.7.html" },
   { "id": "man-proc-status", "text": "proc_pid_status(5) – Linux manual page: поля Cap* и NoNewPrivs.", "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html" },
-  { "id": "linux-kernel", "text": "Linux kernel: исходный код, версия v6.18.", "url": "https://github.com/torvalds/linux/tree/v6.18" },
+  { "id": "linux-kernel", "text": "Linux kernel: исходный код, версия v7.3.", "url": "https://github.com/torvalds/linux/tree/v7.3" },
   { "id": "bash-src", "text": "GNU Bash: исходный код (официальный репозиторий): execute_cmd.c, shell.c.", "url": "https://git.savannah.gnu.org/cgit/bash.git/" },
   { "id": "secure-del-bauer", "text": "Bauer S., Priyantha N. B. Secure Data Deletion for Linux File Systems. Proc. 10th USENIX Security Symposium, 2001.", "url": "https://www.usenix.org/legacy/events/sec01/full_papers/bauer/bauer.pdf" },
   { "id": "secure-del-lwn", "text": "Corbet J. The brief history of \"secure delete\". LWN.net, 2011.", "url": "https://lwn.net/Articles/462437/" },

@@ -1,4 +1,4 @@
-@@ 3527
+@@ 4231
 static int may_open(struct mnt_idmap *idmap, const struct path *path,
 		    int acc_mode, int flag)
 {

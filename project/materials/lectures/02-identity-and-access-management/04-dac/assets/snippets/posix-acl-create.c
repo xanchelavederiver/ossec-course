@@ -1,4 +1,4 @@
-@@ 632
+@@ 639
 int
 posix_acl_create(struct inode *dir, umode_t *mode,
 		struct posix_acl **default_acl, struct posix_acl **acl)
@@ -41,5 +41,5 @@ posix_acl_create(struct inode *dir, umode_t *mode,
 		*default_acl = p;
 
 	return 0;
-@@ 681
+@@ 688
 EXPORT_SYMBOL_GPL(posix_acl_create);

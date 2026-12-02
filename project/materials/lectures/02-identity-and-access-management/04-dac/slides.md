@@ -24,7 +24,7 @@ defaults:
 источник); упоминания man-страниц – ссылки (<Man p="name(sec)"/>).
 Демонстрационная среда – установленный Ubuntu Server 26.04.1 LTS (эталонная ВМ,
 hostname srv, пользователи bob/alice/carol/dave; /tmp на сервере – tmpfs,
-остальное – ext4; см. assets/captures/README.md). Фрагменты ядра – v6.18.
+остальное – ext4; см. assets/captures/README.md). Фрагменты ядра – v7.3.
 -->
 
 ---
@@ -636,7 +636,7 @@ argv[0]; переименованная копия отвечает «unknown pr
 <!--
 Право w на каталог без x бесполезно: любая операция изменения списка файлов
 обращается к метаданным и требует права прохода. В ядре это видно по флагам
-проверки MAY_WRITE | MAY_EXEC в may_create и may_delete – покажем в разделе
+проверки MAY_WRITE | MAY_EXEC в may_create и may_delete_dentry – покажем в разделе
 7.1. Повторить тезис о том, что rm/mv регулируются каталогом, а не файлом.
 -->
 
@@ -1443,11 +1443,11 @@ VFS скрывает различия файловых систем; её `inode
 </div>
 <div>
 
-<CodeSnippet src="snippets/fs-inode.h" title="include/linux/fs.h" tag="Linux v6.18" fontSize="0.46rem">
+<CodeSnippet src="snippets/fs-inode.h" title="include/linux/fs.h" tag="Linux v7.3" fontSize="0.46rem">
   <TCallout :line="2" :col="9" :span="32" :n="1" />
-  <TCallout :line="4" :col="9" :span="32" :rows="2" :n="2" />
-  <TCallout :line="9" :col="33" :span="15" :rows="2" :n="3" />
-  <TCallout :line="6" :col="33" :span="8" :n="4" />
+  <TCallout :line="9" :col="9" :span="30" :rows="2" :n="2" />
+  <TCallout :line="6" :col="33" :span="15" :rows="2" :n="3" />
+  <TCallout :line="4" :col="33" :span="8" :n="4" />
 </CodeSnippet>
 
 <div class="text-xs mt-2 space-y-1.5">
@@ -1461,11 +1461,11 @@ VFS скрывает различия файловых систем; её `inode
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L793">fs.h#L793</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/uidgid_types.h#L7">uidgid_types.h#L7</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/types.h#L24">types.h#L24</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/uapi/asm-generic/posix_types.h#L48">posix_types.h#L48</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/fs.h#L762">fs.h#L762</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/uidgid_types.h#L7">uidgid_types.h#L7</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/types.h#L23">types.h#L23</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/uapi/asm-generic/posix_types.h#L48">posix_types.h#L48</a>.
 </div>
 
 <Refs ids="linux-kernel kerrisk-tlpi" />
@@ -1487,7 +1487,7 @@ umode_t, то есть unsigned short. Указатели на ACL и i_flags с
 <div class="grid grid-cols-[1.35fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/stat-mode.h" title="include/uapi/linux/stat.h" tag="Linux v6.18" fontSize="0.43rem" highlight="13-19">
+<CodeSnippet src="snippets/stat-mode.h" title="include/uapi/linux/stat.h" tag="Linux v7.3" fontSize="0.43rem" highlight="13-19">
   <TCallout :line="1" :col="9" :span="16" :n="7" />
   <TCallout :line="9" :col="9" :span="16" :n="4" />
   <TCallout :line="10" :col="9" :span="16" :n="5" />
@@ -1498,8 +1498,8 @@ umode_t, то есть unsigned short. Указатели на ACL и i_flags с
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/uapi/linux/stat.h#L9">include/uapi/linux/stat.h#L9–43</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/uapi/linux/stat.h#L9">include/uapi/linux/stat.h#L9–42</a>.
 </div>
 
 </div>
@@ -1554,15 +1554,17 @@ S_IFREG и другими константами. Пример 04755 связы�
 <div class="grid grid-cols-[1.3fr_1fr] gap-4 -mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-generic_permission.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.5rem" collapse="24-43" maxHeight="310px">
+<CodeSnippet src="snippets/namei-generic_permission.c" title="fs/namei.c" tag="Linux v7.3" fontSize="0.5rem" collapse="24-43" maxHeight="310px">
   <TCallout :line="9" :col="15" :span="40" :n="1" />
   <TCallout :line="17" :col="54" :span="19" :n="2" />
   <TCallout :line="20" :col="46" :span="16" :n="2" />
+  <TCallout :line="31" :col="46" :span="19" :n="2" />
+  <TCallout :line="40" :col="46" :span="16" :n="2" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L464">fs/namei.c#L464–507</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L521">fs/namei.c#L521–564</a>.
 </div>
 
 </div>
@@ -1606,7 +1608,7 @@ CAP_DAC_OVERRIDE и CAP_DAC_READ_SEARCH, а не сравнение euid с ну
 <div class="grid grid-cols-[1.3fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-acl_permission_check.c" title="fs/namei.c" tag="Linux v6.18" fontSize="0.42rem" collapse="6-21,28,36-43,46-51" maxHeight="340px" calloutId="acl-permission-check">
+<CodeSnippet src="snippets/namei-acl_permission_check.c" title="fs/namei.c" tag="Linux v7.3" fontSize="0.42rem" collapse="6-21,28,36-43,46-51" maxHeight="340px" calloutId="acl-permission-check">
   <TCallout :line="22" :col="13" :span="28" :n="1" />
   <TCallout :line="30" :col="9" :rows="2" :span="52" :n="2" />
   <TCallout :line="33" :col="17" :span="11" :n="3" />
@@ -1616,8 +1618,8 @@ CAP_DAC_OVERRIDE и CAP_DAC_READ_SEARCH, а не сравнение euid с ну
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L381">fs/namei.c#L381</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L438">fs/namei.c#L438</a>.
 </div>
 
 </div>
@@ -1633,7 +1635,7 @@ Linux v6.18:
 </div>
 
 <div class="mt-2 opacity-80">
-Фрагмент на строках 417–422 – вызов <code>check_acl</code> для проверки ACL-правил (раздел 6).
+Фрагмент на строках 474–479 – вызов <code>check_acl</code> для проверки ACL-правил (раздел 6).
 </div>
 
 </div>
@@ -1717,7 +1719,7 @@ bob является владельцем и членом users, но совпа
 </div>
 
 <BlockFlow size="0.48rem" class="mt-2" :blocks="[
-  { head: 'may_open() · may_create()', mono: true, sub: 'may_delete() · may_lookup() · …', flex: 1.3 },
+  { head: 'may_open() · may_create_dentry()', mono: true, sub: 'may_delete_dentry() · may_lookup() · …', flex: 1.3 },
   { head: 'inode_permission()', mono: true, fill: 'accent', sub: 'idmap, inode, mask', flex: 1.05 },
   { head: 'do_inode_permission()', mono: true, sub: 'выбор реализации DAC', flex: 1.45 },
   { head: 'generic_permission()', mono: true, fill: 'dark', sub: 'если нет i_op->permission', flex: 1.2 },
@@ -1727,8 +1729,8 @@ bob является владельцем и членом users, но совпа
 <div class="grid grid-cols-[1fr_1.12fr] gap-3 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v6.18" fontSize="0.33rem" collapse="6-9,18-25" maxHeight="250px">
-  <TCallout :line="10" :col="9" :span="33" :n="1" />
+<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v7.3" fontSize="0.33rem" collapse="6-9,18-25" maxHeight="250px">
+  <TCallout :line="10" :col="9" :span="23" :n="1" />
   <TCallout :line="14" :col="17" :rows="2" :span="34" :n="2" />
   <TCallout :line="26" :col="9" :span="49" :n="3" />
   <TCallout :line="30" :col="9" :rows="5" :span="49" :n="4" />
@@ -1737,7 +1739,7 @@ bob является владельцем и членом users, но совпа
 </div>
 <div>
 
-<CodeSnippet src="snippets/namei-do-inode-permission.c" title="fs/namei.c · do_inode_permission()" tag="Linux v6.18" fontSize="0.3rem">
+<CodeSnippet src="snippets/namei-do-inode-permission.c" title="fs/namei.c · do_inode_permission()" tag="Linux v7.3" fontSize="0.3rem">
   <TCallout :line="5" :col="17" :rows="2" :span="59" :n="5" />
   <TCallout :line="9" :col="17" :rows="3" :span="33" :n="6" />
   <TCallout :line="13" :col="9" :span="46" :n="7" />
@@ -1757,17 +1759,16 @@ bob является владельцем и членом users, но совпа
 </div>
 
 <div class="text-xs opacity-70 mt-0">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L521">fs/namei.c#L521–534</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L568">#L568–603</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L578">fs/namei.c#L578–591</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L628">#L628–662</a>.
 </div>
 
 <Refs ids="linux-kernel" />
 
 <!--
-Проверка утверждения о частоте выполнена по полному дереву Git тега v6.18:
-inode_permission встречается 50 раз в 24 C-файлах, generic_permission – 22 раза
-в 17 файлах, acl_permission_check – два раза в одном файле. Поэтому на слайде
-утверждение ограничено функциями рассматриваемой цепочки; это не статистика всех
+Проверка утверждения о частоте выполнена по дереву Git тега v7.3:
+inode_permission используется чаще, чем generic_permission, а acl_permission_check
+остаётся внутренним helper в fs/namei.c. Поэтому на слайде утверждение ограничено функциями рассматриваемой цепочки; это не статистика всех
 возможных механизмов авторизации ядра. Вызовы inode_permission охватывают открытие
 и исполнение, поиск компонентов пути, создание и удаление, ссылки, переименование,
 xattr и другие операции над объектами с inode. Выноски 1–2 показывают проверку
@@ -1825,7 +1826,7 @@ layout: section
 append-only, запрет удаления при разрешённом создании. Все три упираются в
 фундамент модели: root вне проверок, право w неделимо, создание и удаление
 неразличимы. Отсылка назад к разделу 2.8: ядро уже показало общий путь проверок;
-конкретные проверки IS_IMMUTABLE и IS_APPEND в may_delete и may_open будут
+конкретные проверки IS_IMMUTABLE и IS_APPEND в may_delete_dentry и may_open будут
 разобраны в разделах 4.4 и 7.2.
 -->
 
@@ -2185,7 +2186,7 @@ layout: section
 
 <!--
 Задача 1 из раздела 3 решена: после chattr +i файл не изменит даже root.
-Причину показывают проверки IS_IMMUTABLE в inode_permission и may_delete
+Причину показывают проверки IS_IMMUTABLE в inode_permission и may_delete_dentry
 (разделы 4.4 и 7.1): отказ возникает независимо от идентификаторов процесса. Пример намеренно взят из лекции 3 – PAM-конфиги,
 порча которых блокирует вход в систему. Чтение и копирование не
 ограничиваются. Сброс атрибута показан в капчере (секция 3) и в
@@ -2490,17 +2491,17 @@ layout: section
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/fs-fileattr-storage.h" title="include/linux/fs.h · хранение и чтение флагов" tag="Linux v6.18" fontSize="0.4rem">
-  <TCallout :line="6" :col="9" :span="32" :n="1" />
-  <TCallout :line="10" :col="1" :rows="2" :span="56" :n="2" />
-  <TCallout :line="14" :col="1" :rows="2" :span="64" :n="3" />
+<CodeSnippet src="snippets/fs-fileattr-storage.h" title="include/linux/fs.h · хранение и чтение флагов" tag="Linux v7.3" fontSize="0.4rem">
+  <TCallout :line="4" :col="9" :span="32" :n="1" />
+  <TCallout :line="8" :col="1" :rows="2" :span="56" :n="2" />
+  <TCallout :line="12" :col="1" :rows="2" :span="64" :n="3" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/inode-set-flags.c" title="fs/inode.c · inode_set_flags()" tag="Linux v6.18" fontSize="0.42rem">
+<CodeSnippet src="snippets/inode-set-flags.c" title="fs/inode.c · inode_set_flags()" tag="Linux v7.3" fontSize="0.42rem">
   <TCallout :line="5" :col="9" :span="44" :n="4" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/bitops-set-mask-bits.h" title="include/linux/bitops.h · set_mask_bits()" tag="Linux v6.18" fontSize="0.34rem">
+<CodeSnippet src="snippets/bitops-set-mask-bits.h" title="include/linux/bitops.h · set_mask_bits()" tag="Linux v7.3" fontSize="0.34rem">
   <TCallout :line="6" :col="9" :rows="4" :span="57" :n="5" />
 </CodeSnippet>
 
@@ -2527,11 +2528,11 @@ layout: section
 </div>
 
 <div class="text-xs opacity-70 mt-2">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L793">include/linux/fs.h#L793–798</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L2503">#L2503–2506</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L2552">#L2552–2554</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/inode.c#L2708">fs/inode.c#L2708–2714</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/bitops.h#L358">include/linux/bitops.h#L358–369</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/fs.h#L762">include/linux/fs.h#L762–765</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/fs.h#L2098">#L2098–2101</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/fs.h#L2146">#L2146–2148</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/inode.c#L2813">fs/inode.c#L2813–2819</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/bitops.h#L364">include/linux/bitops.h#L364–375</a>.
 </div>
 
 <Refs ids="linux-kernel man-ioctl" />
@@ -2552,18 +2553,18 @@ i_flags напрямую: проверки VFS
 
 ---
 
-# `vfs_fileattr_get()`: чтение доп. атрибутов
+# vfs_fileattr_get(): чтение доп. атрибутов
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/fileattr-vfs-get.c" title="fs/file_attr.c · vfs_fileattr_get()" tag="Linux v6.18" fontSize="0.44rem">
+<CodeSnippet src="snippets/fileattr-vfs-get.c" title="fs/file_attr.c · vfs_fileattr_get()" tag="Linux v7.3" fontSize="0.44rem">
   <TCallout :line="6" :col="9" :span="31" :n="1" />
   <TCallout :line="9" :col="9" :span="48" :n="2" />
   <TCallout :line="13" :col="9" :span="45" :n="3" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/fileattr-kattr.h" title="include/linux/fileattr.h · struct file_kattr" tag="Linux v6.18" fontSize="0.36rem">
+<CodeSnippet src="snippets/fileattr-kattr.h" title="include/linux/fileattr.h · struct file_kattr" tag="Linux v7.3" fontSize="0.36rem">
   <TCallout :line="2" :col="9" :span="69" :n="4" />
   <TCallout :line="4" :col="9" :rows="5" :span="62" :n="5" />
   <TCallout :line="10" :col="9" :rows="2" :span="22" :n="6" />
@@ -2591,8 +2592,8 @@ VFS не читает <code>i_flags</code> напрямую: он запраши
 </div>
 
 <div class="text-xs opacity-70 mt-2">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/file_attr.c#L81">fs/file_attr.c#L81–95</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fileattr.h#L43">include/linux/fileattr.h#L43–54</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/file_attr.c#L86">fs/file_attr.c#L86–100</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/fileattr.h#L44">include/linux/fileattr.h#L44–55</a>.
 </div>
 
 <Refs ids="linux-kernel man-ioctl" />
@@ -2615,7 +2616,7 @@ vfs_fileattr_get сначала проверяет
 
 ---
 
-# `vfs_fileattr_set`: изменение доп. атрибутов
+# vfs_fileattr_set(): изменение доп. атрибутов
 
 <BlockFlow size="0.52rem" :blocks="[
   { head: 'ioctl(fd, FS_IOC_SETFLAGS, …)', mono: true, fill: 'accent', sub: 'chattr', flex: 2.1 },
@@ -2627,7 +2628,7 @@ vfs_fileattr_get сначала проверяет
 <div class="grid grid-cols-[1fr_1.05fr] gap-3 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/fileattr-vfs-set.c" title="fs/file_attr.c · vfs_fileattr_set()" tag="Linux v6.18" fontSize="0.38rem" collapse="18-27" maxHeight="245px">
+<CodeSnippet src="snippets/fileattr-vfs-set.c" title="fs/file_attr.c · vfs_fileattr_set()" tag="Linux v7.3" fontSize="0.38rem" collapse="18-27" maxHeight="245px">
   <TCallout :line="11" :col="9" :span="42" :n="1" />
   <TCallout :line="15" :col="9" :span="40" :n="2" />
   <TCallout :line="31" :col="17" :span="46" :n="3" />
@@ -2637,7 +2638,7 @@ vfs_fileattr_get сначала проверяет
 </div>
 <div>
 
-<CodeSnippet src="snippets/fileattr-set-prepare.c" title="fs/file_attr.c · fileattr_set_prepare()" tag="Linux v6.18" fontSize="0.4rem" collapse="15-65" maxHeight="160px">
+<CodeSnippet src="snippets/fileattr-set-prepare.c" title="fs/file_attr.c · fileattr_set_prepare()" tag="Linux v7.3" fontSize="0.4rem" collapse="15-65" maxHeight="160px">
   <TCallout :line="11" :col="9" :rows="2" :span="69" :n="5" />
 </CodeSnippet>
 
@@ -2653,9 +2654,9 @@ vfs_fileattr_get сначала проверяет
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/file_attr.c#L181">fs/file_attr.c#L181–247</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/file_attr.c#L265">#L265–306</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/ioctl.c#L556">fs/ioctl.c#L556–560</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/file_attr.c#L184">fs/file_attr.c#L184–250</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/file_attr.c#L268">#L268–310</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/ioctl.c#L556">fs/ioctl.c#L556–560</a>.
 </div>
 
 <Refs ids="linux-kernel man-ioctl man-capabilities" />
@@ -2679,7 +2680,7 @@ fileattr_set файловой системы. Для i и a действует �
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v6.18" fontSize="0.4rem">
+<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v7.3" fontSize="0.4rem">
   <TCallout :line="10" :col="9" :span="57" :rows="6" :n="1" />
   <TCallout :line="26" :col="9" :span="49" :n="2" />
   <TCallout :line="34" :col="9" :span="46" :n="3" />
@@ -2688,7 +2689,7 @@ fileattr_set файловой системы. Для i и a действует �
 </div>
 <div>
 
-<CodeSnippet src="snippets/namei-may-delete-attrs.c" title="fs/namei.c · may_delete(), фрагмент" tag="Linux v6.18" fontSize="0.43rem">
+<CodeSnippet src="snippets/namei-may-delete-attrs.c" title="fs/namei.c · may_delete_dentry(), фрагмент" tag="Linux v7.3" fontSize="0.43rem">
   <TCallout :line="1" :col="9" :span="59" :n="4" />
   <TCallout :line="4" :col="9" :span="19" :n="5" />
   <TCallout :line="7" :col="9" :span="59" :rows="4" :n="6" />
@@ -2712,8 +2713,8 @@ fileattr_set файловой системы. Для i и a действует �
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L568">fs/namei.c#L568–602</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3274">#L3274–3283</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L628">fs/namei.c#L628–662</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L3697">#L3697–3706</a>.
 </div>
 
 <Refs ids="linux-kernel man-chattr man-capabilities" />
@@ -2722,7 +2723,7 @@ Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L5
 Дополнительные атрибуты участвуют не только в ioctl, но и в проверках обычных
 операций. inode_permission до вызова do_inode_permission отклоняет запись в
 immutable inode; поэтому ни DAC, ни CAP_DAC_OVERRIDE не обходят этот запрет.
-В may_delete сначала проверяются права на родительский каталог, затем флаг a
+В may_delete_dentry сначала проверяются права на родительский каталог, затем флаг a
 каталога и флаги a/i удаляемого объекта. Это объясняет результаты демонстраций
 07–09, включая отказ для root без снятия атрибута. При открытии семантика a
 реализована отдельно в may_open: разрешено только дописывание с O_APPEND,
@@ -2954,40 +2955,40 @@ layout: section
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/xattr-shmem-inode.h" title="include/linux/shmem_fs.h · inode tmpfs" tag="Linux v6.18" fontSize="0.36rem" collapse="2-15,17-22">
+<CodeSnippet src="snippets/xattr-shmem-inode.h" title="include/linux/shmem_fs.h · inode tmpfs" tag="Linux v7.3" fontSize="0.36rem" collapse="2-15,17-22">
   <TCallout :line="16" :col="9" :span="60" :n="1" />
 </CodeSnippet>
 
 <div class="grid grid-cols-2 gap-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/xattr-representation.h" title="include/linux/xattr.h · simple_xattr" tag="Linux v6.18" fontSize="0.34rem">
-  <TCallout :line="2" :col="9" :rows="2" :span="23" :n="2" />
-  <TCallout :line="8" :col="9" :rows="3" :span="13" :n="3" />
+<CodeSnippet src="snippets/xattr-representation.h" title="include/linux/xattr.h · simple_xattr" tag="Linux v7.3" fontSize="0.34rem">
+  <TCallout :line="1" :col="9" :rows="2" :span="23" :n="2" />
+  <TCallout :line="10" :col="9" :rows="3" :span="32" :n="3" />
 </CodeSnippet>
 
 </div>
 <div>
 
-<CodeSnippet src="snippets/rbtree-types.h" title="include/linux/rbtree_types.h" tag="Linux v6.18" fontSize="0.34rem" highlight="1-5,8-10" />
+<CodeSnippet src="snippets/xattr-rhashtable.c" title="fs/xattr.c · simple_xattr_params" tag="Linux v7.3" fontSize="0.34rem" highlight="1-7" />
 
 </div>
 </div>
 
 <div class="text-xs mt-1 space-y-1">
-<div><span class="co-ball">1</span> tmpfs объединяет <code>xattrs</code> и <code>vfs_inode</code> в <code>shmem_inode_info</code></div>
-<div><span class="co-ball">2</span> <code>rb_root.rb_node</code> указывает на <code>rb_node</code>; <code>rwlock_t</code> защищает дерево</div>
-<div><span class="co-ball">3</span> структура <code>simple_xattr</code> хранит имя, размер и массив байт</div>
+<div><span class="co-ball">1</span> tmpfs хранит список <code>xattrs</code> и <code>vfs_inode</code> в <code>shmem_inode_info</code></div>
+<div><span class="co-ball">2</span> <code>simple_xattr_cache.ht</code> — <code>rhashtable</code>; кеш tmpfs находится в <code>shmem_sb_info.xa_cache</code></div>
+<div><span class="co-ball">3</span> <code>simple_xattr</code> хранит имя, размер, значение и связи с кешем и inode</div>
 </div>
 
 </div>
 <div>
 
-<CodeSnippet src="snippets/fs-super-block-xattr.h" title="include/linux/fs.h · super_block" tag="Linux v6.18" fontSize="0.38rem">
+<CodeSnippet src="snippets/fs-super-block-xattr.h" title="include/linux/fs/super_types.h · super_block" tag="Linux v7.3" fontSize="0.38rem">
   <TCallout :line="3" :col="9" :span="44" :n="5" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/xattr-handler.h" title="include/linux/xattr.h · xattr_handler" tag="Linux v6.18" fontSize="0.36rem">
+<CodeSnippet src="snippets/xattr-handler.h" title="include/linux/xattr.h · xattr_handler" tag="Linux v7.3" fontSize="0.36rem">
   <TCallout :line="2" :col="9" :rows="11" :span="69" :n="6" />
   <TCallout :line="17" :col="9" :span="40" :n="7" />
 </CodeSnippet>
@@ -3004,26 +3005,24 @@ layout: section
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/xattr-simple-get.c" title="fs/xattr.c · simple_xattr_get()" tag="Linux v6.18" fontSize="0.34rem">
-  <TCallout :line="2" :col="9" :rows="4" :span="63" :n="4" />
+<CodeSnippet src="snippets/xattr-simple-get.c" title="fs/xattr.c · simple_xattr_get()" tag="Linux v7.3" fontSize="0.34rem">
+  <TCallout :line="5" :col="9" :rows="3" :span="63" :n="4" />
 </CodeSnippet>
 
 </div>
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-<span class="co-ball">4</span> <code>rb_find()</code> возвращает <code>struct rb_node *</code>.
-<code>rb_entry(rbp, struct simple_xattr, rb_node)</code> через
-<code>container_of()</code> вычитает смещение встроенного поля
-<code>rb_node</code> и возвращает указатель на весь <code>simple_xattr</code>;
-после этого доступны <code>name</code>, <code>size</code> и <code>value</code>.
+<span class="co-ball">4</span> <code>rhashtable_lookup()</code> по ключу <code>(parent, name)</code>
+возвращает <code>simple_xattr</code>. Поиск выполняется под RCU; затем функция
+возвращает размер значения и при наличии буфера копирует данные.
 </div>
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/shmem_fs.h#L22">shmem_fs.h#L22–45</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/xattr.h#L40">xattr.h#L40–52, 103–118</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/rbtree_types.h#L5">rbtree_types.h#L5–14</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L1306">fs/xattr.c#L1306–1320</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/fs.h#L1445">fs.h#L1445, 1466</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/shmem_fs.h#L34">shmem_fs.h#L34–57, 71, 90–91</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/xattr.h#L41">xattr.h#L41–53, 104–121</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/xattr.c#L1308">fs/xattr.c#L1308–1314</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/xattr.c#L1332">fs/xattr.c#L1332–1355</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/fs/super_types.h#L135">super_types.h#L135, 157</a>.
 </div>
 
 <Refs ids="linux-kernel man-xattr" />
@@ -3031,21 +3030,21 @@ Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/include/linux
 <!--
 Здесь важно разделить хранение значений и интерфейс доступа. В generic struct
 inode нет универсального указателя на все xattr. На примере tmpfs видно, как
-файловая система расширяет inode: shmem_inode_info содержит и vfs_inode, и
-simple_xattrs. Коллекция организована как красно-чёрное дерево с rwlock:
-rb_root.rb_node указывает на корневой rb_node, а каждый узел содержит указатель
-родителя и цвет, упакованные в __rb_parent_color, и ссылки на правого и левого
-потомков. simple_xattr хранит полное имя, размер значения и само значение в гибком
-массиве. Дерево ссылается только на встроенный rb_node, а не на simple_xattr
-целиком. В simple_xattr_get функция rb_find возвращает rb_node *, после чего
-rb_entry(rbp, struct simple_xattr, rb_node) через container_of вычитает из адреса
-поля его смещение внутри simple_xattr. Полученный указатель позволяет обратиться
-к name, size и value. Для дисковых FS представление иное, поэтому этот пример нельзя
-генерализовать как формат ext4. Единая часть VFS – массив xattr_handler в
-super_block.s_xattr. Поля name и prefix задают два способа сопоставления:
-точное имя либо префикс с непустым суффиксом; get/set/list реализует FS.
-xattr_prefix выбирает prefix, если он задан, иначе name. Следующий слайд
-показывает, как этот массив используется при разрешении имени.
+файловая система расширяет inode: shmem_inode_info содержит vfs_inode и список
+xattrs. В Linux 7.3 generic simple_xattr использует связный список для перечня
+атрибутов inode и rhashtable для поиска. Таблица доступна через
+simple_xattr_cache.ht; для tmpfs кеш расположен в shmem_sb_info.xa_cache, то есть
+относится к суперблоку. Поля parent и name образуют ключ поиска, hash_node связывает
+значение с хеш-таблицей, а node — со списком inode. simple_xattr также хранит
+полное имя, размер значения и само значение в гибком массиве. В simple_xattr_get
+функция rhashtable_lookup возвращает указатель на simple_xattr непосредственно;
+операция выполняется под RCU, поэтому прежний rb_entry и rwlock здесь не нужны.
+Для дисковых FS представление иное, поэтому этот пример нельзя генерализовать
+как формат ext4. Единая часть VFS — массив xattr_handler в super_block.s_xattr,
+который в этой версии вынесен в include/linux/fs/super_types.h. Поля name и prefix
+задают два способа сопоставления: точное имя либо префикс с непустым суффиксом;
+get/set/list реализует FS. xattr_prefix выбирает prefix, если он задан, иначе name.
+Следующий слайд показывает, как этот массив используется при разрешении имени.
 -->
 
 ---
@@ -3055,7 +3054,7 @@ xattr_prefix выбирает prefix, если он задан, иначе name.
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/xattr-resolve-name.c" title="fs/xattr.c · xattr_resolve_name()" tag="Linux v6.18" fontSize="0.38rem">
+<CodeSnippet src="snippets/xattr-resolve-name.c" title="fs/xattr.c · xattr_resolve_name()" tag="Linux v7.3" fontSize="0.38rem">
   <TCallout :line="4" :col="9" :span="68" :n="1" />
   <TCallout :line="15" :col="17" :span="48" :n="2" />
   <TCallout :line="22" :col="25" :span="15" :rows="2" :n="3" />
@@ -3072,7 +3071,7 @@ xattr_prefix выбирает prefix, если он задан, иначе name.
 </div>
 <div>
 
-<CodeSnippet src="snippets/xattr-get.c" title="fs/xattr.c · __vfs_getxattr()" tag="Linux v6.18" fontSize="0.38rem">
+<CodeSnippet src="snippets/xattr-get.c" title="fs/xattr.c · __vfs_getxattr()" tag="Linux v7.3" fontSize="0.38rem">
   <TCallout :line="10" :col="9" :span="43" :n="5" />
   <TCallout :line="13" :col="9" :rows="2" :span="27" :n="6" />
   <TCallout :line="15" :col="9" :span="63" :n="7" />
@@ -3094,8 +3093,8 @@ __vfs_getxattr()</code>. Обёртка <code>vfs_getxattr()</code> предва
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L55">fs/xattr.c#L55–81</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L409">#L409–425</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/xattr.c#L61">fs/xattr.c#L61–87</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/xattr.c#L432">#L432–448</a>.
 </div>
 
 <Refs ids="linux-kernel man-xattr" />
@@ -3121,12 +3120,12 @@ super_block.s_xattr, сопоставляет префикс и заменяет
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/xattr-permission.c" title="fs/xattr.c · xattr_permission()" tag="Linux v6.18" fontSize="0.4rem" collapse="13-16,21-23,30-33" maxHeight="355px" calloutId="xattr-permission">
+<CodeSnippet src="snippets/xattr-permission.c" title="fs/xattr.c · xattr_permission()" tag="Linux v7.3" fontSize="0.3rem" collapse="13-16,21-23,30-33" maxHeight="355px" calloutId="xattr-permission">
   <TCallout :line="5" :col="9" :span="23" :n="1" />
   <TCallout :line="17" :col="9" :span="71" :rows="3" :n="2" />
   <TCallout :line="24" :col="9" :span="69" :rows="5" :n="3" />
-  <TCallout :line="35" :col="9" :span="66" :rows="8" :n="4" />
-  <TCallout :line="44" :col="9" :span="44" :n="5" />
+  <TCallout :line="35" :col="9" :span="63" :rows="17" :n="4" />
+  <TCallout :line="54" :col="9" :span="44" :n="5" />
 </CodeSnippet>
 
 </div>
@@ -3136,8 +3135,8 @@ super_block.s_xattr, сопоставляет префикс и заменяет
 <div><CodeCallout target="xattr-permission" :line="5" :n="1" /> запись запрещена для immutable/append-only inode и при некорректном отображении UID/GID</div>
 <div><CodeCallout target="xattr-permission" :line="17" :n="2" /> <code>security.*</code> и <code>system.*</code>: VFS не принимает решение; его выполняют FS, LSM или специализированный путь ACL</div>
 <div><CodeCallout target="xattr-permission" :line="24" :n="3" /> <code>trusted.*</code>: требуется <code>CAP_SYS_ADMIN</code>; при чтении без неё возвращается <code>−ENODATA</code></div>
-<div><CodeCallout target="xattr-permission" :line="35" :n="4" /> <code>user.*</code>: только обычные файлы и каталоги; запись в sticky-каталоге требует владения inode или соответствующей capability</div>
-<div><CodeCallout target="xattr-permission" :line="44" :n="5" /> для <code>user.*</code> итоговая проверка использует обычные <code>MAY_READ</code>/<code>MAY_WRITE</code> через <code>inode_permission()</code></div>
+<div><CodeCallout target="xattr-permission" :line="34" :n="4" /> <code>user.*</code>: обычные файлы, каталоги и сокеты; запись в sticky-каталоге требует владения inode или соответствующей capability</div>
+<div><CodeCallout target="xattr-permission" :line="54" :n="5" /> для <code>user.*</code> итоговая проверка использует обычные <code>MAY_READ</code>/<code>MAY_WRITE</code> через <code>inode_permission()</code></div>
 </div>
 
 <div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10">
@@ -3149,8 +3148,8 @@ super_block.s_xattr, сопоставляет префикс и заменяет
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L97">fs/xattr.c#L97–106</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L112">#L112–156</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/xattr.c#L103">fs/xattr.c#L103–112</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/xattr.c#L125">#L125–179</a>.
 </div>
 
 <Refs ids="linux-kernel man-xattr man-capabilities" />
@@ -3158,9 +3157,9 @@ Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/xattr.c#L9
 <!--
 Эта функция непосредственно реализует различия пространств имён из раздела
 5.1. Для любой записи may_write_xattr сначала проверяет i/a и отображение
-идентификаторов. trusted требует CAP_SYS_ADMIN. Для user разрешены только
-обычные файлы и каталоги, а запись в sticky-каталог ограничена владельцем или
-привилегированным процессом; в конце выполняется обычная inode_permission с
+идентификаторов. trusted требует CAP_SYS_ADMIN. Для user в Linux 7.3 разрешены
+обычные файлы, каталоги и сокеты, а запись в sticky-каталог ограничена владельцем
+или привилегированным процессом; в конце выполняется обычная inode_permission с
 маской чтения или записи. Для security и system VFS лишь передаёт решение
 нижестоящим подсистемам. Поэтому ранее приведённую таблицу следует читать как
 описание политик, а не как утверждение, что все security.* доступны root.
@@ -4254,7 +4253,7 @@ layout: section
 
 ---
 
-# `struct posix_acl`: объект с массивом записей
+# struct posix_acl: объект с массивом записей
 
 <div class="text-xs mt-1">
 В памяти ядра POSIX ACL – объект со счётчиком ссылок и динамическим массивом записей;
@@ -4264,11 +4263,11 @@ layout: section
 <div class="grid grid-cols-[1.15fr_0.85fr] gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/posix-acl-struct.h" title="include/linux/posix_acl.h" tag="Linux v6.18" fontSize="0.42rem" calloutId="acl-struct">
+<CodeSnippet src="snippets/posix-acl-struct.h" title="include/linux/posix_acl.h" tag="Linux v7.3" fontSize="0.42rem" calloutId="acl-struct">
   <TCallout :line="1" :col="1" :rows="8" :span="39" :n="1" />
   <TCallout :line="12" :col="9" :rows="4" :span="43" :n="2" />
   <TCallout :line="17" :col="9" :span="58" :n="3" />
-  <TCallout :line="20" :col="1" :rows="2" :span="68" :n="4" />
+  <TCallout :line="20" :col="1" :rows="2" :span="67" :n="4" />
 </CodeSnippet>
 
 </div>
@@ -4284,9 +4283,9 @@ layout: section
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/posix_acl.h#L20">include/linux/posix_acl.h#L20–37</a>,
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/posix_acl.h#L41">#L41–42</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L203">fs/posix_acl.c#L203–212</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/posix_acl.h#L20">include/linux/posix_acl.h#L20–37</a>,
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/posix_acl.h#L41">#L41–42</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L210">fs/posix_acl.c#L210–219</a>.
 </div>
 
 <Refs ids="linux-kernel man-acl" />
@@ -4315,7 +4314,7 @@ a_count задаёт его логический размер, а макрос F
 <div class="grid grid-cols-[1fr_1fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-check-acl.c" title="fs/namei.c · check_acl()" tag="Linux v6.18" fontSize="0.4rem">
+<CodeSnippet src="snippets/namei-check-acl.c" title="fs/namei.c · check_acl()" tag="Linux v7.3" fontSize="0.4rem">
   <TCallout :line="7" :col="9" :span="61" :rows="8" :n="1" />
   <TCallout :line="17" :col="9" :span="66" :rows="8" :n="2" />
   <TCallout :line="27" :col="9" :span="15" :n="3" />
@@ -4324,7 +4323,7 @@ a_count задаёт его логический размер, а макрос F
 </div>
 <div>
 
-<CodeSnippet src="snippets/posix-acl-get.c" title="fs/posix_acl.c · __get_acl() → get_inode_acl()" tag="Linux v6.18" fontSize="0.36rem" collapse="6-15,20-34,36-43,52-59,61-63" height="205px" maxHeight="205px">
+<CodeSnippet src="snippets/posix-acl-get.c" title="fs/posix_acl.c · __get_acl() → get_inode_acl()" tag="Linux v7.3" fontSize="0.36rem" collapse="6-15,20-34,36-43,52-59,61-63" height="205px" maxHeight="205px">
   <TCallout :line="16" :col="9" :span="34" :rows="3" :n="4" />
   <TCallout :line="44" :col="9" :span="61" :rows="8" :n="5" />
   <TCallout :line="64" :col="9" :span="46" :rows="4" :n="6" />
@@ -4343,8 +4342,8 @@ a_count задаёт его логический размер, а макрос F
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L317">fs/namei.c#L317–344</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L114">fs/posix_acl.c#L114–186</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L374">fs/namei.c#L374–401</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L121">fs/posix_acl.c#L121–193</a>.
 </div>
 
 <Refs ids="linux-kernel man-acl" />
@@ -4371,7 +4370,7 @@ Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3
 <div class="grid grid-cols-[0.95fr_1.05fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/posix-acl-permission.c" title="fs/posix_acl.c · posix_acl_permission()" tag="Linux v6.18" fontSize="0.38rem" calloutId="acl-steps" height="335px" maxHeight="335px">
+<CodeSnippet src="snippets/posix-acl-permission.c" title="fs/posix_acl.c · posix_acl_permission()" tag="Linux v7.3" fontSize="0.38rem" calloutId="acl-steps" height="335px" maxHeight="335px">
   <TCallout :line="16" :col="25" :rows="6" :span="45" :n="2" />
   <TCallout :line="22" :col="25" :rows="6" :span="45" :n="3" />
   <TCallout :line="28" :col="25" :rows="8" :span="40" :n="4" />
@@ -4394,7 +4393,7 @@ Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L373">fs/posix_acl.c#L373–442</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L380">fs/posix_acl.c#L380–449</a>.
 </div>
 
 <Refs ids="linux-kernel man-acl" />
@@ -4418,7 +4417,7 @@ found запоминает совпадение по субъекту; если 
 <div class="grid grid-cols-[0.9fr_1.1fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/posix-acl-set.c" title="fs/posix_acl.c · set_posix_acl()" tag="Linux v6.18" fontSize="0.4rem">
+<CodeSnippet src="snippets/posix-acl-set.c" title="fs/posix_acl.c · set_posix_acl()" tag="Linux v7.3" fontSize="0.4rem">
   <TCallout :line="14" :col="9" :span="42" :n="1" />
   <TCallout :line="17" :col="9" :span="63" :rows="5" :n="2" />
   <TCallout :line="22" :col="9" :span="54" :n="3" />
@@ -4433,7 +4432,7 @@ found запоминает совпадение по субъекту; если 
 </div>
 <div>
 
-<CodeSnippet src="snippets/posix-acl-create.c" title="fs/posix_acl.c · posix_acl_create()" tag="Linux v6.18" fontSize="0.38rem" collapse="5-15,21-24,30-37,43-44" height="228px" maxHeight="228px">
+<CodeSnippet src="snippets/posix-acl-create.c" title="fs/posix_acl.c · posix_acl_create()" tag="Linux v7.3" fontSize="0.38rem" collapse="5-15,21-24,30-37,43-44" height="228px" maxHeight="228px">
   <TCallout :line="16" :col="9" :span="38" :n="4" />
   <TCallout :line="17" :col="17" :span="26" :rows="2" :n="5" />
   <TCallout :line="25" :col="9" :span="11" :n="6" />
@@ -4453,13 +4452,13 @@ found запоминает совпадение по субъекту; если 
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-<code>setfacl</code> → <code>setxattr()</code> → <code>do_set_acl()</code> →
+<code>setfacl()</code> → <code>setxattr()</code> → <code>do_set_acl()</code> →
 <code>vfs_set_acl()</code> → <code>set_posix_acl()</code>.
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L633">fs/posix_acl.c#L633–681</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/posix_acl.c#L933">#L933–956</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L640">fs/posix_acl.c#L640–688</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L939">#L939–961</a>.
 </div>
 
 <Refs ids="linux-kernel man-acl man-setfacl" />
@@ -4631,9 +4630,9 @@ layout: section
 </div>
 <div>
 
-<CodeSnippet src="snippets/cred-capabilities.h" title="include/linux/cred.h · struct cred" tag="Linux v6.18" fontSize="0.38rem">
-  <TCallout :line="3" :col="9" :span="50" :n="1" />
-  <TCallout :line="7" :col="9" :span="73" :n="2" />
+<CodeSnippet src="snippets/cred-capabilities.h" title="include/linux/cred.h · struct cred" tag="Linux v7.3" fontSize="0.38rem">
+  <TCallout :line="3" :col="9" :span="62" :n="1" />
+  <TCallout :line="7" :col="9" :span="84" :n="2" />
 </CodeSnippet>
 
 <div class="text-xs mt-2 space-y-1">
@@ -4695,7 +4694,7 @@ struct cred вместе с UID/GID. Поле user_ns связывает credent
 
 <TerminalCapture title="bob@srv · чтение credentials" content="$ grep -E '^(Cap|NoNewPrivs)' /proc/$$/status&#10;CapInh: 0000000000000000&#10;CapPrm: 0000000000000000&#10;CapEff: 0000000000000000&#10;CapBnd: 000001ffffffffff&#10;CapAmb: 0000000000000000&#10;NoNewPrivs: 0&#10;$ capsh --decode=0000000000000002&#10;0x0000000000000002=cap_dac_override" fontSize="0.48rem" />
 
-<CodeSnippet src="snippets/proc-cap-status.c" title="fs/proc/array.c · формирование полей" tag="Linux v6.18" fontSize="0.36rem" class="mt-2" />
+<CodeSnippet src="snippets/proc-cap-status.c" title="fs/proc/array.c · формирование полей" tag="Linux v7.3" fontSize="0.36rem" class="mt-2" />
 
 </div>
 </div>
@@ -4917,7 +4916,7 @@ ambient ⊆ permitted ∩ inheritable сохраняется.
 <div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/commoncap-exec.c" title="security/commoncap.c · cap_bprm_creds_from_file()" tag="Linux v6.18" fontSize="0.29rem" collapse="2-12,21-29,31-36,38-40,42-45,47-51" maxHeight="330px">
+<CodeSnippet src="snippets/commoncap-exec.c" title="security/commoncap.c · cap_bprm_creds_from_file()" tag="Linux v7.3" fontSize="0.29rem" collapse="2-12,21-29,31-36,38-40,42-45,47-51" maxHeight="330px">
   <TCallout :line="13" :col="9" :span="57" :n="1" />
   <TCallout :line="19" :col="9" :span="72" :n="2" />
   <TCallout :line="30" :col="17" :span="45" :n="3" />
@@ -4942,7 +4941,7 @@ ambient ⊆ permitted ∩ inheritable сохраняется.
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/security/commoncap.c#L909">security/commoncap.c#L909–923, 925–927, 936–950, 956–958, 960–973</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L919">security/commoncap.c#L919–933, 935–937, 946–961, 966–968, 970–983</a>.
 </div>
 
 <Refs ids="linux-kernel man-execve man-capabilities man-prctl" />
@@ -5407,7 +5406,7 @@ layout: section
 <div class="grid grid-cols-[1.1fr_1fr] gap-3 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/capability-checks.c" title="kernel/capability.c · capable()/ns_capable()" tag="Linux v6.18" fontSize="0.28rem" maxHeight="245px">
+<CodeSnippet src="snippets/capability-checks.c" title="kernel/capability.c · capable()/ns_capable()" tag="Linux v7.3" fontSize="0.28rem" maxHeight="245px">
   <TCallout :line="12" :col="9" :span="65" :n="1" />
   <TCallout :line="28" :col="9" :span="39" :n="2" />
 </CodeSnippet>
@@ -5415,11 +5414,11 @@ layout: section
 </div>
 <div>
 
-<CodeSnippet src="snippets/security-capable.c" title="security/security.c · LSM-хук" tag="Linux v6.18" fontSize="0.3rem">
+<CodeSnippet src="snippets/security-capable.c" title="security/security.c · LSM-хук" tag="Linux v7.3" fontSize="0.3rem">
   <TCallout :line="6" :col="9" :span="52" :n="3" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/commoncap-capable.c" title="security/commoncap.c · cap_capable_helper()" tag="Linux v6.18" fontSize="0.27rem" maxHeight="175px" class="mt-1">
+<CodeSnippet src="snippets/commoncap-capable.c" title="security/commoncap.c · cap_capable_helper()" tag="Linux v7.3" fontSize="0.27rem" maxHeight="175px" class="mt-1">
   <TCallout :line="15" :col="17" :span="65" :n="4" />
 </CodeSnippet>
 
@@ -5434,9 +5433,9 @@ layout: section
 </div>
 
 <div class="text-[0.65rem] opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/kernel/capability.c#L331">kernel/capability.c#L331–348, 361–365, 414–418</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/security/security.c#L1176">security.c#L1176–1182</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/security/commoncap.c#L68">commoncap.c#L68–103, 124–132</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/kernel/capability.c#L330">kernel/capability.c#L330–347, 360–364, 413–417</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/security/security.c#L655">security.c#L655–661</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L68">commoncap.c#L68–103, 124–132</a>.
 </div>
 
 <Refs ids="linux-kernel man-capabilities man-user-namespaces" />
@@ -5518,11 +5517,11 @@ layout: section
 <div class="op-chain">
   <div class="bf-block bf-fill-accent"><div class="bf-head">unlink(pathname)</div><div class="bf-sub">user space</div></div>
   <div class="oc-sep">граница ядра</div>
-  <div class="bf-block"><div class="bf-head">sys_unlink()</div><div class="bf-sub">do_unlinkat(AT_FDCWD, getname(pathname))</div></div>
-  <div class="bf-block"><div class="bf-head">do_unlinkat()</div><div class="bf-sub">filename_parentat(...) → path, last
-lookup_one_qstr_excl(...) → victim dentry</div></div>
-  <div class="bf-block"><div class="bf-head">vfs_unlink()</div><div class="bf-sub">may_delete(idmap, dir, dentry, 0)</div></div>
-  <div class="bf-block"><div class="bf-head">may_delete()</div><div class="bf-sub">inode_permission(idmap, dir,
+  <div class="bf-block"><div class="bf-head">sys_unlink()</div><div class="bf-sub">filename_unlinkat(AT_FDCWD, name)</div></div>
+  <div class="bf-block"><div class="bf-head">filename_unlinkat()</div><div class="bf-sub">filename_parentat(...) → path, last
+start_dirop(...) → victim dentry</div></div>
+  <div class="bf-block"><div class="bf-head">vfs_unlink()</div><div class="bf-sub">may_delete_dentry(idmap, dir, dentry, false)</div></div>
+  <div class="bf-block"><div class="bf-head">may_delete_dentry()</div><div class="bf-sub">inode_permission(idmap, dir,
 MAY_WRITE | MAY_EXEC)</div></div>
   <div class="bf-block"><div class="bf-head">inode_permission() → do_inode_permission()</div><div class="bf-sub">inode и mask передаются без изменения</div></div>
   <div class="bf-block"><div class="bf-head">generic_permission()</div><div class="bf-sub">сначала DAC/ACL; при −EACCES –
@@ -5539,7 +5538,7 @@ CAP_DAC_OVERRIDE</div></div>
 </div>
 <div>
 
-<CodeSnippet src="snippets/namei-may_delete.c" title="fs/namei.c · may_delete() — полностью" tag="Linux v6.18" fontSize="0.37rem">
+<CodeSnippet src="snippets/namei-may_delete_dentry.c" title="fs/namei.c · may_delete_dentry() — полностью" tag="Linux v7.3" fontSize="0.37rem">
   <TCallout :line="20" :col="9" :span="59" :n="1" />
   <TCallout :line="23" :col="9" :span="19" :n="2" />
   <TCallout :line="26" :col="9" :span="58" :rows="4" :n="2" />
@@ -5547,10 +5546,10 @@ CAP_DAC_OVERRIDE</div></div>
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3255">may_delete: fs/namei.c#L3255–3296</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L4650">vfs_unlink: #L4650</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L4701">do_unlinkat: #L4701</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L3678">may_delete_dentry: fs/namei.c#L3678–3719</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L5622">vfs_unlink: #L5622</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L5676">filename_unlinkat: #L5676</a>.
 </div>
 
 </div>
@@ -5566,21 +5565,21 @@ Linux v6.18:
 </style>
 
 <!--
-Цепочка прослежена по Linux v6.18. При разрешении пути do_unlinkat получает
+Цепочка прослежена по Linux v7.3. При разрешении пути filename_unlinkat получает
 path родительского каталога и dentry последнего компонента; vfs_unlink
-передаёт их в may_delete. В ядре helper называется именно may_delete, а не
-may_unlink. Полный листинг показывает не только DAC, но и проверки типа
+передаёт их в may_delete_dentry. В Linux 7.3 прежний helper may_delete переименован
+в may_delete_dentry и экспортирован для использования другими подсистемами. Полный листинг показывает не только DAC, но и проверки типа
 объекта, отображений UID/GID, sticky, append-only, immutable и swapfile.
 generic_permission вызывает acl_permission_check, а capabilities рассматривает
-только после отказа DAC. LSM-хуки находятся вокруг may_delete:
-security_path_unlink вызывается в do_unlinkat, security_inode_unlink – в
+только после отказа DAC. LSM-хуки находятся вокруг may_delete_dentry:
+security_path_unlink вызывается в filename_unlinkat, security_inode_unlink – в
 vfs_unlink. Расширенные атрибуты не образуют самостоятельную Unix-проверку;
 их метки security.* могут использоваться конкретным LSM.
 -->
 
 ---
 
-# Создание: mknod() → may_create() → DAC/ACL
+# Создание: mknod() → проверка прав каталога
 
 <div class="grid grid-cols-[0.95fr_1.35fr] gap-3 mt-1 items-start">
 <div>
@@ -5588,12 +5587,11 @@ vfs_unlink. Расширенные атрибуты не образуют сам
 <div class="op-chain">
   <div class="bf-block bf-fill-accent"><div class="bf-head">mknod(filename, S_IFREG | mode, 0)</div><div class="bf-sub">user space</div></div>
   <div class="oc-sep">граница ядра</div>
-  <div class="bf-block"><div class="bf-head">sys_mknod() → do_mknodat()</div><div class="bf-sub">AT_FDCWD, getname(filename), mode, dev</div></div>
-  <div class="bf-block"><div class="bf-head">do_mknodat()</div><div class="bf-sub">filename_create(...) → path, dentry
-vfs_create(idmap, path.dentry-&gt;d_inode,
-dentry, mode, true)</div></div>
-  <div class="bf-block"><div class="bf-head">vfs_create()</div><div class="bf-sub">may_create(idmap, dir, dentry)</div></div>
-  <div class="bf-block"><div class="bf-head">may_create()</div><div class="bf-sub">inode_permission(idmap, dir,
+  <div class="bf-block"><div class="bf-head">sys_mknod() → filename_mknodat()</div><div class="bf-sub">AT_FDCWD, name, mode, dev</div></div>
+  <div class="bf-block"><div class="bf-head">filename_mknodat()</div><div class="bf-sub">filename_create(...) → path, dentry
+vfs_create(idmap, dentry, mode, &amp;di)</div></div>
+  <div class="bf-block"><div class="bf-head">vfs_create()</div><div class="bf-sub">may_create_dentry(idmap, dir, dentry)</div></div>
+  <div class="bf-block"><div class="bf-head">may_create_dentry()</div><div class="bf-sub">inode_permission(idmap, dir,
 MAY_WRITE | MAY_EXEC)</div></div>
   <div class="bf-block"><div class="bf-head">inode_permission() → do_inode_permission()</div><div class="bf-sub">inode и mask передаются без изменения</div></div>
   <div class="bf-block"><div class="bf-head">generic_permission()</div><div class="bf-sub">триплеты и ACL; при отказе – capabilities</div></div>
@@ -5610,21 +5608,21 @@ MAY_WRITE | MAY_EXEC)</div></div>
 </div>
 <div>
 
-<CodeSnippet src="snippets/namei-vfs_create.c" title="fs/namei.c · vfs_create() — полностью" tag="Linux v6.18" fontSize="0.38rem">
-  <TCallout :line="6" :col="9" :span="39" :n="2" />
-  <TCallout :line="13" :col="9" :span="62" :n="3" />
-  <TCallout :line="14" :col="9" :span="49" :n="4" />
+<CodeSnippet src="snippets/namei-vfs_create.c" title="fs/namei.c · vfs_create() — полностью" tag="Linux v7.3" fontSize="0.35rem">
+  <TCallout :line="7" :col="9" :span="47" :n="2" />
+  <TCallout :line="14" :col="9" :span="62" :n="3" />
+  <TCallout :line="15" :col="9" :span="49" :n="4" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/namei-may_create.c" title="fs/namei.c · may_create() — полностью" tag="Linux v6.18" fontSize="0.4rem" class="mt-1">
+<CodeSnippet src="snippets/namei-may_create.c" title="fs/namei.c · may_create_dentry() — полностью" tag="Linux v7.3" fontSize="0.38rem" class="mt-1">
   <TCallout :line="12" :col="9" :span="58" :n="1" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3307">may_create: #L3307–3319</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3477">vfs_create: #L3477–3497</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3611">may_o_create: #L3611</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L3731">may_create_dentry: #L3731–3743</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L4177">vfs_create: #L4177–4201</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L4315">may_o_create: #L4315</a>.
 </div>
 
 </div>
@@ -5640,10 +5638,12 @@ Linux v6.18:
 </style>
 
 <!--
-Для пути vfs_create показан системный вызов mknod с типом S_IFREG: именно он
-проходит do_mknodat → vfs_create → may_create. Это не единственный способ
-создать файл. Обычный open с O_CREAT в Linux v6.18 идёт через lookup_open и
-may_o_create; там непосредственно повторяется проверка MAY_WRITE | MAY_EXEC.
+Для пути vfs_create показан системный вызов mknod с типом S_IFREG: в Linux 7.3
+он проходит filename_mknodat → vfs_create → may_create_dentry. Новый vfs_create
+получает родительский inode из dentry и дополнительно обрабатывает делегирование
+через delegated_inode. Это не единственный способ создать файл. Обычный open с
+O_CREAT идёт через lookup_open и may_o_create; там непосредственно повторяется
+проверка MAY_WRITE | MAY_EXEC.
 Различие существенно для точности схемы, но высокоуровневое правило одно:
 изменять содержимое каталога может процесс с w и x на него. После DAC/ACL
 generic_permission может применить CAP_DAC_OVERRIDE. Полный vfs_create также
@@ -5674,8 +5674,8 @@ layout: section
   <div class="oc-sep">граница ядра</div>
   <div class="bf-block"><div class="bf-head">sys_open*()</div><div class="bf-sub">do_sys_open(...) / do_sys_openat2(...)</div></div>
   <div class="bf-block"><div class="bf-head">do_sys_openat2()</div><div class="bf-sub">build_open_flags(how, &amp;op) → op.acc_mode,
-op.open_flag, op.mode; do_filp_open(dfd, tmp, &amp;op)</div></div>
-  <div class="bf-block"><div class="bf-head">do_filp_open() → path_openat()</div><div class="bf-sub">set_nameidata(&amp;nd, dfd, pathname, NULL)
+op.open_flag, op.mode; do_file_open(dfd, tmp, &amp;op)</div></div>
+  <div class="bf-block"><div class="bf-head">do_file_open() → path_openat()</div><div class="bf-sub">set_nameidata(&amp;nd, dfd, pathname, NULL)
 path_openat(&amp;nd, op, flags)</div></div>
   <div class="bf-block"><div class="bf-head">path_openat()</div><div class="bf-sub">link_path_walk(s, nd) → nd.path
 open_last_lookups(...); do_open(nd, file, op)</div></div>
@@ -5689,11 +5689,11 @@ inode_permission(idmap, inode, MAY_OPEN | acc_mode)</div></div>
 </div>
 <div>
 
-<CodeSnippet src="snippets/open-sys_open.c" title="fs/open.c · системный вызов open" tag="Linux v6.18" fontSize="0.43rem">
+<CodeSnippet src="snippets/open-sys_open.c" title="fs/open.c · системный вызов open" tag="Linux v7.3" fontSize="0.43rem">
   <TCallout :line="5" :col="9" :span="52" :n="1" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/namei-do_open.c" title="fs/namei.c · do_open(): передача режима и пути" tag="Linux v6.18" fontSize="0.4rem" class="mt-1">
+<CodeSnippet src="snippets/namei-do_open.c" title="fs/namei.c · do_open(): передача режима и пути" tag="Linux v7.3" fontSize="0.4rem" class="mt-1">
   <TCallout :line="6" :col="17" :span="13" :n="2" />
   <TCallout :line="13" :col="9" :span="56" :n="3" />
   <TCallout :line="17" :col="17" :span="52" :n="4" />
@@ -5707,9 +5707,9 @@ inode_permission(idmap, inode, MAY_OPEN | acc_mode)</div></div>
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/open.c#L1420">fs/open.c#L1420–1496</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3931">do_open: fs/namei.c#L3931–3987</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/open.c#L1408">fs/open.c#L1408–1467</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L4788">do_open: fs/namei.c#L4788–4848</a>.
 </div>
 
 </div>
@@ -5742,7 +5742,7 @@ acc_mode обнуляется, поскольку разрешение на со
 <div class="grid grid-cols-[1fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-may_open.c" title="fs/namei.c · may_open(), строки 3527–3563" tag="Linux v6.18" fontSize="0.4rem">
+<CodeSnippet src="snippets/namei-may_open.c" title="fs/namei.c · may_open(), строки 4231–4267" tag="Linux v7.3" fontSize="0.4rem">
   <TCallout :line="11" :col="9" :span="33" :n="1" />
   <TCallout :line="31" :col="9" :span="55" :rows="4" :n="2" />
 </CodeSnippet>
@@ -5750,7 +5750,7 @@ acc_mode обнуляется, поскольку разрешение на со
 </div>
 <div>
 
-<CodeSnippet src="snippets/namei-may_open-rest.c" title="fs/namei.c · may_open(), продолжение" tag="Linux v6.18" fontSize="0.43rem">
+<CodeSnippet src="snippets/namei-may_open-rest.c" title="fs/namei.c · may_open(), продолжение" tag="Linux v7.3" fontSize="0.43rem">
   <TCallout :line="1" :col="9" :span="60" :n="3" />
   <TCallout :line="8" :col="9" :span="66" :rows="6" :n="4" />
   <TCallout :line="16" :col="9" :span="62" :rows="2" :n="5" />
@@ -5773,7 +5773,7 @@ LSM: <code>vfs_open()</code>, <code>security_file_post_open()</code>; метки
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18: <a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L3527">may_open: fs/namei.c#L3527–3584</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L4231">may_open: fs/namei.c#L4231–4288</a>.
 </div>
 
 <Refs ids="linux-kernel man-open man-capabilities man-xattr" />
@@ -5794,31 +5794,32 @@ inode_permission с триплетами/ACL и возможным override че
 
 # Проверка пути: MAY_EXEC на каждом каталоге
 
-<BlockFlow size="0.45rem" :blocks="[
+<BlockFlow size="0.43rem" :blocks="[
   { head: 'link_path_walk(s, nd)', mono: true, sub: 'цикл по компонентам\nnd.path – текущий каталог', flex: 1.2 },
   { head: 'may_lookup(idmap, nd)', mono: true, sub: 'inode = nd.path.dentry->d_inode', flex: 1.2 },
-  { head: 'inode_permission(..., MAY_EXEC)', mono: true, sub: 'права x на текущий каталог', flex: 1.7 },
-  { head: 'generic_permission()', mono: true, sub: 'триплеты и ACL → capabilities', flex: 1.25 },
-  { head: 'acl_permission_check()', mono: true, fill: 'dark', sub: 'i_mode, i_uid, i_gid', flex: 1.3 },
+  { head: 'lookup_inode_permission_may_exec()', mono: true, sub: 'MAY_EXEC; быстрый путь для каталога', flex: 1.9 },
+  { head: 'inode_permission(..., MAY_EXEC)', mono: true, sub: 'общий путь: DAC/ACL и LSM', flex: 1.65 },
+  { head: 'generic_permission() → acl_permission_check()', mono: true, fill: 'dark', sub: 'триплеты и ACL → capabilities', flex: 1.65 },
 ]" />
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c · link_path_walk(): цикл разрешения пути" tag="Linux v6.18" fontSize="0.34rem">
+<CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c · link_path_walk(): цикл разрешения пути" tag="Linux v7.3" fontSize="0.34rem">
   <TCallout :line="5" :col="9" :span="7" :n="1" />
   <TCallout :line="8" :col="23" :span="22" :n="2" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/namei-may_lookup.c" title="fs/namei.c · may_lookup() — полностью" tag="Linux v6.18" fontSize="0.32rem" class="mt-1">
+<CodeSnippet src="snippets/namei-may_lookup.c" title="fs/namei.c · may_lookup() — полностью" tag="Linux v7.3" fontSize="0.32rem" class="mt-1">
   <TCallout :line="7" :col="9" :span="58" :n="3" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L2441">link_path_walk: #L2441–2442, 2460–2469, 2516–2520</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L1852">may_lookup: #L1852–1873</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L568">inode_permission: #L568–602</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L2578">link_path_walk: #L2578–2579, 2597–2606, 2653–2657</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L1955">may_lookup: #L1955–1977</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L683">lookup_inode_permission_may_exec: #L683–699</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L628">inode_permission: #L628–662</a>.
 </div>
 
 </div>
@@ -5827,7 +5828,7 @@ Linux v6.18:
 <div class="space-y-1">
 <div><span class="co-ball">1</span> <code>nameidata</code> (<code>nd</code>) хранит состояние разрешения пути и текущий <code>path</code> (<Man p="path_resolution(7)" />)</div>
 <div><span class="co-ball">2</span> перед переходом к следующему компоненту вызывается <code>may_lookup()</code></div>
-<div><span class="co-ball">3</span> флаг <code>MAY_EXEC</code> означает право <code>x</code> на каталог; далее работают те же DAC/ACL и capabilities</div>
+<div><span class="co-ball">3</span> <code>lookup_inode_permission_may_exec()</code> добавляет <code>MAY_EXEC</code>: общий путь вызывает <code>inode_permission()</code>; если всем категориям дано <code>x</code> и ACL нет, быстрый путь сразу вызывает LSM-хук</div>
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10">
@@ -5849,13 +5850,16 @@ Linux v6.18:
 
 <!--
 Схема замыкает общий шаблон: call site link_path_walk передаёт may_lookup
-idmap и nameidata; последняя получает inode текущего каталога и требует
-MAY_EXEC. Продолжение link_path_walk показывает переход к walk_component, а
-полный may_lookup – повторную проверку после выхода из RCU-режима.
-Дальше цепочка совпадает с операциями удаления и создания.
-inode_permission также проверяет read-only FS, immutable при MAY_WRITE и
-вызывает security_inode_permission. Поэтому итоговый список не сводится к
-триплетам: тип и монтирование, дополнительные атрибуты, capabilities и LSM
+idmap и nameidata. В Linux 7.3 may_lookup вызывает специализированную
+lookup_inode_permission_may_exec, которая добавляет MAY_EXEC. Общий путь по-прежнему
+проходит inode_permission, generic_permission и acl_permission_check. Однако для
+каталога с правами исполнения для всех категорий и без ACL быстрый путь сразу вызывает
+security_inode_permission, минуя повторную проверку триплетов. Поэтому схема показывает
+общий путь, а выноска отдельно ограничивает условия оптимизации. Продолжение
+link_path_walk показывает переход к walk_component, а полный may_lookup — повторную
+проверку после выхода из RCU-режима. inode_permission также проверяет read-only FS,
+immutable при MAY_WRITE и вызывает security_inode_permission. Итоговый список не
+сводится к триплетам: тип и монтирование, дополнительные атрибуты, capabilities и LSM
 могут независимо отклонить операцию. Расширенные атрибуты участвуют опосредованно
 через политику LSM, а не как универсальный список прав Unix.
 -->
@@ -5961,6 +5965,6 @@ routeAlias: refs
 <div class="text-xs opacity-70 mt-3">
 Нумерация сквозная для всей лекции; ссылки «[n]» внизу слайдов ведут сюда и
 подсвечивают источник. Демонстрации выполнены на Ubuntu Server 26.04 LTS;
-фрагменты исходного кода ядра – Linux v6.18, точные ссылки на строки – в
+фрагменты исходного кода ядра – Linux v7.3, точные ссылки на строки – в
 подписях под листингами.
 </div>

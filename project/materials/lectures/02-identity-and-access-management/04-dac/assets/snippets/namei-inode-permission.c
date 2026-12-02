@@ -1,4 +1,4 @@
-@@ 568
+@@ 628
 int inode_permission(struct mnt_idmap *idmap,
 		     struct inode *inode, int mask)
 {
@@ -8,7 +8,7 @@ int inode_permission(struct mnt_idmap *idmap,
 	if (unlikely(retval))
 		return retval;
 
-	if (unlikely(mask & MAY_WRITE)) {
+	if (mask & MAY_WRITE) {
 		/*
 		 * Nobody gets write access to an immutable file.
 		 */

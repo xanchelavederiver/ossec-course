@@ -1,4 +1,4 @@
-@@ 40
+@@ 41
 struct xattr_handler {
 	const char *name;
 	const char *prefix;
@@ -12,7 +12,7 @@ struct xattr_handler {
 		   struct inode *inode, const char *name, const void *buffer,
 		   size_t size, int flags);
 };
-@@ 103
+@@ 104
 static inline const char *xattr_prefix(const struct xattr_handler *handler)
 {
 	return handler->prefix ?: handler->name;

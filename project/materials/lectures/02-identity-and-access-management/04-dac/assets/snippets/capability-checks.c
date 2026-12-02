@@ -1,4 +1,4 @@
-@@ 331
+@@ 330
 static bool ns_capable_common(struct user_namespace *ns,
 			      int cap,
 			      unsigned int opts)
@@ -17,13 +17,13 @@ static bool ns_capable_common(struct user_namespace *ns,
 	}
 	return false;
 }
-@@ 361
+@@ 360
 bool ns_capable(struct user_namespace *ns, int cap)
 {
 	return ns_capable_common(ns, cap, CAP_OPT_NONE);
 }
 EXPORT_SYMBOL(ns_capable);
-@@ 414
+@@ 413
 bool capable(int cap)
 {
 	return ns_capable(&init_user_ns, cap);

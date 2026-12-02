@@ -1,10 +1,11 @@
-@@ 1306
-	read_lock(&xattrs->lock);
-	rbp = rb_find(name, &xattrs->rb_root, rbtree_simple_xattr_cmp);
-	if (rbp) {
-		xattr = rb_entry(rbp, struct simple_xattr, rb_node);
+@@ 1336
+	struct sx_key key = { .parent = xattrs, .name = name };
+	struct rhashtable *ht = READ_ONCE(cache->ht);
+@@ 1343
+	guard(rcu)();
+	xattr = rhashtable_lookup(ht, &key, simple_xattr_params);
+	if (xattr) {
 		ret = xattr->size;
-@@ 1318
-	read_unlock(&xattrs->lock);
+@@ 1354
 	return ret;
 }
