@@ -91,8 +91,10 @@
 - `23-open-descriptor.txt` – доступ через descriptor после `chmod`, `rename`,
   `unlink`; `st_nlink=0` при сохранении данных.
 - `24-capabilities-read.txt` – `CAP_DAC_READ_SEARCH` на небольшом native reader:
-  чтение двух искусственных root-only файлов без смены UID; отказ после
-  `setcap -r`.
+  чтение настоящих `/etc/shadow` и `/etc/gshadow` без смены UID (программа
+  печатает `Uid:` и поля `Cap*` из `/proc/self/status`); отказ после
+  `setcap -r`. Пароль учебной ВМ – публичное значение стенда
+  (`create-base.sh`), поэтому хеш в транскрипте ничего не раскрывает.
 - `25-capabilities-libcap-ng.txt` – capability-aware служба на libcap-ng 1.0:
   контрольный запуск без файловой capability; три состояния наборов (вход,
   перед `bind()`, после сброса); `listen()` на привязанном сокете после сброса

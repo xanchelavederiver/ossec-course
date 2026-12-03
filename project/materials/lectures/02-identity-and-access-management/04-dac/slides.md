@@ -4604,40 +4604,55 @@ CAP_DAC_READ_SEARCH не даёт обхода записи; более широ
 
 ---
 
-# Вводное демо: один пользователь получает два результата bind()
+# Демо 17: CAP_NET_BIND_SERVICE позволяет bind к порту 81 без EUID 0
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/18-capabilities-file.txt" section="1" lines="3-11" title="Обычный executable · без file capabilities" fontSize="0.38rem">
-  <TCallout :line="2" :col="1" :span="35" :n="1" />
-  <TCallout :line="5" :col="1" :span="28" :n="2" />
-  <TCallout :line="9" :col="1" :span="48" :n="3" />
+<TerminalCapture src="captures/18-capabilities-file.txt" section="1" lines="3-11" title="Без capability · EACCES" fontSize="0.5rem">
+  <TCallout :line="2" :col="1" :span="29" :n="1" />
+  <TCallout :line="5" :col="1" :span="24" :n="2" />
+  <TCallout :line="9" :col="1" :span="36" :n="3" />
+</TerminalCapture>
+
+<TerminalCapture src="captures/18-capabilities-file.txt" section="3" lines="1-4,12-20" title="cap_net_bind_service=ep · тот же пользователь" fontSize="0.5rem">
+  <TCallout :line="1" :col="1" :span="62" :n="4" />
+  <TCallout :line="6" :col="1" :span="29" :n="1" />
+  <TCallout :line="8" :col="1" :span="24" :n="5" />
+  <TCallout :line="13" :col="1" :span="26" :n="6" />
 </TerminalCapture>
 
 </div>
 <div>
 
-<TerminalCapture src="captures/18-capabilities-file.txt" section="3" lines="1-4,12-20" title="cap_net_bind_service=ep · тот же пользователь" fontSize="0.38rem">
-  <TCallout :line="1" :col="1" :span="72" :n="4" />
-  <TCallout :line="6" :col="1" :span="35" :n="1" />
-  <TCallout :line="9" :col="1" :span="28" :n="5" />
-  <TCallout :line="13" :col="1" :span="32" :n="6" />
-</TerminalCapture>
+<CodeSnippet src="snippets/bind-low-port.c" title="bind_low_port.c · защищённый порт" fontSize="0.5rem">
+  <TCallout :line="3" :col="17" :span="22" :n="7" />
+  <TCallout :line="11" :col="9" :span="60" :n="8" />
+</CodeSnippet>
+
+<div class="text-[0.72rem] leading-snug">
+<div class="grid grid-cols-2 gap-x-3 items-start">
+<div class="space-y-1">
+<div><span class="co-ball">1</span> real и effective UID равны 1001</div>
+<div><span class="co-ball">2</span> effective-набор пуст</div>
+<div><span class="co-ball">3</span> <code>bind(81)</code> возвращает <code>EACCES</code></div>
+<div><span class="co-ball">4</span> <code>setcap</code> назначает capability файлу</div>
+</div>
+<div class="space-y-1">
+<div><span class="co-ball">5</span> <code>CapEff = 0x400</code> – бит 10</div>
+<div><span class="co-ball">6</span> тот же вызов успешен</div>
+<div><span class="co-ball">7</span> порт 81 ниже <code>ip_unprivileged_port_start</code></div>
+<div><span class="co-ball">8</span> ядро проверяет effective-набор потока</div>
+</div>
+</div>
+</div>
 
 </div>
 </div>
 
-<div class="mt-3 grid grid-cols-3 gap-3 text-xs">
-<div><span class="co-ball">1</span> real и effective UID остаются равными 1001</div>
-<div><span class="co-ball">2–3</span> без capability <code>bind()</code> к порту 81 возвращает <code>EACCES</code></div>
-<div><span class="co-ball">4–6</span> <code>setcap</code> назначает одну capability файлу; та же программа успешно выполняет bind</div>
-</div>
-
-<div class="mt-3 p-2 border-l-4 border-teal-500 bg-teal-500/10 text-xs">
-UID не изменился, права доступа к файлам не изменились – изменились только
-атрибуты запуска исполняемого файла. Что именно они означают, объясняет
-раздел 7.2.
+<div class="p-2 border-l-4 border-teal-500 bg-teal-500/10 text-[0.72rem]">
+UID и права доступа не изменились – изменился только запуск исполняемого
+файла. <code>=ep</code> – предмет раздела 7.2.
 </div>
 
 <SrcRef>
@@ -4650,67 +4665,91 @@ UID не изменился, права доступа к файлам не из
 ip_unprivileged_port_start = 1024, поэтому UID 1001 получает Permission denied.
 Администратор назначает root-owned исполняемому файлу cap_net_bind_service=ep;
 после execve UID прежний, а в выводе программы появляется CapEff=0x400 – бит 10,
-CAP_NET_BIND_SERVICE. Пока не раскрывать синтаксис =ep и битовые маски: это
-предмет раздела 7.2. Вопрос аудитории: что изменилось у запущенной программы,
-если её UID и права доступа те же? Ожидаемый ответ – появилось именованное
-полномочие на один класс операций.
+CAP_NET_BIND_SERVICE. Фрагмент исходного текста показывает, что программа не
+делает ничего привилегированного: обычный сокет и bind к loopback; проверку
+выполняет ядро в момент bind(), читая effective-набор вызывающего потока. Пока
+не раскрывать синтаксис =ep и битовые маски: это предмет раздела 7.2. Вопрос
+аудитории: что изменилось у запущенной программы, если её UID и права доступа
+те же? Ожидаемый ответ – появилось именованное полномочие на один класс операций.
+Та же демонстрация разбирается глубже на слайде «Демо 17: проверка bind()
+использует effective, а не permitted».
 -->
 
 ---
 
-# Вводное демо: CAP_DAC_READ_SEARCH даёт чтение без UID 0
+# Демо 23: CAP_DAC_READ_SEARCH позволяет чтение без FSUID 0
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
+
 <div>
 
-<TerminalCapture src="captures/24-capabilities-read.txt" section="1" title="root:root 0600 · обычный запуск" fontSize="0.36rem">
-  <TCallout :line="2" :col="1" :span="70" :n="1" />
-  <TCallout :line="7" :col="1" :span="46" :n="2" />
+<TerminalCapture src="captures/24-capabilities-read.txt" section="1" title="Без capability · EACCES" fontSize="0.4rem">
+  <TCallout :line="2" :col="1" :span="54" :n="1" />
+  <TCallout :line="5" :col="1" :span="36" :n="2" />
+  <TCallout :line="8" :col="1" :span="24" :n="3" />
+  <TCallout :line="12" :col="1" :span="35" :n="4" />
+</TerminalCapture>
+
+<TerminalCapture src="captures/24-capabilities-read.txt" section="2" lines="1,3-4,6-14" title="cap_dac_read_search=ep · /etc/shadow читается" fontSize="0.4rem">
+  <TCallout :line="1" :col="1" :span="62" :n="5" />
+  <TCallout :line="8" :col="1" :span="24" :n="6" />
+  <TCallout :line="12" :col="1" :span="25" :n="7" />
+</TerminalCapture>
+
+<TerminalCapture src="captures/24-capabilities-read.txt" section="3" lines="1,5,9" title="Второй защищённый файл" fontSize="0.4rem" class="mt-2">
+  <TCallout :line="3" :col="1" :span="8" :n="8" />
 </TerminalCapture>
 
 </div>
 <div>
 
-<TerminalCapture src="captures/24-capabilities-read.txt" section="2" title="cap_dac_read_search=ep · чтение разрешено" fontSize="0.38rem">
-  <TCallout :line="1" :col="1" :span="73" :n="3" />
-  <TCallout :line="7" :col="1" :span="72" :n="4" />
-</TerminalCapture>
+<CodeSnippet src="snippets/read-protected.c" title="read_protected.c · open() и read()" fontSize="0.4rem" />
 
-<TerminalCapture src="captures/24-capabilities-read.txt" section="3" title="Другой защищённый файл" fontSize="0.46rem" class="mt-2">
-  <TCallout :line="2" :col="1" :span="23" :n="5" />
-</TerminalCapture>
-
+<div class="text-[0.68rem] leading-snug">
+<div class="grid grid-cols-2 gap-x-3 items-start">
+<div class="space-y-1">
+<div><span class="co-ball">1</span> <code>/etc/shadow</code>: владелец root, группа shadow, режим 0640</div>
+<div><span class="co-ball">2</span> все UID равны 1001, включая FSUID (4-е поле)</div>
+<div><span class="co-ball">3</span> <code>CapEff</code> пуст</div>
+<div><span class="co-ball">4</span> <code>open()</code> возвращает <code>EACCES</code></div>
+</div>
+<div class="space-y-1">
+<div><span class="co-ball">5</span> <code>setcap</code> назначает capability файлу</div>
+<div><span class="co-ball">6</span> <code>CapEff = 0x4</code> – бит 2</div>
+<div><span class="co-ball">7</span> строки <code>/etc/shadow</code> читаются без смены UID</div>
+<div><span class="co-ball">8</span> тот же бит читает и <code>/etc/gshadow</code></div>
 </div>
 </div>
-
-<div class="mt-3 grid grid-cols-3 gap-3 text-xs">
-<div><span class="co-ball">1–2</span> владелец root и режим <code>0600</code> запрещают чтение обычному пользователю</div>
-<div><span class="co-ball">3–4</span> capability назначена небольшой программе чтения; UID остаётся 1001</div>
-<div><span class="co-ball">5</span> та же программа читает и второй защищённый файл</div>
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-Linux capability – <b>не object capability</b>: это бит полномочия на класс
-операций, а не неподделываемая ссылка на один файл. Имя файла в capability не
-записано, поэтому полномочие действует на все файлы, а
-<code>CAP_DAC_READ_SEARCH</code> не отменяет проверок записи.
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-[0.68rem]">
+Linux capability – не <a href="https://en.wikipedia.org/wiki/Object-capability_model">object capability</a>:
+это бит полномочия на класс операций, а не неподделываемая ссылка на один
+объект. Имя файла в capability не записано, поэтому
+<code>CAP_DAC_READ_SEARCH</code> действует на все файлы – и не отменяет
+проверок записи.
+</div>
+
+</div>
 </div>
 
 <SrcRef>
 См. <code>demos/24-capabilities-read.sh</code> · <code>src/read_protected.c</code>.
 </SrcRef>
-<Refs ids="kerrisk-tlpi man-capabilities capabilities-review" />
+<Refs ids="kerrisk-tlpi man-capabilities capabilities-review object-capability" />
 
 <!--
-Читаемые файлы искусственные; /etc/shadow и реальные ключи не используются.
-Программа read_protected открывает файл только на чтение. Сначала файл
-root:root 0600 недоступен пользователю; после назначения программе
-cap_dac_read_search=ep чтение успешно при прежнем UID 1001. Третья секция
-показывает второй файл: capability не содержит имени файла и действует на класс
-операций. Сопоставить с ACL из раздела 6: ACL предоставляет право конкретному
-субъекту на конкретный объект, capability снимает проверку для класса объектов –
-это дополнение DAC, а не замена. Более узкие альтернативы (ACL, передача
-открытого descriptor) обсуждаются в итоговом слайде раздела.
+Демонстрация читает настоящий /etc/shadow учебной ВМ: программа печатает свои
+идентификаторы и наборы из /proc/self/status, поэтому видно, что все UID
+(включая файловый) остаются 1001, а меняется только CapEff. Пароль учебной ВМ –
+публичное значение стенда (create-base.sh), компрометации нет. Отказ происходит
+в open(): проверка DAC выполняется при открытии, дальнейшее чтение работает с
+полученным дескриптором – это видно по фрагменту исходного текста. Второй файл
+(/etc/gshadow) показывает, что capability не содержит имени файла и действует
+на класс операций; сопоставить с ACL из раздела 6, где право выдаётся конкретному
+субъекту на конкретный объект. Object-capability модель (независимая ссылка,
+объединяющая указание объекта и право на него) – другой подход к разграничению;
+передача уже открытого дескриптора – её практический аналог в Unix.
 -->
 
 ---
@@ -4730,14 +4769,14 @@ layout: section
 
 ---
 
-# Permitted и effective: хранимое и действующее полномочие
+# Permitted и effective: разрешённое и действующее полномочие
 
 <div class="grid grid-cols-2 gap-4 mt-3">
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-<b>Permitted (P)</b> – capabilities, которыми поток <b>вправе</b> пользоваться.
-Это верхняя граница полномочий: пока бит есть в permitted, его можно включить;
-бит, удалённый из permitted, поток вернуть уже не может (до нового запуска
-подходящего файла).
+<b>Permitted (P) – разрешённые</b> – capabilities, которыми поток <b>вправе</b>
+пользоваться. Это верхняя граница полномочий: пока бит есть в разрешённом
+наборе, его можно включить; бит, удалённый из разрешённых, поток вернуть уже
+не может (до нового запуска подходящего файла).
 </div>
 <div class="p-3 border-l-4 border-teal-500 bg-teal-500/10 text-xs">
 <b>Effective (E)</b> – capabilities, которые ядро учитывает <b>прямо сейчас</b>
@@ -4747,69 +4786,114 @@ layout: section
 </div>
 
 <div class="mt-4 p-3 border-l-4 border-emerald-500 bg-emerald-500/10 text-xs">
-<b>Инвариант: E ⊆ P.</b> Пока бит сохраняется в permitted, его можно обратимо
-выключить – убрать из effective на время непривилегированной работы и включить
-снова перед привилегированной операцией.
+<b>Инвариант: E ⊆ P.</b> Действующая capability обязана быть разрешённой. Пока
+бит сохраняется в P, его можно обратимо выключить – убрать из effective на
+время непривилегированной работы и включить снова перед привилегированной
+операцией.
 </div>
 
 <div class="mt-4 p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-<b>Аналогия с идентификаторами процесса (лекция 2).</b> Permitted соответствует
-сохранённому UID, effective – эффективному: сброс бита только из effective
-подобен <code>seteuid()</code> к ненулевому значению, а сброс из effective и
-permitted – окончательному отказу от привилегий.
+<b>Аналогия с идентификаторами процесса (лекция 2).</b> Разрешённый набор
+соответствует сохранённому UID, effective – эффективному: сброс бита только из
+effective подобен <code>seteuid()</code> к ненулевому значению, а сброс из
+effective и permitted – окончательному отказу от привилегий.
 </div>
 
 <Refs ids="kerrisk-tlpi man-capabilities" />
 
 <!--
-Kerrisk, 39.3.1 и 39.3.3. Два набора отвечают на два разных вопроса: permitted –
-«что поток может себе включить», effective – «что действует сейчас». Аналогия с
-сохранённым и эффективным UID из setuid-модели (лекция 2) делает различие
-привычным: обратимый и окончательный сброс. Терминология операций: raise/set –
-добавить бит в effective, drop/clear – убрать. Подчеркнуть следствие для
-безопасности: очистка только effective – временное отключение, а не лишение
-полномочий; к этому вернёмся на слайдах о сбросе в разделе 7.5. Третий набор
-потока – inheritable – вводится на следующем слайде вместе с файловыми наборами,
-потому что его смысл раскрывается только при запуске программ.
+Kerrisk, 39.3.1 и 39.3.3. Два набора отвечают на два разных вопроса: permitted
+(разрешённые) – «что поток может себе включить», effective – «что действует
+сейчас». Аналогия с сохранённым и эффективным UID из setuid-модели (лекция 2)
+делает различие привычным: обратимый и окончательный сброс. Терминология
+операций: raise/set – добавить бит в effective, drop/clear – убрать. Подчеркнуть
+следствие для безопасности: очистка только effective – временное отключение, а
+не лишение полномочий; к этому вернёмся на слайдах о сбросе в разделе 7.5.
+Третий набор потока – inheritable – вводится после файловых наборов, потому что
+его смысл раскрывается только при запуске программ.
 -->
 
 ---
 
 # Исполняемый файл задаёт наборы capabilities при запуске
 
-<div class="grid grid-cols-2 gap-4 mt-2 items-start">
+<div class="grid grid-cols-[1.15fr_1fr] gap-4 mt-2 items-start">
 <div>
 
 <div class="text-xs">
 Чтобы программа получила capability при запуске, наборы назначают
-<b>исполняемому файлу</b> – они хранятся в расширенном атрибуте
-<code>security.capability</code> (раздел 5). У файла два битовых набора и один
-флаг; у потока появляется третий набор – <b>inheritable (I)</b>, биты-кандидаты
-на сохранение через запуск программы.
+<b>исполняемому файлу</b>: они хранятся в расширенном атрибуте
+<code>security.capability</code> (раздел 5). Как и у потока, файловые наборы –
+битовые маски; в разделе они обозначаются <b>F(…)</b> – «набор файла».
 </div>
 
 <div class="t-table text-xs mt-3">
 
 | Обозначение | Значение |
 |---|---|
-| `F(permitted)` | биты, добавляемые файлу в permitted потока при запуске |
-| `F(inheritable)` | маска вклада inheritable-набора потока |
-| `F(effective)` | один флаг: если установлен, новый effective равен новому permitted |
-| `I` (поток) | биты, сохраняемые через `execve()` при совпадении с `F(inheritable)` |
+| `F(permitted)`, кратко `F_P` | биты, добавляемые в permitted потока при запуске файла |
+| `F(inheritable)`, кратко `F_I` | inheritable-набор, представляющий собой маску бит наследуемого набора потока (см. далее) |
+| `f_E` | файловый effective – **один бит-флаг**, а не набор: если установлен, новый effective потока равен его новому permitted |
 
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-Флаг <code>f_E</code> различает два сорта программ. <b>Capability-dumb</b> не
+</div>
+<div class="text-xs space-y-2">
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+Флаг <code>f_E</code> различает два типа программ. <b>Capability-dumb</b> не
 знает о capabilities и не умеет включать биты сама – ей нужен
-<code>=ep</code>. <b>Capability-aware</b> включает и сбрасывает биты сама –
-ей достаточно <code>=p</code>, а effective после запуска пуст (раздел 7.5).
+<code>=ep</code>: permitted сразу становится effective. <b>Capability-aware</b>
+включает и сбрасывает биты сама – ей достаточно <code>=p</code>, а effective
+после запуска пуст (раздел 7.5).
+</div>
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+Атрибут принадлежит <b>inode</b>, а владелец файла на механизм не влияет:
+capability получает <b>любой, кто может выполнить файл</b>, – в этом и
+назначение механизма. Назначить её может только обладатель
+<code>CAP_SETFCAP</code>; запись в файл без <code>CAP_FSETID</code> и смена
+владельца очищают capabilities. Содержимое файла и права на его выполнение
+контролирует администратор.
+</div>
+</div>
 </div>
 
-</div>
+<Refs ids="kerrisk-tlpi man-capabilities man-xattr man-execve" />
+
+<!--
+Kerrisk, 39.3.2 и 39.3.4. Файловые наборы начинают действовать при execve(), а
+не при чтении или открытии файла. Устаревшие, но выразительные имена:
+F(permitted) – «forced» (принудительно добавляется в permitted потока),
+F(inheritable) – «allowed» (пропускает биты inheritable потока). Файловый
+effective – именно флаг: он не выбирает биты, а только копирует новый permitted
+в effective; в текстовом синтаксисе setcap это буква e, в битовых масках ей
+соответствует отдельное поле флагов xattr. Обозначения F_P, F_I и f_E
+используются далее в формулах раздела 7.3.
+Проверено на стенде (Ubuntu 26.04.1): файл, принадлежащий обычному
+пользователю, получает capability от root, и её получает любой исполнитель –
+третье лицо запустило файл чужого владельца и выполнило bind с CapEff=0x400;
+сам владелец назначить capability не может (setcap отклонён: нужен
+CAP_SETFCAP); запись владельца в файл очистила capabilities (механизм
+killpriv: file_remove_privs → security_inode_killpriv, запись без CAP_FSETID);
+chown также очистил capabilities. Поэтому требование «root и закрыт для
+записи» – не условие работы механизма, а практика защиты: администратор
+контролирует содержимое и круг исполнителей, поскольку полномочие получает
+каждый, кто может выполнить файл.
+-->
+
+---
+
+# Файловые capabilities назначает setcap, состояние потока читают из /proc
+
+<div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/12-xattr.txt" section="2" title="bob@srv · setcap и security.capability" fontSize="0.55rem" padBottom="0.4em">
+<div class="text-xs mb-2">
+<Man p="setcap(8)" /> назначает файловые наборы (для записи атрибута требуется
+<code>CAP_SETFCAP</code>), <Man p="getcap(8)" /> их показывает; синтаксис –
+<Man p="cap_text_formats(7)" />.
+</div>
+
+<TerminalCapture src="captures/12-xattr.txt" section="2" title="bob@srv · setcap и security.capability" fontSize="0.5rem" padBottom="0.4em">
   <TCallout :line="2" :col="3" :span="44" :n="1" />
   <TCallout :line="7" :col="1" :span="50" :n="2" />
 </TerminalCapture>
@@ -4819,9 +4903,31 @@ Kerrisk, 39.3.1 и 39.3.3. Два набора отвечают на два ра
 <div><span class="co-ball">2</span> <code>getfattr</code> выводит двоичное значение xattr в base64</div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
-Запись атрибута требует <code>CAP_SETFCAP</code>; файл с capabilities должен
-принадлежать root и быть недоступен для записи.
+</div>
+<div>
+
+<div class="text-xs">
+Наборы <b>потока</b> читаются из <code>/proc</code>:
+<code>/proc/PID/status</code> показывает главный поток,
+<code>/proc/PID/task/TID/status</code> – произвольный поток (носитель
+capabilities – поток). <Man p="capsh(1)" /> переводит маску в имена
+(<code>capsh --decode=МАСКА</code>), <Man p="getpcaps(8)" /> показывает наборы
+процесса.
+</div>
+
+<div class="t-table text-xs mt-3">
+
+| Поле `/proc/<pid>/status` | Набор |
+|---|---|
+| `CapInh` / `CapPrm` / `CapEff` | inheritable / permitted / effective |
+| `CapBnd` / `CapAmb` | bounding / ambient – раздел 7.3 |
+| `NoNewPrivs` | связанный флаг – раздел 7.3 |
+
+</div>
+
+<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+Значения полей – шестнадцатеричные битовые маски; номер бита равен номеру
+capability.
 </div>
 
 </div>
@@ -4831,18 +4937,79 @@ Kerrisk, 39.3.1 и 39.3.3. Два набора отвечают на два ра
 См. <code>demos/12-xattr.sh</code>.
 </SrcRef>
 
-<Refs ids="kerrisk-tlpi man-capabilities man-xattr man-execve" />
+<Refs ids="kerrisk-tlpi man-capabilities man-cap-text man-capsh man-getpcaps man-xattr" />
 
 <!--
-Kerrisk, 39.3.2 и 39.3.4. Файловые наборы начинают действовать при execve(), а
-не при чтении или открытии файла. Устаревшие, но выразительные имена: F(permitted)
-– «forced» (принудительно добавляется), F(inheritable) – «allowed» (пропускает
-биты inheritable потока). Файловый effective – именно флаг, а не набор: он
-только копирует новый permitted в effective. Атрибут принадлежит inode;
-capability получает тот, кто может выполнить файл, поэтому исполняемый файл
-защищают от записи. Текстовый синтаксис setcap описан в cap_text_formats(7);
-утилита установлена вместе с libcap (пакет libcap2-bin). Значение base64 –
-представление getfattr, а не физическая раскладка на диске.
+Kerrisk, 39.3.6 и 39.3.1: назначение и просмотр из оболочки. setcap, getcap,
+capsh и getpcaps входят в пакет libcap2-bin. Текстовый синтаксис setcap
+описан в cap_text_formats(7); знак + в cap_net_bind_service=+ep относится к
+построению текстового представления, а не к инкрементальному редактированию
+атрибута. Значение base64 – представление getfattr, а не физическая раскладка
+на диске. Просмотр состояния потока: поля Cap* файла /proc/PID/status; для
+произвольного потока – /proc/PID/task/TID/status. Изменение наборов из
+программы – capset(2) и prctl(2); прикладной интерфейс разбирается в разделе
+7.5.
+-->
+
+---
+
+# Inheritable: какие capabilities могут пережить запуск программы
+
+<div class="grid grid-cols-2 gap-4 mt-2 items-start">
+<div class="text-xs space-y-2">
+<div>
+На первый взгляд, наборов permitted и effective для потока и файла достаточно.
+Но что делать процессу, который хочет <b>сохранить часть своих capabilities
+через <code>execve()</code></b>? Просто переносить permitted в новый образ
+нельзя (Kerrisk, 39.3.5):
+</div>
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+сам запуск мог потребовать привилегий (например, <code>CAP_DAC_OVERRIDE</code>
+для чтения файла), которые новому образу не нужны;
+</div>
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+если сбросить лишние биты заранее, а <code>execve()</code> завершится ошибкой,
+программе уже нечем работать – биты сброшены необратимо;
+</div>
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+полномочия должны выдаваться исполняемым файлом, а не «памятью» потока.
+</div>
+</div>
+<div class="text-xs space-y-2">
+<div class="p-2 border-l-4 border-teal-500 bg-teal-500/10">
+Поэтому введён третий набор. <b>Inheritable потока</b> – capabilities,
+которые он хотел бы сохранить; <b>inheritable файла</b> – маска, которая их
+пропускает: в новый permitted попадает лишь то, что есть <b>в обоих</b>
+наборах. При <code>execve()</code> сам набор inheritable не изменяется.
+</div>
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
+Членство в inheritable <b>не означает</b> автоматического получения
+capability новой программой: без совпадения с маской файла (или механизма
+ambient) бит не станет ни разрешённым, ни действующим. Различайте
+<code>fork()</code> – потомок наследует состояние целиком – и
+<code>execve()</code> – наборы пересчитываются.
+</div>
+<div class="p-2 border-l-4 border-emerald-500 bg-emerald-500/10">
+Полная картина перехода использует ещё два набора: <b>bounding</b> –
+ограничивает получение capabilities из файла, <b>ambient</b> – переносит
+выбранные полномочия через запуск обычной программы. Оба – тема раздела 7.3.
+</div>
+</div>
+</div>
+
+<Refs ids="kerrisk-tlpi man-capabilities man-execve capabilities-review" />
+
+<!--
+Kerrisk, 39.3.5, полностью: permitted не переживает execve, потому что сам exec
+может требовать привилегий, не нужных новому образу; потому что при неудачном
+exec программе нужны уже безвозвратно сброшенные биты; и по философской
+причине – все полномочия процесса контролируются исполняемым файлом, поэтому
+inheritable-вклад маскируется файловой маской. Обзор, раздел 2: название набора
+вводит в заблуждение – членство в inheritable переживает execve, но не
+гарантирует попадания в permitted или effective; нужен файловый маршрут либо
+ambient. Там же различие fork()/execve(): дочерний процесс после fork() может
+иметь capability и потерять её при запуске своей программы. Bounding и ambient
+на этом слайде только называются; инварианты и формулы – в разделе 7.3.
 -->
 
 ---
@@ -4852,39 +5019,28 @@ capability получает тот, кто может выполнить фай�
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/17-capabilities-process.txt" section="1" title="ossec-bob@srv · обычный пользователь" fontSize="0.38rem">
-  <TCallout :line="11" :col="1" :span="28" :n="1" />
+<TerminalCapture src="captures/17-capabilities-process.txt" section="1" title="ossec-bob@srv · обычный пользователь" fontSize="0.55rem">
+  <TCallout :line="10" :col="1" :rows="2" :span="24" :n="1" />
 </TerminalCapture>
 
 </div>
 <div>
 
-<TerminalCapture src="captures/17-capabilities-process.txt" section="2" title="root@srv · привилегированный процесс" fontSize="0.39rem">
-  <TCallout :line="4" :col="1" :span="28" :n="2" />
+<TerminalCapture src="captures/17-capabilities-process.txt" section="2" title="root@srv · привилегированный процесс" fontSize="0.55rem">
+  <TCallout :line="3" :col="1" :rows="2" :span="24" :n="2" />
 </TerminalCapture>
 
-<TerminalCapture src="captures/17-capabilities-process.txt" section="3" title="capsh · бит 1" fontSize="0.46rem" class="mt-2">
-  <TCallout :line="3" :col="1" :span="37" :n="3" />
+<TerminalCapture src="captures/17-capabilities-process.txt" section="3" title="capsh · бит 1" fontSize="0.55rem" class="mt-2">
+  <TCallout :line="2" :col="1" :span="35" :n="3" />
 </TerminalCapture>
 
 </div>
 </div>
 
-<div class="grid grid-cols-[1.15fr_1fr] gap-3 mt-2 items-start">
-<div class="t-table text-[0.62rem]">
-
-| Поле `/proc/<pid>/status` | Набор |
-|---|---|
-| `CapInh` / `CapPrm` / `CapEff` | inheritable / permitted / effective |
-| `CapBnd` / `CapAmb` | bounding / ambient – раздел 7.3 |
-| `NoNewPrivs` | связанный флаг – раздел 7.3 |
-
-</div>
-<div class="text-xs">
+<div class="mt-3 grid grid-cols-3 gap-3 text-xs">
 <div><span class="co-ball">1</span> у обычного пользователя permitted и effective пусты</div>
 <div><span class="co-ball">2</span> у root заполнены permitted и effective</div>
 <div><span class="co-ball">3</span> <code>capsh --decode</code> переводит маску в имена; <code>0x2</code> – бит 1, <code>CAP_DAC_OVERRIDE</code></div>
-</div>
 </div>
 
 <SrcRef>
@@ -4912,17 +5068,19 @@ capset(2) и prctl(2); прикладной интерфейс разбирае�
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/18-capabilities-file.txt" section="2" lines="8-21" title="cap_net_bind_service=p · permitted без effective" fontSize="0.38rem">
-  <TCallout :line="9" :col="1" :span="28" :n="1" />
-  <TCallout :line="10" :col="1" :span="28" :n="2" />
+<TerminalCapture src="captures/18-capabilities-file.txt" section="2" lines="8-21" title="cap_net_bind_service=p · permitted без effective" fontSize="0.44rem">
+  <TCallout :line="9" :col="1" :span="24" :n="1" />
+  <TCallout :line="10" :col="1" :span="24" :n="2" />
+  <TCallout :line="14" :col="1" :span="36" :n="2" />
 </TerminalCapture>
 
 </div>
 <div>
 
-<TerminalCapture src="captures/18-capabilities-file.txt" section="3" lines="1-4,12-20" title="cap_net_bind_service=ep · permitted + effective" fontSize="0.38rem">
-  <TCallout :line="9" :col="1" :span="28" :n="3" />
-  <TCallout :line="13" :col="1" :span="32" :n="4" />
+<TerminalCapture src="captures/18-capabilities-file.txt" section="3" lines="1-4,12-20" title="cap_net_bind_service=ep · permitted + effective" fontSize="0.44rem">
+  <TCallout :line="8" :col="1" :span="24" :n="3" />
+  <TCallout :line="9" :col="1" :span="24" :n="4" />
+  <TCallout :line="13" :col="1" :span="26" :n="5" />
 </TerminalCapture>
 
 </div>
@@ -4930,14 +5088,15 @@ capset(2) и prctl(2); прикладной интерфейс разбирае�
 
 <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mt-2">
 <div><span class="co-ball">1</span> файл добавляет <code>CAP_NET_BIND_SERVICE</code> в permitted: маска <code>0x400</code></div>
+<div><span class="co-ball">4</span> …в effective: <code>CapEff = 0x400</code></div>
 <div><span class="co-ball">2</span> effective пуст, поэтому <code>bind()</code> по-прежнему отклоняется</div>
-<div><span class="co-ball">3</span> файловый флаг effective копирует новый permitted в effective</div>
-<div><span class="co-ball">4</span> UID остаётся прежним, bind к порту 81 успешно выполняется</div>
+<div><span class="co-ball">5</span> UID остаётся прежним, bind к порту 81 успешно выполняется</div>
+<div><span class="co-ball">3</span> флаг <code>f_E</code> файла установлен: permitted копируется…</div>
 </div>
 
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Различие <code>=p</code> и <code>=ep</code> – единственный бит, но именно он
-решает, станет ли permitted-полномочие действующим сразу после запуска.
+решает, станет ли разрешённое полномочие действующим сразу после запуска.
 </div>
 
 <SrcRef>
@@ -4988,29 +5147,11 @@ effective, inheritable и остальные. Полномочия при это
 </div>
 </div>
 
-<div class="mt-4 text-xs">
-Почему нельзя просто сохранить permitted через <code>execve()</code>
-(Kerrisk, 39.3.5):
-</div>
-
-<div class="grid grid-cols-3 gap-3 mt-2 text-xs">
-<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
-Сам запуск мог потребовать привилегий (например, чтения файла), которые новому
-образу не нужны.
-</div>
-<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
-Если сбросить лишние биты заранее, а <code>execve()</code> завершится ошибкой,
-программе уже нечем работать.
-</div>
-<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
-Полномочия должны контролироваться исполняемым файлом, а не «памятью» потока.
-</div>
-</div>
-
-<div class="mt-4 p-2 border-l-4 border-emerald-500 bg-emerald-500/10 text-xs">
-Задача «сохранить часть полномочий через запуск программы» решается связкой
-<b>inheritable потока</b> и <b>F(inheritable) файла</b>: бит переживает
-<code>execve()</code>, только если его пропускают обе стороны.
+<div class="mt-4 p-3 border-l-4 border-emerald-500 bg-emerald-500/10 text-xs">
+Перенос полномочий через запуск уже знаком: вклад <code>I ∩ F_I</code>
+(inheritable, раздел 7.2). Осталось два механизма, которые ограничивают и
+расширяют переход, – <b>bounding</b> и <b>ambient</b>; после них собирается
+полная формула преобразования.
 </div>
 
 <Refs ids="kerrisk-tlpi man-capabilities man-execve" />
@@ -5018,12 +5159,10 @@ effective, inheritable и остальные. Полномочия при это
 <!--
 Мост к алгебре execve(). fork() не меняет полномочий – поэтому сценарий
 «демон сбрасывает права, потом порождает помощников» работает. execve()
-пересчитывает наборы, и именно здесь возникает вопрос управляемого наследования.
-Три аргумента Kerrisk против прямого сохранения permitted объясняют, зачем
-нужен отдельный inheritable-набор с файловой маской. Философский аргумент
-последний: в модели capabilities все полномочия процесса выдаются через
-исполняемый файл. Дальше вводятся два механизма, ограничивающих и расширяющих
-переход, – bounding и ambient, – и только затем собирается полная формула.
+пересчитывает наборы; старый effective в формулах не участвует. Перенос через
+I ∩ F_I разобран в разделе 7.2 вместе с причинами, по которым permitted не
+сохраняется напрямую (Kerrisk, 39.3.5). Дальше вводятся bounding и ambient,
+и только затем собирается полная формула.
 -->
 
 ---
@@ -5788,9 +5927,12 @@ UID/GID, затем окончательные наборы, закрытие л
 
 <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mt-2">
 <div><span class="co-ball">1</span> без файловой capability бита нет в permitted: программа завершается до <code>bind()</code></div>
-<div><span class="co-ball">2–3</span> при входе бит только в P; после <code>capng_apply()</code> – в P и E</div>
-<div><span class="co-ball">4–5</span> <code>bind()</code> успешен; после сброса оба набора пусты</div>
-<div><span class="co-ball">6–7</span> <code>listen()</code> на привязанном сокете успешен; новый <code>bind()</code> к порту 82 – <code>EACCES</code></div>
+<div><span class="co-ball">2</span> при входе бит только в P</div>
+<div><span class="co-ball">3</span> после <code>capng_apply()</code> бит в P и E</div>
+<div><span class="co-ball">4</span> <code>bind()</code> успешен</div>
+<div><span class="co-ball">5</span> после сброса оба набора пусты</div>
+<div><span class="co-ball">6</span> <code>listen()</code> на привязанном сокете успешен</div>
+<div><span class="co-ball">7</span> новый <code>bind()</code> к порту 82 – <code>EACCES</code></div>
 </div>
 
 <SrcRef>

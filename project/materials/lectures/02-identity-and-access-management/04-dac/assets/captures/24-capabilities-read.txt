@@ -1,30 +1,154 @@
-===== Без capability: файл недоступен =====
-# ls -l /home/ossec-bob/read_protected /home/ossec-bob/backup-key.txt /home/ossec-bob/second-key.txt
--rw------- 1 root root    22 Dec  3 08:07 /home/ossec-bob/backup-key.txt
--rwxr-xr-x 1 root root 16368 Dec  3 08:07 /home/ossec-bob/read_protected
--rw------- 1 root root    23 Dec  3 08:07 /home/ossec-bob/second-key.txt
+===== Без capability: /etc/shadow недоступен =====
 
-$ ./read_protected backup-key.txt
-open backup-key.txt: Permission denied
+# ls -l /home/ossec-bob/read_protected /etc/shadow
+-rw-r----- 1 root shadow   975 Dec  3 16:46 /etc/shadow
+-rwxr-xr-x 1 root root   16912 Dec  3 16:46 /home/ossec-bob/read_protected
 
-===== CAP_DAC_READ_SEARCH: чтение без UID 0 =====
+$ ./read_protected /etc/shadow
+Uid:	1001	1001	1001	1001
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+open /etc/shadow: Permission denied
+
+===== CAP_DAC_READ_SEARCH: чтение без смены UID =====
+
 # setcap cap_dac_read_search=ep /home/ossec-bob/read_protected
 
 # getcap /home/ossec-bob/read_protected
 /home/ossec-bob/read_protected cap_dac_read_search=ep
 
-$ id; ./read_protected backup-key.txt
-uid=1001(ossec-bob) gid=1001(ossec-bob) groups=1001(ossec-bob)
-artificial backup key
+$ ./read_protected /etc/shadow
+Uid:	1001	1001	1001	1001
+CapInh:	0000000000000000
+CapPrm:	0000000000000004
+CapEff:	0000000000000004
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+root:*:20691:0:99999:7:::
+daemon:*:20691:0:99999:7:::
+bin:*:20691:0:99999:7:::
+sys:*:20691:0:99999:7:::
+sync:*:20691:0:99999:7:::
+games:*:20691:0:99999:7:::
+man:*:20691:0:99999:7:::
+lp:*:20691:0:99999:7:::
+mail:*:20691:0:99999:7:::
+news:*:20691:0:99999:7:::
+uucp:*:20691:0:99999:7:::
+proxy:*:20691:0:99999:7:::
+www-data:*:20691:0:99999:7:::
+backup:*:20691:0:99999:7:::
+list:*:20691:0:99999:7:::
+irc:*:20691:0:99999:7:::
+_apt:*:20691:0:99999:7:::
+nobody:*:20691:0:99999:7:::
+systemd-network:!*:20691:::::1:
+dhcpcd:!*:20691:::::1:
+messagebus:!*:20691::::::
+systemd-resolve:!*:20691:::::1:
+_chrony:!*:20691::::::
+usbmux:!:20691::::::
+polkitd:!*:20691::::::
+syslog:!:20691::::::
+uuidd:!:20691::::::
+tcpdump:!*:20691:::::1:
+tss:!*:20691::::::
+landscape:!:20691::::::
+fwupd-refresh:!*:20691::::::
+ubuntu:$6$.Q9CWyzBrtw0U/7g$d4iakFaiMnee2RBv/NUq9oWJVdPJHuiz3m85RcQUgLxkoEelUiDFOjMztouW9FqvAgD/M9ISjtNQkAlrIW/HY/:20774:0:99999:7:::
+sshd:!*:20774::::::
+ossec-bob:!:20790:0:99999:7:::
 
 ===== Capability не привязана к одному файлу =====
-$ ./read_protected second-key.txt
-another artificial key
 
-===== Удаление файловой capability =====
+$ ./read_protected /etc/gshadow
+Uid:	1001	1001	1001	1001
+CapInh:	0000000000000000
+CapPrm:	0000000000000004
+CapEff:	0000000000000004
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+root:*::
+daemon:*::
+bin:*::
+sys:*::
+adm:*::syslog,ubuntu
+tty:*::
+disk:*::
+lp:*::
+mail:*::
+news:*::
+uucp:*::
+man:*::
+proxy:*::
+kmem:*::
+dialout:*::
+fax:*::
+voice:*::
+cdrom:*::ubuntu
+floppy:*::
+tape:*::
+sudo:*::ubuntu
+audio:*::
+dip:*::ubuntu
+www-data:*::
+backup:*::
+operator:*::
+list:*::
+irc:*::
+src:*::
+shadow:*::
+utmp:*::
+video:*::
+sasl:*::
+plugdev:*::ubuntu
+staff:*::
+games:*::
+users:*::ubuntu
+nogroup:*::
+systemd-journal:!*::
+systemd-network:!*::
+dhcpcd:!*::
+lxd:!::ubuntu
+messagebus:!*::
+input:!*::
+sgx:!*::
+clock:!*::
+kvm:!*::
+render:!*::
+systemd-resolve:!*::
+_ssh:!::
+_chrony:!*::
+polkitd:!*::
+crontab:!*::
+syslog:!::
+uuidd:!::
+rdma:!::
+tcpdump:!*::
+tss:!*::
+landscape:!::
+fwupd-refresh:!*::
+ubuntu:!::
+ossec-bob:!::
+
+===== Удаление файловой capability отзывает этот путь получения доступа =====
+
 # setcap -r /home/ossec-bob/read_protected
 
 # getcap /home/ossec-bob/read_protected
 
-$ ./read_protected backup-key.txt
-open backup-key.txt: Permission denied
+$ ./read_protected /etc/shadow
+Uid:	1001	1001	1001	1001
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+open /etc/shadow: Permission denied
