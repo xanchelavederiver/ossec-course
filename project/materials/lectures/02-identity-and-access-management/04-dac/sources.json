@@ -4,7 +4,7 @@
   { "id": "nist-dac", "text": "NIST Computer Security Resource Center. Discretionary access control (DAC): определения по NIST SP 800-192 и NIST SP 800-53 Rev. 5.", "url": "https://csrc.nist.gov/glossary/term/discretionary_access_control" },
   { "id": "nemeth", "text": "Nemeth E., Snyder G., Hein T., Whaley B., Mackin D. UNIX and Linux System Administration Handbook. 5th ed. Addison-Wesley, 2018. Гл. 5.", "url": "https://www.oreilly.com/library/view/unix-and-linux/9780134278308/" },
   { "id": "shotts", "text": "Shotts W. The Linux Command Line: A Complete Introduction. 2nd ed. No Starch Press, 2019. Гл. 9.", "url": "https://linuxcommand.org/tlcl.php" },
-  { "id": "kerrisk-tlpi", "text": "Керриск М. Linux API. Исчерпывающее руководство. СПб.: Питер, 2017 (Kerrisk M. The Linux Programming Interface. No Starch Press, 2010). Гл. 15, 17.", "url": "https://man7.org/tlpi/" },
+  { "id": "kerrisk-tlpi", "text": "Керриск М. Linux API. Исчерпывающее руководство. СПб.: Питер, 2017 (Kerrisk M. The Linux Programming Interface. No Starch Press, 2010). Гл. 15, 17, 39.", "url": "https://man7.org/tlpi/" },
   { "id": "rh-dac", "text": "Red Hat Blog. Linux file permissions explained.", "url": "https://www.redhat.com/en/blog/linux-file-permissions-explained" },
   { "id": "rh-suid", "text": "Red Hat Blog. Linux permissions: SUID, SGID, and sticky bit.", "url": "https://www.redhat.com/en/blog/suid-sgid-sticky-bit" },
   { "id": "unix-se-setuid", "text": "Unix & Linux Stack Exchange. Allow setuid on shell scripts (почему ядро игнорирует setuid-бит скриптов).", "url": "https://unix.stackexchange.com/a/2910" },
@@ -32,5 +32,10 @@
   { "id": "secure-del-bauer", "text": "Bauer S., Priyantha N. B. Secure Data Deletion for Linux File Systems. Proc. 10th USENIX Security Symposium, 2001.", "url": "https://www.usenix.org/legacy/events/sec01/full_papers/bauer/bauer.pdf" },
   { "id": "secure-del-lwn", "text": "Corbet J. The brief history of \"secure delete\". LWN.net, 2011.", "url": "https://lwn.net/Articles/462437/" },
   { "id": "gutmann", "text": "Gutmann P. Secure Deletion of Data from Magnetic and Solid-State Memory. Proc. 6th USENIX Security Symposium, 1996.", "url": "https://www.cs.auckland.ac.nz/~pgut001/pubs/secure_del.html" },
-  { "id": "selinux-ima", "text": "Linux kernel documentation: Integrity Measurement Architecture (IMA) / EVM.", "url": "https://www.kernel.org/doc/html/latest/security/IMA-templates.html" }
+  { "id": "selinux-ima", "text": "Linux kernel documentation: Integrity Measurement Architecture (IMA) / EVM.", "url": "https://www.kernel.org/doc/html/latest/security/IMA-templates.html" },
+  { "id": "man-libcap", "text": "cap_get_proc(3), cap_set_flag(3), cap_set_proc(3), libpsx(3) – libcap manual pages.", "url": "https://man7.org/linux/man-pages/man3/cap_get_proc.3.html" },
+  { "id": "man-getpcaps", "text": "getpcaps(8) – libcap manual page: отображение capabilities процесса.", "url": "https://man7.org/linux/man-pages/man8/getpcaps.8.html" },
+  { "id": "man-cap-text", "text": "cap_text_formats(7), setcap(8) – текстовое представление и установка file capabilities.", "url": "https://man7.org/linux/man-pages/man7/cap_text_formats.7.html" },
+  { "id": "man-systemd-exec", "text": "systemd.exec(5), systemd.socket(5) – capabilities, NoNewPrivileges и socket activation.", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html" },
+  { "id": "capabilities-review", "text": "Linux Capabilities – In-Depth Review: Purpose, execution rules, common mistakes, and kernel internals. Технический обзор, 2026. Материал проекта: .tmp/Linux_Capabilities_In_Depth_Review.pdf." }
 ]

@@ -20,7 +20,7 @@ sudo env OSSEC_DEMO_VM=1 bash 01-file-perms.sh
 `e2fsprogs`, `xxd`; для 09 – работающие `rsyslog` и `openssh-server`;
 для 11 – возможность создавать loop-устройства; для 22 – разрешённые user
 namespaces. Исходные тексты программ (`userinfo.c`, `groupinfo.c`, `hello.c`,
-`file_reader.c`, `bind_low_port.c`, `open_descriptor.py`) – в `../src/`.
+`file_reader.c`, `bind_low_port.c`, `read_protected.c`, `open_descriptor.py`) – в `../src/`.
 
 | Сценарий | Слайды | Что показывает |
 |---|---|---|
@@ -46,12 +46,15 @@ namespaces. Исходные тексты программ (`userinfo.c`, `group
 | `21-capabilities-uid0.sh` | раздел 7.4 | setuid-root с файловыми capabilities и без них |
 | `22-capabilities-userns.sh` | раздел 7.4 | область capability в user/network namespaces |
 | `23-open-descriptor.sh` | раздел 8.2 | открытый descriptor после `chmod`, `rename`, `unlink` |
+| `24-capabilities-read.sh` | раздел 7.1 | `CAP_DAC_READ_SEARCH`: read-only доступ без UID 0; область не ограничена одним файлом |
 
 Сценарии 01–16 проверены 17.11.2026 на установленном Ubuntu Server 26.04.1
 (эталонная ВМ, `project/scripts/vm/`): все 15 завершаются с кодом 0 и
 возвращают систему в исходное состояние. Сценарии 17–18 проверены так же
 01.12.2026. Изменённые сценарии 01, 05, 18 и новые 19–23 перепроверены
 02.12.2026: все восемь завершаются с кодом 0 и удаляют созданных пользователей.
+Сценарий 24 проверен так же 03.12.2026: завершается с кодом 0 и удаляет
+созданного пользователя.
 Особенности сервера: `/tmp` – tmpfs
 (демо 05, 10, 16 работают на нём: sticky-бит, `chattr +a/+i` и ACL
 поддерживаются; формат-атрибута `e` в `lsattr` там нет, поэтому демо 10

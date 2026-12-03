@@ -1,0 +1,30 @@
+===== Без capability: файл недоступен =====
+# ls -l /home/ossec-bob/read_protected /home/ossec-bob/backup-key.txt /home/ossec-bob/second-key.txt
+-rw------- 1 root root    22 Dec  3 08:07 /home/ossec-bob/backup-key.txt
+-rwxr-xr-x 1 root root 16368 Dec  3 08:07 /home/ossec-bob/read_protected
+-rw------- 1 root root    23 Dec  3 08:07 /home/ossec-bob/second-key.txt
+
+$ ./read_protected backup-key.txt
+open backup-key.txt: Permission denied
+
+===== CAP_DAC_READ_SEARCH: чтение без UID 0 =====
+# setcap cap_dac_read_search=ep /home/ossec-bob/read_protected
+
+# getcap /home/ossec-bob/read_protected
+/home/ossec-bob/read_protected cap_dac_read_search=ep
+
+$ id; ./read_protected backup-key.txt
+uid=1001(ossec-bob) gid=1001(ossec-bob) groups=1001(ossec-bob)
+artificial backup key
+
+===== Capability не привязана к одному файлу =====
+$ ./read_protected second-key.txt
+another artificial key
+
+===== Удаление файловой capability =====
+# setcap -r /home/ossec-bob/read_protected
+
+# getcap /home/ossec-bob/read_protected
+
+$ ./read_protected backup-key.txt
+open backup-key.txt: Permission denied
