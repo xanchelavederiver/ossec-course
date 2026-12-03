@@ -63,6 +63,13 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | `capability-checks.c` | `kernel/capability.c` | 330–347, 360–364, 413–417 |
 | `security-capable.c` | `security/security.c` | 655–661 |
 | `commoncap-capable.c` | `security/commoncap.c` | 68–82, 88–89, 95–96, 102–103, 124–132 |
+| `inet-bind-service.c` | `net/ipv4/af_inet.c` | 478–479, 483, 514–519 |
+
+The `capng-*.c` excerpts (`capng-read.c`, `capng-activate.c`, `capng-drop.c`)
+are verbatim fragments of the demo program
+[`../src/bind_low_port_capng.c`](../src/bind_low_port_capng.c), shown on the
+libcap-ng slides (section 7.5) with the same `@@ <n>` numbering convention;
+they follow the project source, not the kernel tree.
 
 Illustrative fragments that are not verbatim sources stay inline on the slides:
 the `ioctl(FS_IOC_GETFLAGS/SETFLAGS)` pseudocode (section 4, `CodeSnippet`

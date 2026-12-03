@@ -40,13 +40,14 @@ namespaces. Исходные тексты программ (`userinfo.c`, `group
 | `15-acl-mask.sh` | раздел 6.3 | chmod и ACL_MASK |
 | `16-acl-default.sh` | раздел 6.4 | default ACL |
 | `17-capabilities-process.sh` | раздел 7.2 | наборы capabilities, `/proc`, `capsh` |
-| `18-capabilities-file.sh` | раздел 7.3 | permitted/effective, `execve`, `no_new_privs` до и после получения capability |
+| `18-capabilities-file.sh` | разделы 7.2–7.3 | permitted/effective, `execve`, `no_new_privs` до и после получения capability |
 | `19-capabilities-bounding.sh` | раздел 7.3 | bounding маскирует file permitted, но не inheritable-вклад |
 | `20-capabilities-ambient.sh` | раздел 7.3 | ambient при обычном и привилегированном `execve()` |
 | `21-capabilities-uid0.sh` | раздел 7.4 | setuid-root с файловыми capabilities и без них |
 | `22-capabilities-userns.sh` | раздел 7.4 | область capability в user/network namespaces |
 | `23-open-descriptor.sh` | раздел 8.2 | открытый descriptor после `chmod`, `rename`, `unlink` |
 | `24-capabilities-read.sh` | раздел 7.1 | `CAP_DAC_READ_SEARCH`: read-only доступ без UID 0; область не ограничена одним файлом |
+| `25-capabilities-libcap-ng.sh` | раздел 7.5 | capability-aware служба на libcap-ng 1.0: чтение наборов, активация, привязка, необратимый сброс |
 
 Сценарии 01–16 проверены 17.11.2026 на установленном Ubuntu Server 26.04.1
 (эталонная ВМ, `project/scripts/vm/`): все 15 завершаются с кодом 0 и
@@ -54,7 +55,9 @@ namespaces. Исходные тексты программ (`userinfo.c`, `group
 01.12.2026. Изменённые сценарии 01, 05, 18 и новые 19–23 перепроверены
 02.12.2026: все восемь завершаются с кодом 0 и удаляют созданных пользователей.
 Сценарий 24 проверен так же 03.12.2026: завершается с кодом 0 и удаляет
-созданного пользователя.
+созданного пользователя. Сценарий 25 проверен так же 03.12.2026 на оверлее с
+установленной libcap-ng 1.0: завершается с кодом 0 и удаляет созданного
+пользователя.
 Особенности сервера: `/tmp` – tmpfs
 (демо 05, 10, 16 работают на нём: sticky-бит, `chattr +a/+i` и ACL
 поддерживаются; формат-атрибута `e` в `lsattr` там нет, поэтому демо 10

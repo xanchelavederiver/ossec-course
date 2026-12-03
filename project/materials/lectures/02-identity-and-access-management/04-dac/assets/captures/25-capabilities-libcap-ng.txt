@@ -1,0 +1,36 @@
+===== Сборка и условия опыта =====
+
+# pkg-config --modversion libcap-ng
+1.0
+
+# gcc -Wall -Wextra -Werror -I/opt/ossec-capng-1.0/include /tmp/ossec-section7/assets/src/bind_low_port_capng.c -o listener -L/opt/ossec-capng-1.0/lib -Wl\,-Bstatic -lcap-ng -Wl\,-Bdynamic
+
+# sysctl net.ipv4.ip_unprivileged_port_start
+net.ipv4.ip_unprivileged_port_start = 1024
+===== Контрольный запуск без файловой capability =====
+
+# runuser -u ossec-bob -- ./listener
+entry
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CAP_NET_BIND_SERVICE absent from permitted
+===== Запуск с cap_net_bind_service=p =====
+
+# setcap cap_net_bind_service=p ./listener
+
+# getcap ./listener
+./listener cap_net_bind_service=p
+
+# runuser -u ossec-bob -- ./listener
+entry
+CapPrm: 0000000000000400
+CapEff: 0000000000000000
+before bind
+CapPrm: 0000000000000400
+CapEff: 0000000000000400
+bind 127.0.0.1:81: success
+after drop
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+listen on bound socket: success
+bind 127.0.0.1:82 on fresh socket: EACCES
