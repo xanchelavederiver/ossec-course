@@ -6,12 +6,11 @@ demo_init "$@"
 cleanup() { remove_users; }
 new_users "$U1"
 
-# All действующие пределы процесса.
 as "$U1" 'ulimit -a'
 
-# Мягкий (-S) и жёсткий (-H) лимиты числа открытых файлов.
-as "$U1" 'ulimit -Sn; ulimit -Hn; \
-          ulimit -Sn 512; ulimit -Sn; \
-          ulimit -Sn 1048576; \
-          ulimit -Hn 4096; ulimit -Hn; \
-          ulimit -Hn 1048576'
+as "$U1" 'ulimit -Sn'
+as "$U1" 'ulimit -Hn'
+as "$U1" 'ulimit -Sn 2048; ulimit -Sn'
+as_expect 1 "$U1" 'ulimit -Sn 1048576'
+as "$U1" 'ulimit -Hn 4096; ulimit -Hn'
+as_expect 1 "$U1" 'ulimit -Hn 1048576'

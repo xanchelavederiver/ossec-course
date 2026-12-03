@@ -24,6 +24,7 @@ run tail -n1 /etc/security/limits.conf
 # Отдельный sshd на нестандартном порту, вход по паролю.
 mkdir -p /run/sshd
 /usr/sbin/sshd -p 2222 \
+  -o ListenAddress=127.0.0.1 \
   -o PasswordAuthentication=yes -o UsePAM=yes -o PidFile=/run/sshd/ossec.pid &
 SSHD_PID=$!
 sleep 1
@@ -34,13 +35,13 @@ set timeout 25
 spawn ssh -p 2222 -o StrictHostKeyChecking=no ${U2}@127.0.0.1
 expect "password:" { send "res12345\r" }
 expect "\\\$ "
-send "ulimit -Hf\r";                                                   expect "\\\$ "
+send "ulimit -Hf\r";                                                   expect "1024\r\n"; expect "\\\$ "
 send "cd /tmp\r";                                                      expect "\\\$ "
-send "dd if=/dev/urandom bs=1024 count=32 of=/tmp/random_file\r";      expect "\\\$ "
-send "echo \\\$?\r";                                                   expect "\\\$ "
+send "dd if=/dev/urandom bs=1024 count=32 of=/tmp/random_file\r";      expect "32768 bytes"; expect "\\\$ "
+send "echo \\\$?\r";                                                   expect "0\r\n"; expect "\\\$ "
 send "python3 -c \"import os; open('/tmp/random_file2','wb+').write(os.urandom(2**10 * 2**11))\"\r"
-expect "\\\$ "
-send "ls -l /tmp/random_file*\r";                                      expect "\\\$ "
+expect "Errno 27"; expect "\\\$ "
+send "ls -l /tmp/random_file*\r";                                      expect "1048576"; expect "\\\$ "
 send "exit\r"
 expect eof
 EOF

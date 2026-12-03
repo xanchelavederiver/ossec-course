@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Shared by the numbered resource-management demos (lecture 5). Run only in a
-# disposable Ubuntu 26.04 VM or a privileged ubuntu:26.04 container with
-# cgroup2 delegated: several demos edit /etc/security/limits.conf, start sshd
-# and create groups under /sys/fs/cgroup.
+# disposable Ubuntu 26.04 VM: several demos edit PAM configuration, start sshd,
+# and run workloads in delegated cgroup2 scopes.
 set -Eeuo pipefail
 export LC_ALL=C
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -12,13 +11,12 @@ demo_init() {
   if [[ ${1:-} == --help ]]; then
     printf '%s\n' "$(basename "$0"): ${DEMO_DESCRIPTION:-OSSec resource-management demo}" \
       'Usage: sudo env OSSEC_DEMO_VM=1 bash NN-name.sh' \
-      'Only on a disposable Ubuntu 26.04 VM/container. See README.md.'
+      'Only on a disposable Ubuntu 26.04 VM. See README.md.'
     exit 0
   fi
   [[ $# == 0 ]] || die 'Unsupported argument; use --help'
   [[ $EUID == 0 ]] || die 'Run as root in the lab VM'
   [[ ${OSSEC_DEMO_VM:-} == 1 ]] || die 'Set OSSEC_DEMO_VM=1 only in a disposable VM'
-  # shellcheck source=/dev/null
   source /etc/os-release
   [[ $ID == ubuntu && $VERSION_ID == 26.04 ]] || die 'Expected Ubuntu 26.04'
   need flock mktemp
@@ -64,8 +62,8 @@ restore_files() {
   done < <(find "$DEMO_TMP/backup" -type f -print0)
   return "$status"
 }
-# Demo subjects. The lecture transcripts use bob (owner) and x; the scripts
-# create disposable stand-ins so a student VM stays clean.
+# Used by the numbered user-session demos.
+# shellcheck disable=SC2034
 U1=ossec-bob U2=ossec-x
 new_users() {
   local u
@@ -86,24 +84,69 @@ remove_users() {
   done
   return "$status"
 }
-# Print and execute a command as a demo user ($ prompt). A fresh login shell
-# re-reads limits, so resource-limit demos pass the whole scenario to one
-# `bash -lc` (see individual scripts).
 as() {
   local u=$1; shift
   printf '\n$ %s\n' "$*"
-  # Expected-failure steps (EPERM, EMFILE, SIGXFSZ) are part of the demos,
-  # so a non-zero status does not abort the script.
-  runuser -u "$u" -- bash -c "cd ~ 2>/dev/null; $*" || true
+  runuser -u "$u" -- bash -c "cd ~ 2>/dev/null; $*"
 }
-# Root step whose failure is the demonstrated effect.
-tryrun() { printf '\n#'; printf ' %q' "$@"; printf '\n'; "$@" || true; }
-# A control-group path used by the cgroup demos; removed on cleanup.
+as_expect() {
+  local expected=$1 u=$2 output status
+  shift 2
+  printf '\n$ %s\n' "$*"
+  set +e
+  output=$(runuser -u "$u" -- bash -c "cd ~ 2>/dev/null; $*" 2>&1)
+  status=$?
+  set -e
+  printf '%s\n' "$output"
+  [[ $status -eq $expected ]] || die "Expected exit $expected, got $status: $*"
+}
+expect_status() {
+  local expected=$1 status
+  shift
+  printf '\n#'; printf ' %q' "$@"; printf '\n'
+  set +e
+  "$@"
+  status=$?
+  set -e
+  [[ $status -eq $expected ]] || die "Expected exit $expected, got $status: $*"
+}
+CGROOT=''
 CG=/sys/fs/cgroup/ossec-demo
+cg_init() {
+  local controllers=$1 unit
+  if [[ ${OSSEC_CG_SCOPE:-} != 1 ]]; then
+    unit="ossec-l5-$(basename "$0" .sh)-$$"
+    trap - EXIT INT TERM
+    rm -r -- "$DEMO_TMP"
+    exec 9>&-
+    exec systemd-run --unit="$unit" --scope --collect \
+      -p "Delegate=$controllers" \
+      env OSSEC_DEMO_VM=1 OSSEC_CG_SCOPE=1 bash "$0"
+  fi
+  [[ $(stat -fc %T /sys/fs/cgroup) == cgroup2fs ]] || die 'Требуется cgroup2'
+  CGROOT="/sys/fs/cgroup$(awk -F: '$1 == "0" {print $3}' /proc/self/cgroup)"
+  [[ -d $CGROOT ]] || die "Delegated scope not found: $CGROOT"
+  local controller
+  for controller in $controllers; do
+    grep -qw -- "$controller" "$CGROOT/cgroup.controllers" || \
+      die "Controller $controller is not delegated to $CGROOT"
+  done
+  mkdir "$CGROOT/manager"
+  echo $$ > "$CGROOT/manager/cgroup.procs"
+  echo "+${controllers// / +}" > "$CGROOT/cgroup.subtree_control"
+  CG="$CGROOT/lab"
+}
 cg_cleanup() {
-  [[ -d $CG ]] || return 0
-  # Move any stuck processes to the root, then remove leaves depth-first.
-  find "$CG" -depth -type d 2>/dev/null | while read -r d; do rmdir "$d" 2>/dev/null; done
-  [[ -d $CG ]] && printf 'Note: %s not empty; remove manually.\n' "$CG" >&2
-  return 0
+  [[ -n ${CG:-} && -d $CG ]] || return 0
+  if [[ -w $CG/cgroup.kill ]]; then
+    echo 1 > "$CG/cgroup.kill" 2>/dev/null || true
+  fi
+  local _
+  for _ in $(seq 1 50); do
+    [[ -d $CG ]] || return 0
+    find "$CG" -depth -type d -exec rmdir {} \; 2>/dev/null && return 0
+    sleep 0.1
+  done
+  printf 'Cleanup failed: %s still exists\n' "$CG" >&2
+  return 1
 }

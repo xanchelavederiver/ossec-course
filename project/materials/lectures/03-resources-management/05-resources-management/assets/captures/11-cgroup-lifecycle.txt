@@ -1,0 +1,15 @@
+===== Заморозка и разморозка =====
+
+freeze_completed=1
+# cat lab/cgroup.events
+populated 1
+frozen 1
+thaw_completed=1
+
+===== cgroup.kill и rmdir =====
+
+Killed sleep 200
+# cat lab/cgroup.events
+populated 0
+frozen 0
+# rmdir lab

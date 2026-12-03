@@ -6,13 +6,12 @@ Traceback (most recent call last):
   File "<string>", line 1, in <module>
     [open(f'/tmp/file_{i}', 'w') for i in range(128+10)]
      ~~~~^^^^^^^^^^^^^^^^^^^^^^^
-OSError: [Errno 24] Too many open files: '/tmp/file_125'
+OSError: [Errno 24] Too many open files: '/tmp/file_124'
 
 ===== Форк-бомба (-u) =====
 
 $ ulimit -u 200
 $ :(){ :|:& };:
-[1] 2564
 -bash: fork: retry: Resource temporarily unavailable
 -bash: fork: retry: Resource temporarily unavailable
 -bash: fork: retry: Resource temporarily unavailable
@@ -23,7 +22,7 @@ $ :(){ :|:& };:
 
 $ ulimit -f 10240
 $ dd if=/dev/urandom bs=11M count=1 of=/tmp/dd
-File size limit exceeded   (core dumped) dd if=/dev/urandom bs=11M count=1 of=/tmp/dd
+File size limit exceeded (core dumped)
 
 ===== Потребление памяти (-v) =====
 
@@ -41,6 +40,6 @@ dd: IO error: out of memory
 
 $ ulimit -t 5
 $ python3 -c 'while True: pass'
-Killed                     python3 -c 'while True: pass'
+Killed
 $ echo $?
 137

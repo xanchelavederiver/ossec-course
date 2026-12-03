@@ -11,5 +11,8 @@
   { "id": "man-cgroups", "text": "cgroups(7) – Linux manual page: Linux control groups.", "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html" },
   { "id": "man-mkdir", "text": "mkdir(2), rmdir(2) – Linux manual pages.", "url": "https://man7.org/linux/man-pages/man2/mkdir.2.html" },
   { "id": "man-sysconf", "text": "sysconf(3), ulimit(3) – Linux manual pages.", "url": "https://man7.org/linux/man-pages/man3/ulimit.3.html" },
-  { "id": "man-systemd-resource", "text": "systemd.resource-control(5) – Linux manual page: управление ресурсами юнитов через cgroup2.", "url": "https://man7.org/linux/man-pages/man5/systemd.resource-control.5.html" }
+  { "id": "man-systemd-resource", "text": "systemd.resource-control(5) – Linux manual page: управление ресурсами юнитов через cgroup2.", "url": "https://man7.org/linux/man-pages/man5/systemd.resource-control.5.html" },
+  { "id": "systemd-cgroup-delegation", "text": "systemd: Control Group APIs and Delegation – делегирование поддерева и правило одного владельца.", "url": "https://systemd.io/CGROUP_DELEGATION/" },
+  { "id": "man-clone", "text": "clone(2), clone3(2) – CLONE_INTO_CGROUP: создание процесса непосредственно в целевой cgroup v2.", "url": "https://man7.org/linux/man-pages/man2/clone.2.html" },
+  { "id": "kernel-psi", "text": "Pressure Stall Information (PSI) – документация ядра Linux.", "url": "https://docs.kernel.org/accounting/psi.html" }
 ]

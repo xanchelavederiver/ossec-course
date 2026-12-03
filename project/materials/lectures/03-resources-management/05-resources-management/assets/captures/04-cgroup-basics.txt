@@ -1,7 +1,7 @@
 ===== Создание группы управления =====
 
-$ sudo mkdir /sys/fs/cgroup/demo-cgroup
-$ sudo ls /sys/fs/cgroup/demo-cgroup
+# mkdir demo-cgroup
+# ls demo-cgroup
 cgroup.controllers      cpu.stat             memory.pressure
 cgroup.events           cpu.stat.local       memory.reclaim
 cgroup.freeze           cpu.uclamp.max       memory.stat
@@ -19,37 +19,34 @@ cpu.idle                memory.min           pids.events.local
 cpu.max                 memory.numa_stat     pids.max
 cpu.max.burst           memory.oom.group     pids.peak
 cpu.pressure            memory.peak
-$ cat /sys/fs/cgroup/demo-cgroup/cgroup.procs
-$ cat /sys/fs/cgroup/demo-cgroup/cgroup.controllers
+# cat demo-cgroup/cgroup.procs
+# cat demo-cgroup/cgroup.controllers
 cpu memory pids
-$ grep descendants /sys/fs/cgroup/demo-cgroup/cgroup.stat
+# grep descendants demo-cgroup/cgroup.stat
 nr_descendants 0
 nr_dying_descendants 0
 
 ===== Добавление процесса в группу =====
 
-$ echo $$
-4072
-$ cat /proc/$$/cgroup
-0::/user.slice/user-1001.slice/session-34.scope
-$ echo $$ | sudo tee -a /sys/fs/cgroup/demo-cgroup/cgroup.procs
-4072
-$ cat /sys/fs/cgroup/demo-cgroup/cgroup.procs
-4072
-4123
-$ cat /sys/fs/cgroup/demo-cgroup/pids.current
+# echo $$
+17182
+# cat /proc/$$/cgroup
+0::/system.slice/ossec-l5-04-cgroup-basics-17163.scope/manager
+# echo $$ | tee demo-cgroup/cgroup.procs
+17182
+# cat demo-cgroup/cgroup.procs
+17182
+17183
+# cat demo-cgroup/pids.current
 2
-$ cat /proc/$$/cgroup
-0::/demo-cgroup
-$ cat /sys/fs/cgroup/user.slice/user-1001.slice/session-34.scope/cgroup.procs
-4023
-4071
+# cat /proc/$$/cgroup
+0::/system.slice/ossec-l5-04-cgroup-basics-17163.scope/lab
 
 ===== Лимит числа процессов =====
 
-$ echo 5 | sudo tee /sys/fs/cgroup/demo-cgroup/pids.max
+# echo 5 | tee demo-cgroup/pids.max
 5
-$ for a in $(seq 1 5); do sleep 10 & done
+# for a in $(seq 1 5); do sleep 10 & done
 [1] 4133
 [2] 4134
 [3] 4135
@@ -62,9 +59,9 @@ $ for a in $(seq 1 5); do sleep 10 & done
 
 ===== Удаление группы =====
 
-$ sudo rmdir /sys/fs/cgroup/demo-cgroup
-rmdir: failed to remove '/sys/fs/cgroup/demo-cgroup': Device or resource busy
-$ echo $$ | sudo tee -a /sys/fs/cgroup/user.slice/user-1001.slice/session-34.scope/cgroup.procs
-4072
-$ sudo rmdir /sys/fs/cgroup/demo-cgroup
-$ ls /sys/fs/cgroup | grep demo
+# rmdir demo-cgroup
+rmdir: failed to remove 'demo-cgroup': Device or resource busy
+# echo 17163 | tee manager/cgroup.procs
+17163
+# rmdir demo-cgroup
+/tmp/l5-demos/04-cgroup-basics.sh: line 44:  17249 Killed                     sleep 200

@@ -1,40 +1,43 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-DEMO_DESCRIPTION='cgroup2: создание группы, добавление процесса, лимит pids, удаление'
+DEMO_DESCRIPTION='cgroup2: create, migrate, pids.max, remove'
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 cleanup() { cg_cleanup; }
+cg_init 'cpu memory pids'
 
-[[ $(stat -fc %T /sys/fs/cgroup) == cgroup2fs ]] || die 'Требуется cgroup2'
-# Корень делегирует контроллеры потомкам (иначе файлов контроллеров не будет).
-grep -qw pids /sys/fs/cgroup/cgroup.controllers || die 'Контроллер pids недоступен'
-
-# Создание группы и её интерфейсные файлы.
+printf '===== Создание группы управления =====\n'
 run mkdir "$CG"
 run ls "$CG"
 run cat "$CG/cgroup.controllers"
-# cgroup.stat also carries per-subsystem counters; show the descendant lines.
 run grep descendants "$CG/cgroup.stat"
 
-# Добавление текущей оболочки; потомок (cat) наследует группу.
-echo $$ > "$CG/cgroup.procs"
-run cat "$CG/cgroup.procs"
-run cat "$CG/pids.current"
-run cat "/proc/$$/cgroup"
+printf '===== Добавление процесса в группу =====\n'
+bash -c '
+  echo $$ > "$1/cgroup.procs"
+  cat "$1/cgroup.procs"
+  cat "$1/pids.current"
+  cat "/proc/$$/cgroup"
+' bash "$CG"
 
-# Лимит числа процессов в группе. Цикл выполняется в подоболочке: исчерпав
-# повторы fork, неинтерактивный bash завершается («Interrupted system call»),
-# и это не должно обрывать сценарий. В группе уже два процесса (сценарий и
-# подоболочка), поэтому запускаются три sleep, четвёртый – отказ (на слайде
-# интерактивная оболочка одна, и запускаются четыре).
-echo 5 > "$CG/pids.max"
-run cat "$CG/pids.max"
-printf '\n$ for a in $(seq 1 5); do sleep 10 & done\n'
-( for a in $(seq 1 5); do sleep 10 & done ) || true
-sleep 11
+printf '===== Лимит числа процессов =====\n'
+set +e
+bash -c '
+  echo $$ > "$1/cgroup.procs"
+  echo 5 > "$1/pids.max"
+  cat "$1/pids.max"
+  for a in $(seq 1 5); do sleep 3 & done
+  sleep 4
+  cat "$1/pids.events"
+' bash "$CG"
+status=$?
+set -e
+[[ $status -eq 0 || $status -eq 1 || $status -eq 254 ]] || die "Unexpected pids demo status: $status"
+grep -Eq '^max [1-9][0-9]*$' "$CG/pids.events" || die 'pids.max was not enforced'
 
-# Удаление: непустую группу удалить нельзя; выводим оболочку и удаляем.
-tryrun rmdir "$CG"
-echo $$ > /sys/fs/cgroup/cgroup.procs 2>/dev/null || \
-  echo $$ > /sys/fs/cgroup/init.scope/cgroup.procs 2>/dev/null || true
-run rmdir "$CG"
+printf '===== Удаление группы =====\n'
+sleep 200 & SP=$!
+echo "$SP" > "$CG/cgroup.procs"
+expect_status 1 rmdir "$CG"
+echo 1 > "$CG/cgroup.kill"
+expect_status 0 rmdir "$CG"

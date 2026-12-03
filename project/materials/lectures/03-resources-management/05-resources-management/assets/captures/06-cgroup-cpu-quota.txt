@@ -1,35 +1,50 @@
 ===== Квоты по иерархии: A=50%, P=10%, Q=15%, R=25% =====
 
-$ cat A/cpu.max
+# cat A/cpu.max
 max 100000
-$ echo "50000 100000" | sudo tee A/cpu.max
+# echo "50000 100000" | tee A/cpu.max
 50000 100000
-$ echo "10000 100000" | sudo tee A/P/cpu.max
+# echo "10000 100000" | tee A/P/cpu.max
 10000 100000
-$ echo "15000 100000" | sudo tee A/Q/cpu.max
+# echo "15000 100000" | tee A/Q/cpu.max
 15000 100000
-$ echo "25000 100000" | sudo tee A/R/cpu.max
+# echo "25000 100000" | tee A/R/cpu.max
 25000 100000
 
 ===== По одному процессу в P, Q, R =====
 
-$ stress-ng --temp-path /tmp --cpu 3 --timeout 45s &
-[1] 4811
-$ _PID=`pgrep -x stress-ng-cpu`
-$ for g in P Q R; do read p; echo $p | sudo tee A/$g/cgroup.procs; done <<< "$_PID"
-4812
-4813
-4814
-$ pidstat -u 5 1 -C stress-ng
+# stress-ng --temp-path /tmp --cpu 3 --timeout 45s &
+[1] 17403
+# _PID=`pgrep -x stress-ng-cpu`
+# for g in P Q R; do read p; echo $p | tee A/$g/cgroup.procs; done <<< "$_PID"
+17426
+17432
+17442
+# pidstat -u 5 1 -C stress-ng
 Average:      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
-Average:     1001      4812    9.98    0.00    0.00   91.62    9.98     -  stress-ng-cpu
-Average:     1001      4813   14.97    0.00    0.00   84.83   14.97     -  stress-ng-cpu
-Average:     1001      4814   24.75    0.20    0.00   74.65   24.95     -  stress-ng-cpu
+Average:        0     17426   10.00    0.00    0.00   90.00   10.00     -  stress-ng-cpu
+Average:        0     17432   15.00    0.00    0.00   85.00   15.00     -  stress-ng-cpu
+Average:        0     17442   24.80    0.00    0.00   75.00   24.80     -  stress-ng-cpu
 
 ===== Три процесса в одной группе R (делят 25%) =====
 
-$ pidstat -u 5 1 -C stress-ng
+# pidstat -u 5 1 -C stress-ng
 Average:      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
-Average:     1001      4834    6.19    0.00    0.00   93.61    6.19     -  stress-ng-cpu
-Average:     1001      4835   12.38    0.20    0.00   87.43   12.57     -  stress-ng-cpu
-Average:     1001      4836    6.19    0.00    0.00   93.61    6.19     -  stress-ng-cpu
+Average:        0     17455    6.40    0.00    0.00   93.60    6.40     -  stress-ng-cpu
+Average:        0     17461   12.40    0.00    0.00   87.60   12.40     -  stress-ng-cpu
+Average:        0     17471    6.40    0.00    0.00   93.60    6.40     -  stress-ng-cpu
+
+===== Over-commit: 3 × 30 % при A=50 % =====
+
+# echo "30000 100000" | tee A/P/cpu.max A/Q/cpu.max A/R/cpu.max
+30000 100000
+# cat A/P/cpu.max A/Q/cpu.max A/R/cpu.max
+30000 100000
+30000 100000
+30000 100000
+# python3 cpu_stat_delta.py A 5
+wall_usec=5000533
+usage_delta_usec=2501482
+cpu_percent=50.02
+nr_throttled_delta=50
+throttled_usec_delta=7484984

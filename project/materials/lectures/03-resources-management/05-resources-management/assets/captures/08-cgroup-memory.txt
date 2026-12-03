@@ -1,0 +1,23 @@
+===== memory.high — противодавление без OOM =====
+
+# cat high/memory.high high/memory.max
+67108864
+100663296
+$ python3 memory_allocate.py 80
+allocated 80 MiB
+# grep -E '^(high|max|oom|oom_kill) ' high/memory.events
+high 44
+max 0
+oom 0
+oom_kill 0
+
+===== memory.max — OOM внутри cgroup =====
+
+# cat max/memory.max max/memory.swap.max
+67108864
+0
+$ python3 memory_allocate.py 96
+Killed python3 memory_allocate.py 96
+max 35
+oom 1
+oom_kill 2

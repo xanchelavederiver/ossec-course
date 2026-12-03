@@ -1,0 +1,8 @@
+===== Старые и новые memory charges =====
+
+A before move: 70250496
+B before move: 0
+A after move:  70250496
+B after move:  17039360
+allocated_initial=64 MiB
+allocated_after_move=16 MiB

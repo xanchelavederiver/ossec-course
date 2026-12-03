@@ -1,6 +1,8 @@
 ===== Проверка версии механизма =====
 
-$ mount | grep cgroup
-cgroup2 on /sys/fs/cgroup type cgroup2 (rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting)
-$ grep -c cgroup /proc/mounts
-1
+# stat -fc %T /sys/fs/cgroup
+cgroup2fs
+# findmnt -no FSTYPE,OPTIONS /sys/fs/cgroup
+cgroup2 rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting
+# cat /proc/self/cgroup
+0::/user.slice/user-1000.slice/session-60.scope

@@ -1,0 +1,17 @@
+===== Потоки занимают места в pids =====
+
+threads_ready=4
+# grep '^Threads:' /proc/17764/status
+Threads:	4
+# cat lab/pids.current
+4
+
+===== current > max запрещает только новые задачи =====
+
+# cat lab/pids.max lab/pids.current
+2
+4
+threads_ready=4
+new_thread=RuntimeError: can't start new thread
+# cat lab/pids.events
+max 1
