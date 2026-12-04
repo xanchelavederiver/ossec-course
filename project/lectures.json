@@ -35,6 +35,7 @@
       "id": "04-processes-isolation",
       "title": "Тема 4. Изоляция процессов ОС Linux",
       "lectures": [
+        { "id": "06-namespaces", "title": "Лекция 6. Изоляция процессов: chroot и Linux namespaces" }
       ]
     }
   ]
