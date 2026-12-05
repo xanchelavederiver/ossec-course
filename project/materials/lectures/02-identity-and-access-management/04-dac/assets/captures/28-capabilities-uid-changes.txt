@@ -1,0 +1,28 @@
+
+# useradd -m -U -s /bin/bash ossec-bob
+
+$ gcc -Wall -Wextra -o uid_capability_changes uid_capability_changes.c
+
+===== Смена UID пересчитывает наборы capabilities =====
+
+# /home/ossec-bob/uid_capability_changes
+initial
+uid: ruid=0 euid=0 suid=0 fsuid=0
+CapPrm: 000001ffffffffff
+CapEff: 000001ffffffffff
+CapAmb: 0000000000000000
+after seteuid(1001)
+uid: ruid=0 euid=1001 suid=0 fsuid=1001
+CapPrm: 000001ffffffffff
+CapEff: 0000000000000000
+CapAmb: 0000000000000000
+after seteuid(0)
+uid: ruid=0 euid=0 suid=0 fsuid=0
+CapPrm: 000001ffffffffff
+CapEff: 000001ffffffffff
+CapAmb: 0000000000000000
+after setuid(1001)
+uid: ruid=1001 euid=1001 suid=1001 fsuid=1001
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapAmb: 0000000000000000

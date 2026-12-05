@@ -20,8 +20,8 @@ sudo env OSSEC_DEMO_VM=1 bash 01-file-perms.sh
 `e2fsprogs`, `xxd`; для 09 – работающие `rsyslog` и `openssh-server`;
 для 11 – возможность создавать loop-устройства; для 22 – разрешённые user
 namespaces. Исходные тексты программ (`userinfo.c`, `groupinfo.c`, `hello.c`,
-`file_reader.c`, `bind_low_port.c`, `clear_no_new_privs.c`, `read_protected.c`,
-`open_descriptor.py`) – в `../src/`.
+`file_reader.c`, `bind_low_port.c`, `clear_no_new_privs.c`,
+`uid_capability_changes.c`, `read_protected.c`, `open_descriptor.py`) – в `../src/`.
 
 | Сценарий | Слайды | Что показывает |
 |---|---|---|
@@ -51,6 +51,7 @@ namespaces. Исходные тексты программ (`userinfo.c`, `group
 | `25-capabilities-libcap-ng.sh` | раздел 7.6 | capability-aware служба на libcap-ng 1.0: чтение наборов, активация, привязка, необратимый сброс |
 | `26-capabilities-securebits.sh` | раздел 7.4 | `SECURE_NOROOT`: effective UID 0 с пустыми permitted/effective и отказ `bind()` |
 | `27-no-new-privs.sh` | раздел 7.4 | файловая capability до и после установки `no_new_privs`; отказ `PR_SET_NO_NEW_PRIVS, 0` |
+| `28-capabilities-uid-changes.sh` | раздел 7.4 | `seteuid()` очищает и восстанавливает effective; `setuid()` очищает permitted/effective/ambient |
 
 Сценарии 01–16 проверены 17.11.2026 на установленном Ubuntu Server 26.04.1
 (эталонная ВМ, `project/scripts/vm/`): все 15 завершаются с кодом 0 и
@@ -72,7 +73,8 @@ namespaces. Исходные тексты программ (`userinfo.c`, `group
 кодом 0 и удалил созданного пользователя. В тот же день сценарий 27 проверен
 на новом оверлее: контрольный `bind()` успешен, при `no_new_privs` отклонён,
 попытка сброса возвращает `EINVAL`; сценарий завершился с кодом 0 и удалил
-созданного пользователя.
+созданного пользователя. На отдельном оверлее сценарий 28 завершился с кодом 0:
+наборы изменились по правилам смены UID, созданный пользователь удалён.
 Особенности сервера: `/tmp` – tmpfs
 (демо 05, 10, 16 работают на нём: sticky-бит, `chattr +a/+i` и ACL
 поддерживаются; формат-атрибута `e` в `lsattr` там нет, поэтому демо 10

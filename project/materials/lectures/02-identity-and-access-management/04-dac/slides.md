@@ -54,7 +54,7 @@ layout: default
 Сквозной пример: сервер Ubuntu 26.04 (хост <code>srv</code>), пользователи
 <code>bob</code>, <code>alice</code>, <code>carol</code>, <code>dave</code>;
 разделы 2, 4–8 сопровождаются демонстрациями
-(<code>demos/01–27</code>).
+(<code>demos/01–28</code>).
 </div>
 
 </div>
@@ -5618,6 +5618,102 @@ SECBIT_NOROOT и парные _LOCKED) позволяют отключить к�
 
 ---
 
+# Смена UID пересчитывает наборы capabilities
+
+<div class="mt-1 text-[0.7rem] leading-snug">
+Для сохранения традиционной семантики переходов между нулевым и ненулевым UID
+ядро изменяет наборы потока при вызовах <code>setuid()</code>,
+<code>setresuid()</code>, <code>setfsuid()</code> и аналогичных операциях.
+</div>
+
+<div class="t-table text-[0.68rem] leading-snug mt-2">
+
+| Изменение идентификаторов | Последствие для наборов capabilities |
+|---|---|
+| real, effective и сохранённый UID: ранее хотя бы один был 0, теперь все ненулевые | очищаются **permitted, effective и ambient** |
+| effective UID: 0 → ненулевой | очищается **effective** |
+| effective UID: ненулевой → 0 | **permitted копируется в effective** |
+| FSUID: 0 → ненулевой | из effective удаляются перечисленные ниже файловые capabilities |
+| FSUID: ненулевой → 0 | те из них, которые есть в permitted, добавляются в effective |
+
+</div>
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-2 text-[0.66rem] leading-snug">
+<div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
+<b>Файловые capabilities при смене FSUID</b><br/>
+<code>CAP_CHOWN</code>, <code>CAP_DAC_OVERRIDE</code>,
+<code>CAP_DAC_READ_SEARCH</code>, <code>CAP_FOWNER</code>,
+<code>CAP_FSETID</code>, <code>CAP_LINUX_IMMUTABLE</code>,
+<code>CAP_MAC_OVERRIDE</code>, <code>CAP_MKNOD</code>.
+</div>
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
+<b>Securebits изменяют правила</b><br/>
+<code>SECBIT_NO_SETUID_FIXUP</code> отключает пересчёт;
+<code>SECBIT_KEEP_CAPS</code> сохраняет permitted, когда все UID становятся
+ненулевыми, но не отменяет очистку effective при смене effective UID на
+ненулевой.
+</div>
+</div>
+
+<Refs ids="man-capabilities man-prctl" />
+
+<!--
+По capabilities(7), раздел Effect of user ID changes on capabilities. Важно
+различить временное и окончательное снижение полномочий. Если real или
+сохранённый UID остаётся нулевым, seteuid() может вернуть effective UID к 0,
+а permitted сохраняется и снова копируется в effective. Когда real, effective
+и сохранённый UID все становятся ненулевыми, обратный переход без дополнительных
+механизмов невозможен, а permitted, effective и ambient очищаются. FSUID влияет
+только на перечисленные файловые capabilities. SECBIT_KEEP_CAPS сохраняет
+permitted, но его действие игнорируется при SECBIT_NO_SETUID_FIXUP, поскольку
+последний полностью отключает пересчёт наборов при смене UID.
+-->
+
+---
+
+# Демо 20A: смена UID очищает и восстанавливает effective
+
+<div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-1 items-start">
+<div>
+
+<TerminalCapture src="captures/28-capabilities-uid-changes.txt" section="2" title="Один процесс · четыре состояния" fontSize="0.45rem">
+  <TCallout :line="4" :col="1" :rows="2" :span="24" :n="1" />
+  <TCallout :line="10" :col="1" :span="24" :n="2" />
+  <TCallout :line="15" :col="1" :span="24" :n="3" />
+  <TCallout :line="19" :rows="3" :col="1" :span="24" :n="4" />
+</TerminalCapture>
+
+</div>
+<div class="space-y-2 text-xs leading-snug">
+<div><span class="co-ball">1</span> действительный и сохранённый UID остаются равными 0, поэтому permitted сохраняется</div>
+<div><span class="co-ball">2</span> переход effective UID 0 → 1001 очищает effective</div>
+<div><span class="co-ball">3</span> обратный переход effective UID 1001 → 0 копирует permitted в effective</div>
+<div><span class="co-ball">4</span> <code>setuid(1001)</code> делает real, effective и сохранённый UID ненулевыми: permitted, effective и ambient очищаются</div>
+<div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
+Первый переход обратим, поскольку процесс сохраняет UID 0. После последнего
+<code>setuid()</code> прежние полномочия уже не восстанавливаются сменой UID.
+</div>
+</div>
+</div>
+
+<SrcRef>
+См. <code>demos/28-capabilities-uid-changes.sh</code> ·
+<code>src/uid_capability_changes.c</code>.
+</SrcRef>
+<Refs ids="man-capabilities man-proc-status" />
+
+<!--
+Программа запускается с полными permitted и effective. Вызов seteuid(1001)
+меняет только effective UID: real и сохранённый UID остаются нулевыми, поэтому
+permitted не очищается, а effective становится пустым. Seteuid(0) восстанавливает
+effective копированием permitted. Заключительный setuid(1001) привилегированного
+процесса устанавливает все три UID в 1001: очищаются permitted, effective и
+ambient. Все четыре состояния относятся к одному потоку; изменения не затрагивают
+родительскую оболочку.
+-->
+
+---
+
 # securebits управляют правилами совместимости UID 0
 
 <div class="mt-1 text-[0.7rem] leading-snug">
@@ -5740,7 +5836,7 @@ systemd используют флаг как часть более широко�
 
 ---
 
-# Демо 20A: SECURE_NOROOT отделяет UID 0 от capabilities
+# Демо 20B: SECURE_NOROOT отделяет UID 0 от capabilities
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
@@ -5796,7 +5892,7 @@ UID 0 не используется непосредственно в прове
 
 ---
 
-# Демо 20B: no_new_privs блокирует повышение и не сбрасывается
+# Демо 20C: no_new_privs блокирует повышение и не сбрасывается
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
@@ -6097,6 +6193,63 @@ exec очищает ambient. Условия nosuid и no_new_privs не тожд
 namespace – необходимый, но не всегда достаточный шаг: последующие LSM и обычные
 проверки VFS могут отклонить операцию. Эти два слайда обобщают разделы 7.2–7.4
 перед практическим управлением наборами через libcap-ng.
+-->
+
+---
+
+# Четыре вопроса связывают capability с результатом проверки
+
+<div class="grid grid-cols-2 gap-3 mt-3 text-xs">
+<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>1. Каково состояние потока?</b><br/>
+UID/GID, <code>securebits</code>, permitted, effective, inheritable, bounding,
+ambient и <code>NoNewPrivs</code>. Проверка читает effective; пустой effective ещё не
+означает необратимого сброса полномочий.
+</div>
+<div class="p-3 border-l-4 border-teal-500 bg-teal-500/10">
+<b>2. Какие переходы произошли?</b><br/>
+<code>fork()</code> копирует, <code>execve()</code> пересчитывает наборы
+inheritable, bounding и ambient по файлу; <code>securebits</code>, смена UID и
+<code>no_new_privs</code> изменяют правила этих переходов.
+</div>
+<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
+<b>3. К какой области относится проверка?</b><br/>
+Одинаковая маска <code>CapEff</code> имеет разный смысл в разных user
+namespaces: сопоставляются пространство credentials и пространство-владелец
+ресурса.
+</div>
+<div class="p-3 border-l-4 border-red-500 bg-red-500/10">
+<b>4. Что ещё может запретить операцию?</b><br/>
+DAC/ACL, immutable, read-only FS, LSM, seccomp и проверки аргументов сохраняют
+собственный смысл: capability не гарантирует успех и не отменяет обычный
+доступ владельца.
+</div>
+</div>
+
+<div class="mt-4 p-3 border-l-4 border-sky-500 bg-sky-500/10">
+<b>Главный вывод:</b> capabilities разделяют полномочия root по операциям,
+но не заменяют разграничение доступа.
+</div>
+
+<div class="mt-2 text-xs">
+Раздел 8 возвращается к открытию, созданию и удалению: на этих путях
+DAC/ACL, capabilities, дополнительные атрибуты и LSM используются в проверках
+в определённом порядке.
+</div>
+
+<Refs ids="kerrisk-tlpi man-capabilities man-acl capabilities-review linux-kernel" />
+
+<!--
+Синтез модели – четыре вопроса технического обзора, каждый подкреплён
+материалом разделов 7.2–7.4: состояние потока (демо 16), переходы (демо 17–20),
+область действия (демо 21), остальные проверки (разделы 2 и 6). Поле securebits
+в struct cred относится к обоим первым вопросам: оно изменяет правила для UID 0,
+setuid-переходов и сохранения capabilities. Проверка усвоения: студент
+объясняет разницу =p и =ep, три вклада в новый permitted, отказ execve() при
+bounding, последствия смены UID и разные результаты bind() в двух network
+namespaces. Затем раздел 7.6 рассматривает программный интерфейс, а раздел 7.7 –
+реализацию в ядре; раздел 8 показывает файловые операции, где capabilities
+встречаются с DAC/ACL в коде VFS.
 -->
 
 ---
@@ -6540,63 +6693,6 @@ capable/ns_capable возвращают bool, cap_capable – 0 или отри�
 Демонстрации 17, 21 и 24 – три наблюдаемых результата этой одной цепочки.
 -->
 
----
-
-# Четыре вопроса связывают capability с результатом проверки
-
-<div class="grid grid-cols-2 gap-3 mt-3 text-xs">
-<div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
-<b>1. Каково состояние потока?</b><br/>
-UID/GID, <code>securebits</code>, permitted, effective, inheritable, bounding,
-ambient и <code>NoNewPrivs</code>. Проверка читает effective; пустой effective ещё не
-означает необратимого сброса полномочий.
-</div>
-<div class="p-3 border-l-4 border-teal-500 bg-teal-500/10">
-<b>2. Какие переходы произошли?</b><br/>
-<code>fork()</code> копирует, <code>execve()</code> пересчитывает наборы
-inheritable, bounding и ambient по файлу; <code>securebits</code>, смена UID и
-<code>no_new_privs</code> изменяют правила этих переходов.
-</div>
-<div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
-<b>3. К какой области относится проверка?</b><br/>
-Одинаковая маска <code>CapEff</code> имеет разный смысл в разных user
-namespaces: сопоставляются пространство credentials и пространство-владелец
-ресурса.
-</div>
-<div class="p-3 border-l-4 border-red-500 bg-red-500/10">
-<b>4. Что ещё может запретить операцию?</b><br/>
-DAC/ACL, immutable, read-only FS, LSM, seccomp и проверки аргументов сохраняют
-собственный смысл: capability не гарантирует успех и не отменяет обычный
-доступ владельца.
-</div>
-</div>
-
-<div class="mt-4 p-3 border-l-4 border-sky-500 bg-sky-500/10">
-<b>Главный вывод:</b> capabilities разделяют полномочия root по операциям,
-но не заменяют разграничение доступа.
-</div>
-
-<div class="mt-2 text-xs">
-Раздел 8 возвращается к  открытию, созданию и удалению: на этих путях
-DAC/ACL, capabilities, дополнительные атрибуты и LSM используются в проверках 
-в определённом порядке.
-</div>
-
-<Refs ids="kerrisk-tlpi man-capabilities man-acl capabilities-review linux-kernel" />
-
-<!--
-Финальный синтез – четыре вопроса технического обзора, теперь каждый подкреплён
-материалом раздела: состояние потока (7.2, демо 16), переходы (7.3–7.4, демо
-17–20), область действия (7.4, демо 21), остальные проверки (разделы 2 и 6,
-слайд о LSM). Поле securebits в struct cred относится к обоим первым вопросам:
-оно изменяет правила для UID 0, setuid-переходов и сохранения capabilities.
-Программный интерфейс (7.6, демо 24) показал жизненный цикл
-capability-aware службы: получить, активировать, использовать, сбросить.
-Проверка усвоения: студент объясняет разницу =p и =ep, три вклада в новый
-permitted, отказ execve() при bounding и разные результаты bind() в двух
-network namespaces. Дальше – раздел 8: конкретные файловые операции, где
-capabilities встречаются с DAC/ACL в коде VFS.
--->
 ---
 layout: section
 ---
