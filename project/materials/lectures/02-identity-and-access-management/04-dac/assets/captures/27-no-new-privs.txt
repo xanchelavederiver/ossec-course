@@ -1,0 +1,44 @@
+
+# useradd -m -U -s /bin/bash ossec-bob
+
+$ gcc -Wall -Wextra -o bind_low_port bind_low_port.c
+
+$ gcc -Wall -Wextra -o clear_no_new_privs clear_no_new_privs.c
+
+# chown root:root /home/ossec-bob/bind_low_port
+
+# chmod 0755 /home/ossec-bob/bind_low_port
+
+# setcap cap_net_bind_service=ep /home/ossec-bob/bind_low_port
+
+===== Контроль: execve() предоставляет файловую capability =====
+
+# getcap /home/ossec-bob/bind_low_port
+/home/ossec-bob/bind_low_port cap_net_bind_service=ep
+
+$ ./bind_low_port
+uid: ruid=1001 euid=1001 fsuid=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000400
+CapEff: 0000000000000400
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs:     0
+bind 127.0.0.1:81: success
+
+===== no_new_privs: повышение полномочий и сброс флага запрещены =====
+
+$ setpriv --no-new-privs ./bind_low_port
+uid: ruid=1001 euid=1001 fsuid=1001
+CapInh: 0000000000000000
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs:     1
+bind 127.0.0.1:81: Permission denied
+
+$ setpriv --no-new-privs ./clear_no_new_privs
+NoNewPrivs before clear: 1
+prctl(PR_SET_NO_NEW_PRIVS, 0): Invalid argument
+NoNewPrivs after clear: 1

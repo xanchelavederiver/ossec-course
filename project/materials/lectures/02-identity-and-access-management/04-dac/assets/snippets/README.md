@@ -69,7 +69,7 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 The `capng-*.c` excerpts (`capng-read.c`, `capng-activate.c`, `capng-drop.c`)
 are verbatim fragments of the demo program
 [`../src/bind_low_port_capng.c`](../src/bind_low_port_capng.c), shown on the
-libcap-ng slides (section 7.5) with the same `@@ <n>` numbering convention;
+libcap-ng slides (section 7.6) with the same `@@ <n>` numbering convention;
 they follow the project source, not the kernel tree. The same holds for
 `bind-low-port.c` (fragment of [`../src/bind_low_port.c`](../src/bind_low_port.c),
 intro demo of section 7.1) and `read-protected.c` (fragment of

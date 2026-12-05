@@ -1,6 +1,6 @@
 [
   { "id": "dac-wiki", "text": "Discretionary access control – Wikipedia, the free encyclopedia.", "url": "https://en.wikipedia.org/wiki/Discretionary_access_control" },
-  { "id": "lampson-protection", "text": "Lampson B. W. Protection. ACM SIGOPS Operating Systems Review. 1974. Vol. 8, no. 1. P. 18–24 (первое издание — 1971).", "url": "https://doi.org/10.1145/775265.775268" },
+  { "id": "lampson-protection", "text": "Lampson B. W. Protection. ACM SIGOPS Operating Systems Review. 1974. Vol. 8, no. 1. P. 18–24 (первое издание – 1971).", "url": "https://doi.org/10.1145/775265.775268" },
   { "id": "nist-dac", "text": "NIST Computer Security Resource Center. Discretionary access control (DAC): определения по NIST SP 800-192 и NIST SP 800-53 Rev. 5.", "url": "https://csrc.nist.gov/glossary/term/discretionary_access_control" },
   { "id": "nemeth", "text": "Nemeth E., Snyder G., Hein T., Whaley B., Mackin D. UNIX and Linux System Administration Handbook. 5th ed. Addison-Wesley, 2018. Гл. 5.", "url": "https://www.oreilly.com/library/view/unix-and-linux/9780134278308/" },
   { "id": "shotts", "text": "Shotts W. The Linux Command Line: A Complete Introduction. 2nd ed. No Starch Press, 2019. Гл. 9.", "url": "https://linuxcommand.org/tlcl.php" },

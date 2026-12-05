@@ -1,0 +1,36 @@
+
+# useradd -m -U -s /bin/bash ossec-bob
+
+$ gcc -Wall -Wextra -o bind_low_port bind_low_port.c
+
+# chown root:root /home/ossec-bob/bind_low_port
+
+# chmod 4755 /home/ossec-bob/bind_low_port
+
+===== setuid-root: обычные правила UID 0 =====
+
+# ls -l /home/ossec-bob/bind_low_port
+-rwsr-xr-x 1 root root 17232 Dec  5 12:16 /home/ossec-bob/bind_low_port
+
+$ ./bind_low_port
+uid: ruid=1001 euid=0 fsuid=0
+CapInh: 0000000000000000
+CapPrm: 000001ffffffffff
+CapEff: 000001ffffffffff
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs:     0
+bind 127.0.0.1:81: success
+
+===== SECURE_NOROOT: effective UID 0 без capabilities =====
+
+# setpriv --securebits +noroot --reuid 1001 \
+    --regid 1001 --clear-groups /home/ossec-bob/bind_low_port
+uid: ruid=1001 euid=0 fsuid=0
+CapInh: 0000000000000000
+CapPrm: 0000000000000000
+CapEff: 0000000000000000
+CapBnd: 000001ffffffffff
+CapAmb: 0000000000000000
+NoNewPrivs:     0
+bind 127.0.0.1:81: Permission denied
