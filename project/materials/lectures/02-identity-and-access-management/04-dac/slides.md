@@ -54,7 +54,7 @@ layout: default
 Сквозной пример: сервер Ubuntu 26.04 (хост <code>srv</code>), пользователи
 <code>bob</code>, <code>alice</code>, <code>carol</code>, <code>dave</code>;
 разделы 2, 4–8 сопровождаются демонстрациями
-(<code>demos/01–28</code>).
+(<code>demos/01–27</code>).
 </div>
 
 </div>
@@ -375,7 +375,7 @@ layout: section
 Для этих операций требуются <code>w</code> и <code>x</code> на каталог, содержащий
 файл; право <code>w</code> на сам файл не участвует в проверке.
 </div>
-<div class="mt-2">Демо 02 → слайд «Демо 02: запись в каталог требует права прохода».</div>
+<div class="mt-2">Демо 02B → слайд «Демо 02B: запись в каталог требует права прохода».</div>
 </div>
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>3. Бинарному файлу ELF достаточно <code>x</code>.</b>
@@ -383,7 +383,7 @@ layout: section
 Код загружает ядро при исполнении системного вызова <code>execve(2)</code>; 
 право <code>r</code> для запуска не требуется, но без него прочитать файл нельзя.
 </div>
-<div class="mt-2">Демо 01 → слайд «Демо 01: бинарному файлу достаточно x».</div>
+<div class="mt-2">Демо 01A → слайд «Демо 01A: бинарному файлу достаточно x».</div>
 </div>
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>4. Скрипту требуются <code>r</code>, <code>x</code> и шебанг.</b>
@@ -392,7 +392,7 @@ layout: section
 <code>x</code> разрешает запуск, а <code>r</code> позволяет интерпретатору прочитать 
 текст программы.
 </div>
-<div class="mt-2">Демо 01 → слайд «Демо 01: исполнение скрипта требует и r, и x».</div>
+<div class="mt-2">Демо 01B → слайд «Демо 01B: исполнение скрипта требует и r, и x».</div>
 </div>
 </div>
 
@@ -420,7 +420,7 @@ layout: section
 Содержимое файлов недоступно даже при <code>r</code> на сами файлы; метаданные inode,
 включая владельцев и триплеты прав, также недоступны.
 </div>
-<div class="mt-2">Демо 02 → слайд «Демо 02: действия прав r и x на каталоге», выноски 1–3.</div>
+<div class="mt-2">Демо 02A → слайд «Демо 02A: действия прав r и x на каталоге», выноски 1–3.</div>
 </div>
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>2. <code>x</code> проверяется на каждом каталоге пути.</b>
@@ -429,7 +429,7 @@ layout: section
 <code>/home</code>, <code>/home/bob</code> и <code>r</code> на файл. В
 относительном пути проверяются только входящие в него каталоги.
 </div>
-<div class="mt-2">Демо 02 → слайд «Демо 02: относительный путь начинается с текущего каталога»; реализация – раздел 8.2.</div>
+<div class="mt-2">Демо 02C → слайд «Демо 02C: относительный путь начинается с текущего каталога»; реализация – раздел 8.2.</div>
 </div>
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>3. <code>x</code> без <code>r</code>: доступ по известному имени.</b>
@@ -437,7 +437,7 @@ layout: section
 Перечислить названия файлов нельзя, но открыть файл с известным именем можно.
 Такой режим применяют для контроля доступа к содержимому общедоступных каталогов.
 </div>
-<div class="mt-2">Демо 02 → слайд «Демо 02: действия прав r и x на каталоге», выноски 4–6.</div>
+<div class="mt-2">Демо 02A → слайд «Демо 02A: действия прав r и x на каталоге», выноски 4–6.</div>
 </div>
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>4. Изменение содержимого каталога требует <code>w</code> и <code>x</code>.</b>
@@ -445,7 +445,7 @@ layout: section
 Создание и удаление файла изменяют список записей каталога и обращаются к
 метаданным, поэтому одного <code>w</code> недостаточно.
 </div>
-<div class="mt-2">Демо 02 → слайд «Демо 02: запись в каталог требует права прохода».</div>
+<div class="mt-2">Демо 02B → слайд «Демо 02B: запись в каталог требует права прохода».</div>
 </div>
 </div>
 
@@ -464,7 +464,7 @@ layout: section
 
 ---
 
-# Демо 01: бинарному файлу достаточно x
+# Демо 01A: бинарному файлу достаточно x
 
 <div class="grid grid-cols-[1.15fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -504,7 +504,7 @@ argv[0]; переименованная копия отвечает «unknown pr
 
 ---
 
-# Демо 01: исполнение скрипта требует и r, и x
+# Демо 01B: исполнение скрипта требует и r, и x
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -545,7 +545,7 @@ argv[0]; переименованная копия отвечает «unknown pr
 
 ---
 
-# Демо 02: действия прав r и x на каталоге
+# Демо 02A: действия прав r и x на каталоге
 
 <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-2 items-start">
 <div>
@@ -566,7 +566,7 @@ argv[0]; переименованная копия отвечает «unknown pr
 </div>
 <div>
 
-<TerminalCapture src="captures/02-dir-perms.txt" section="2" title="bob@srv · x без r" fontSize="0.47rem" padBottom="0.4em">
+<TerminalCapture src="captures/02-dir-perms.txt" section="2" title="bob@srv · x без r" fontSize="0.43rem" padBottom="0.4em">
   <TCallout :line="5" :col="1" :span="10" :n="4" />
   <TCallout :line="7" :col="1" :span="50" :n="5" />
   <TCallout :line="9" :col="1" :span="6" :n="6" />
@@ -599,7 +599,7 @@ argv[0]; переименованная копия отвечает «unknown pr
 
 ---
 
-# Демо 02: запись в каталог требует права прохода
+# Демо 02B: запись в каталог требует права прохода
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -645,7 +645,7 @@ argv[0]; переименованная копия отвечает «unknown pr
 
 ---
 
-# Демо 02: относительный путь начинается с текущего каталога
+# Демо 02C: относительный путь начинается с текущего каталога
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -863,7 +863,7 @@ sudo.ws), на установленном сервере ещё fusermount3 и n
 
 ---
 
-# Демо 03: эффективный UID определяется владельцем файла
+# Демо 03A: эффективный UID определяется владельцем файла
 
 <div>
 
@@ -916,7 +916,7 @@ setuid, сохранённый UID получает копию нового euid
 
 ---
 
-# Демо 03: S – setuid без права исполнения
+# Демо 03B: S – setuid без права исполнения
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
@@ -1157,7 +1157,7 @@ layout: section
 Бит **sticky** (`01000`, символ `t` в третьем триплете) на каталоге
 интерпретируется как флаг запрещения удаления: непривилегированный пользователь
 может удалять и переименовывать только **свои**
-файлы – даже имея право `w` на каталог.
+файлы – даже имея `w` на каталог.
 </div>
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
@@ -1188,7 +1188,7 @@ layout: section
 
 <v-click>
 
-<HistoryNote class="mt-2 text-xs">
+<HistoryNote class="mt-1 text-xs">
 В ранних реализациях UNIX данный бит служил как средство ускорения запуска часто применяемых программ:
 при установке на исполняемый файл во время первого запуска его копия сохранялась в области подкачки -
 закреплялась в ней и загружалась быстрее при последующих выполнениях. Такое поведение дало название данному биту (<i>sticky</i> - липкий).
@@ -1415,7 +1415,7 @@ MFT – реальная система с табличным хранением
 
 # inode: 32-битные UID/GID и 16-битный режим доступа
 
-<div class="text-sm">
+<div class="text-xs">
 
 VFS скрывает различия файловых систем; её `inode` хранит владельцев, режим
 доступа, ссылки на ACL и дополнительные атрибуты (<Man p="inode(7)" />).
@@ -1446,7 +1446,7 @@ VFS скрывает различия файловых систем; её `inode
 </div>
 <div>
 
-<CodeSnippet src="snippets/fs-inode.h" title="include/linux/fs.h" tag="Linux v7.3" fontSize="0.46rem">
+<CodeSnippet src="snippets/fs-inode.h" title="include/linux/fs.h" tag="Linux v7.3" fontSize="0.42rem">
   <TCallout :line="2" :col="9" :span="32" :n="1" />
   <TCallout :line="9" :col="9" :span="30" :rows="2" :n="2" />
   <TCallout :line="6" :col="33" :span="15" :rows="2" :n="3" />
@@ -1658,61 +1658,12 @@ Linux v7.3:
 свёрнуты – вернёмся в разделе 6.
 -->
 
----
-
-# Демо 01: подходящая категория не заменяется следующей
-
-<div class="grid grid-cols-2 gap-3 mt-1 items-start">
-<div>
-
-<TerminalCapture src="captures/01-file-perms.txt" section="3" title="bob · владелец, alice · группа users, carol · остальные" fontSize="0.36rem">
-  <TCallout :line="6" :col="1" :span="37" :n="1" />
-  <TCallout :line="9" :col="1" :span="15" :n="2" />
-</TerminalCapture>
-
-</div>
-<div>
-
-<TerminalCapture src="captures/01-file-perms.txt" section="4" title="Режим 0404: группа получает --- при r для остальных" fontSize="0.37rem">
-  <TCallout :line="6" :col="1" :span="52" :n="3" />
-  <TCallout :line="9" :col="1" :span="15" :n="4" />
-</TerminalCapture>
-
-</div>
-</div>
-
-<div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mt-2">
-<div><span class="co-ball">1</span> владелец использует только первый триплет: членство в <code>users</code> не помогает</div>
-<div><span class="co-ball">2</span> член группы и прочий пользователь читают файл через свои триплеты</div>
-<div><span class="co-ball">3</span> для члена группы пустой второй триплет решает исход: третий не рассматривается</div>
-<div><span class="co-ball">4</span> пользователь вне группы относится к остальным и получает <code>r</code></div>
-</div>
-
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
-Права категорий <b>не объединяются</b>: отказ подходящей категории не вызывает
-переход к триплету с большими правами. Владелец при этом сохраняет право изменить
-режим файла через <code>chmod</code>.
-</div>
-
-<SrcRef>См. <code>demos/01-file-perms.sh</code>.</SrcRef>
-<Refs ids="linux-kernel kerrisk-tlpi" />
-
-<!--
-Файл без POSIX ACL, поэтому видна именно классическая проверка. При режиме 044
-bob является владельцем и членом users, но совпадение FSUID с владельцем сразу
-выбирает первый пустой триплет. Alice использует групповой r, Carol – r для
-остальных. При режиме 404 Alice уже не может перейти к третьему триплету:
-членство в группе файла выбирает второй. Bob может читать через первый триплет,
-а Carol по-прежнему через третий. Отсутствие r не лишает владельца возможности
-выполнить chmod: это операция над метаданными, где проверяется владение, а не
-чтение содержимого. Демонстрация продолжает demo 01 и относится к разделу 2.3.
--->
 
 ---
 
 # inode_permission(): общий вход проверки доступа VFS
 
-<div class="text-xs mt-1">
+<div class="text-[0.55rem] mt-1">
 <b>Наиболее часто используемая из функций этой цепочки VFS.</b> Она проверяет
 <code>MAY_READ</code>, <code>MAY_WRITE</code> и <code>MAY_EXEC</code> для inode обычных файлов,
 каталогов и других объектов при открытии, разрешении пути, создании, удалении,
@@ -1732,7 +1683,7 @@ bob является владельцем и членом users, но совпа
 <div class="grid grid-cols-[1fr_1.12fr] gap-3 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v7.3" fontSize="0.33rem" collapse="6-9,18-25" maxHeight="250px">
+<CodeSnippet src="snippets/namei-inode-permission.c" title="fs/namei.c · inode_permission()" tag="Linux v7.3" fontSize="0.3rem" collapse="6-9,18-25" maxHeight="250px">
   <TCallout :line="10" :col="9" :span="23" :n="1" />
   <TCallout :line="14" :col="17" :rows="2" :span="34" :n="2" />
   <TCallout :line="26" :col="9" :span="49" :n="3" />
@@ -1761,7 +1712,7 @@ bob является владельцем и членом users, но совпа
 </div>
 </div>
 
-<div class="text-xs opacity-70 mt-0">
+<div class="text-[0.55rem] opacity-70 mt-0">
 Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L578">fs/namei.c#L578–591</a> ·
 <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L628">#L628–662</a>.
 </div>
@@ -2158,7 +2109,7 @@ layout: section
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/08-chattr-immutable.txt" section="1" title="root@srv · исходное состояние" fontSize="0.5rem">
+<TerminalCapture src="captures/07-chattr-immutable.txt" section="1" title="root@srv · исходное состояние" fontSize="0.45rem">
   <TCallout :line="4" :col="15" :span="1" :n="1" />
   <TCallout :line="12" :col="1" :span="16" :n="2" />
 </TerminalCapture>
@@ -2166,7 +2117,7 @@ layout: section
 </div>
 <div>
 
-<TerminalCapture src="captures/08-chattr-immutable.txt" section="2" title="root@srv · chattr +i common-*" fontSize="0.45rem" padBottom="0.4em">
+<TerminalCapture src="captures/07-chattr-immutable.txt" section="2" title="root@srv · chattr +i common-*" fontSize="0.45rem" padBottom="0.4em">
   <TCallout :line="4" :col="5" :span="1" :n="3" />
   <TCallout :line="10" :col="1" :rows="6" :span="85" :n="4" />
 </TerminalCapture>
@@ -2182,7 +2133,7 @@ layout: section
 </div>
 
 <SrcRef>
-См. <code>demos/08-chattr-immutable.sh</code>.
+См. <code>demos/07-chattr-immutable.sh</code>.
 </SrcRef>
 
 <Refs ids="man-chattr tevault" />
@@ -2192,7 +2143,7 @@ layout: section
 Причину показывают проверки IS_IMMUTABLE в inode_permission и may_delete_dentry
 (разделы 4.4 и 7.1): отказ возникает независимо от идентификаторов процесса. Пример намеренно взят из лекции 3 – PAM-конфиги,
 порча которых блокирует вход в систему. Чтение и копирование не
-ограничиваются. Сброс атрибута показан в капчере (секция 3) и в
+ограничиваются. Сброс атрибута показан в транскрипте (секция 3) и в
 демо-скрипте; права на сброс – CAP_LINUX_IMMUTABLE.
 -->
 
@@ -2206,7 +2157,7 @@ layout: section
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/09-chattr-append.txt" section="2" title="root@srv · chattr +a и новый вход по ssh" fontSize="0.44rem">
+<TerminalCapture src="captures/08-chattr-append.txt" section="2" title="root@srv · chattr +a и новый вход по ssh" fontSize="0.44rem">
   <TCallout :line="3" :col="6" :span="1" :n="1" />
   <TCallout :line="5" :col="1" :span="16" :n="2" />
   <TCallout :line="10" :col="1" :rows="3" :span="86" :n="3" />
@@ -2215,7 +2166,7 @@ layout: section
 </div>
 <div>
 
-<TerminalCapture src="captures/09-chattr-append.txt" section="3" title="root@srv · попытки изменить журнал" fontSize="0.44rem" padBottom="0.4em">
+<TerminalCapture src="captures/08-chattr-append.txt" section="3" title="root@srv · попытки изменить журнал" fontSize="0.44rem" padBottom="0.4em">
   <TCallout :line="2" :col="1" :rows="6" :span="89" :n="4" />
   <TCallout :line="9" :col="1" :span="36" :n="5" />
 </TerminalCapture>
@@ -2232,7 +2183,7 @@ layout: section
 </div>
 
 <SrcRef>
-См. <code>demos/09-chattr-append.sh</code>.
+См. <code>demos/08-chattr-append.sh</code>.
 </SrcRef>
 
 <Refs ids="man-chattr tevault" />
@@ -2255,7 +2206,7 @@ O_TRUNC для IS_APPEND-файлов.
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/10-chattr-dir.txt" section="2" title="bob@srv · +a: удалять нельзя, создавать можно" fontSize="0.47rem">
+<TerminalCapture src="captures/09-chattr-dir.txt" section="2" title="bob@srv · +a: удалять нельзя, создавать можно" fontSize="0.47rem">
   <TCallout :line="3" :col="6" :span="1" :n="1" />
   <TCallout :line="5" :col="1" :rows="9" :span="50" :n="2" />
   <TCallout :line="15" :col="1" :rows="2" :span="25" :n="3" />
@@ -2264,7 +2215,7 @@ O_TRUNC для IS_APPEND-файлов.
 </div>
 <div>
 
-<TerminalCapture src="captures/10-chattr-dir.txt" section="3" title="bob@srv · +i: структура фиксируется" fontSize="0.47rem" padBottom="0.4em">
+<TerminalCapture src="captures/09-chattr-dir.txt" section="3" title="bob@srv · +i: структура фиксируется" fontSize="0.47rem" padBottom="0.4em">
   <TCallout :line="4" :col="5" :span="1" :n="4" />
   <TCallout :line="6" :col="1" :rows="6" :span="67" :n="5" />
 </TerminalCapture>
@@ -2289,7 +2240,7 @@ O_TRUNC для IS_APPEND-файлов.
 </div>
 
 <SrcRef>
-См. <code>demos/10-chattr-dir.sh</code>.
+См. <code>demos/09-chattr-dir.sh</code>.
 </SrcRef>
 
 <Refs ids="man-chattr" />
@@ -2332,7 +2283,7 @@ layout: section
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/11-secure-delete.txt" section="1" title="root@srv · ext2 на loop-устройстве" fontSize="0.45rem" lines="1-24">
+<TerminalCapture src="captures/10-secure-delete.txt" section="1" title="root@srv · ext2 на loop-устройстве" fontSize="0.45rem" lines="1-24">
   <TCallout :line="5" :col="8" :span="33" :n="1" />
   <TCallout :line="18" :col="27" :span="20" :n="2" />
 </TerminalCapture>
@@ -2340,7 +2291,7 @@ layout: section
 </div>
 <div>
 
-<TerminalCapture src="captures/11-secure-delete.txt" section="2" title="root@srv · где лежит содержимое файла" fontSize="0.45rem" padBottom="0.4em">
+<TerminalCapture src="captures/10-secure-delete.txt" section="2" title="root@srv · где лежит содержимое файла" fontSize="0.45rem" padBottom="0.4em">
   <TCallout :line="3" :col="1" :span="8" :n="3" />
   <TCallout :line="11" :col="11" :rows="3" :span="39" :n="4" />
 </TerminalCapture>
@@ -2358,7 +2309,7 @@ layout: section
 </div>
 
 <SrcRef>
-См. <code>demos/11-secure-delete.sh</code>.
+См. <code>demos/10-secure-delete.sh</code>.
 </SrcRef>
 
 <Refs ids="man-chattr secure-del-lwn" />
@@ -2379,7 +2330,7 @@ secure delete вообще заявлялся), debugfs находит номе�
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/11-secure-delete.txt" section="3" title="root@srv · chattr +s, rm и чтение блока" fontSize="0.52rem">
+<TerminalCapture src="captures/10-secure-delete.txt" section="3" title="root@srv · chattr +s, rm и чтение блока" fontSize="0.52rem">
   <TCallout :line="3" :col="1" :span="1" :n="1" />
   <TCallout :line="4" :col="1" :rows="2" :span="21" :n="2" />
   <TCallout :line="8" :col="11" :rows="3" :span="39" :n="3" />
@@ -2404,7 +2355,7 @@ secure delete вообще заявлялся), debugfs находит номе�
 </div>
 
 <SrcRef>
-См. <code>demos/11-secure-delete.sh</code>.
+См. <code>demos/10-secure-delete.sh</code>.
 </SrcRef>
 
 <Refs ids="secure-del-lwn man-chattr" />
@@ -2494,13 +2445,13 @@ layout: section
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/fs-fileattr-storage.h" title="include/linux/fs.h · хранение и чтение флагов" tag="Linux v7.3" fontSize="0.4rem">
+<CodeSnippet src="snippets/fs-fileattr-storage.h" title="include/linux/fs.h · хранение и чтение флагов" tag="Linux v7.3" fontSize="0.34rem">
   <TCallout :line="4" :col="9" :span="32" :n="1" />
   <TCallout :line="8" :col="1" :rows="2" :span="56" :n="2" />
   <TCallout :line="12" :col="1" :rows="2" :span="64" :n="3" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/inode-set-flags.c" title="fs/inode.c · inode_set_flags()" tag="Linux v7.3" fontSize="0.42rem">
+<CodeSnippet src="snippets/inode-set-flags.c" title="fs/inode.c · inode_set_flags()" tag="Linux v7.3" fontSize="0.34rem">
   <TCallout :line="5" :col="9" :span="44" :n="4" />
 </CodeSnippet>
 
@@ -2641,7 +2592,7 @@ vfs_fileattr_get сначала проверяет
 </div>
 <div>
 
-<CodeSnippet src="snippets/fileattr-set-prepare.c" title="fs/file_attr.c · fileattr_set_prepare()" tag="Linux v7.3" fontSize="0.4rem" collapse="15-65" maxHeight="180px">
+<CodeSnippet src="snippets/fileattr-set-prepare.c" title="fs/file_attr.c · fileattr_set_prepare()" tag="Linux v7.3" fontSize="0.38rem" collapse="15-65" maxHeight="180px">
   <TCallout :line="11" :col="9" :rows="2" :span="69" :n="5" />
 </CodeSnippet>
 
@@ -2692,10 +2643,10 @@ fileattr_set файловой системы. Для i и a действует �
 </div>
 <div>
 
-<CodeSnippet src="snippets/namei-may-delete-attrs.c" title="fs/namei.c · may_delete_dentry(), фрагмент" tag="Linux v7.3" fontSize="0.43rem">
+<CodeSnippet src="snippets/namei-may-delete-attrs.c" title="fs/namei.c · may_delete_dentry(), фрагмент" tag="Linux v7.3" fontSize="0.4rem">
   <TCallout :line="1" :col="9" :span="59" :n="4" />
   <TCallout :line="4" :col="9" :span="19" :n="5" />
-  <TCallout :line="7" :col="9" :span="59" :rows="4" :n="6" />
+  <TCallout :line="7" :col="9" :span="58" :rows="4" :n="6" />
 </CodeSnippet>
 
 <div class="text-xs space-y-1.5 mb-2">
@@ -2850,7 +2801,7 @@ system – вообще не доступно напрямую, только ч�
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/12-xattr.txt" section="1" title="bob@srv · setfattr и getfattr" fontSize="0.47rem">
+<TerminalCapture src="captures/11-xattr.txt" section="1" title="bob@srv · setfattr и getfattr" fontSize="0.47rem">
   <TCallout :line="4" :col="1" :span="42" :n="1" />
   <TCallout :line="7" :col="1" :rows="2" :span="40" :n="2" />
   <TCallout :line="14" :col="1" :rows="3" :span="24" :n="3" />
@@ -2877,7 +2828,7 @@ system – вообще не доступно напрямую, только ч�
 </div>
 
 <SrcRef>
-См. <code>demos/12-xattr.sh</code>.
+См. <code>demos/11-xattr.sh</code>.
 </SrcRef>
 
 <Refs ids="man-setfattr man-xattr" />
@@ -2910,7 +2861,7 @@ system – вообще не доступно напрямую, только ч�
 </div>
 <div>
 
-<TerminalCapture src="captures/12-xattr.txt" section="2" title="bob@srv · setcap и security.capability" fontSize="0.55rem" padBottom="0.4em">
+<TerminalCapture src="captures/11-xattr.txt" section="2" title="bob@srv · setcap и security.capability" fontSize="0.55rem" padBottom="0.4em">
   <TCallout :line="2" :col="3" :span="44" :n="1" />
   <TCallout :line="7" :col="1" :span="50" :n="2" />
 </TerminalCapture>
@@ -2926,7 +2877,7 @@ system – вообще не доступно напрямую, только ч�
 </div>
 
 <SrcRef>
-См. <code>demos/12-xattr.sh</code>.
+См. <code>demos/11-xattr.sh</code>.
 </SrcRef>
 
 <Refs ids="man-capabilities selinux-ima man-xattr" />
@@ -2958,7 +2909,7 @@ layout: section
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/xattr-shmem-inode.h" title="include/linux/shmem_fs.h · inode tmpfs" tag="Linux v7.3" fontSize="0.36rem" collapse="2-15,17-22">
+<CodeSnippet src="snippets/xattr-shmem-inode.h" title="include/linux/shmem_fs.h · inode tmpfs" tag="Linux v7.3" fontSize="0.34rem" collapse="2-15,17-22">
   <TCallout :line="16" :col="9" :span="60" :n="1" />
 </CodeSnippet>
 
@@ -2966,7 +2917,7 @@ layout: section
 <div>
 
 <CodeSnippet src="snippets/xattr-representation.h" title="include/linux/xattr.h · simple_xattr" tag="Linux v7.3" fontSize="0.34rem">
-  <TCallout :line="1" :col="9" :rows="2" :span="23" :n="2" />
+  <TCallout :line="1" :col="9" :rows="2" :span="22" :n="2" />
   <TCallout :line="10" :col="9" :rows="3" :span="32" :n="3" />
 </CodeSnippet>
 
@@ -2987,11 +2938,11 @@ layout: section
 </div>
 <div>
 
-<CodeSnippet src="snippets/fs-super-block-xattr.h" title="include/linux/fs/super_types.h · super_block" tag="Linux v7.3" fontSize="0.38rem">
-  <TCallout :line="3" :col="9" :span="44" :n="5" />
+<CodeSnippet src="snippets/fs-super-block-xattr.h" title="include/linux/fs/super_types.h · super_block" tag="Linux v7.3" fontSize="0.34rem">
+  <TCallout :line="3" :col="9" :span="56" :n="5" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/xattr-handler.h" title="include/linux/xattr.h · xattr_handler" tag="Linux v7.3" fontSize="0.36rem">
+<CodeSnippet src="snippets/xattr-handler.h" title="include/linux/xattr.h · xattr_handler" tag="Linux v7.3" fontSize="0.34rem">
   <TCallout :line="2" :col="9" :rows="11" :span="69" :n="6" />
   <TCallout :line="17" :col="9" :span="40" :n="7" />
 </CodeSnippet>
@@ -3009,7 +2960,7 @@ layout: section
 <div>
 
 <CodeSnippet src="snippets/xattr-simple-get.c" title="fs/xattr.c · simple_xattr_get()" tag="Linux v7.3" fontSize="0.34rem">
-  <TCallout :line="5" :col="9" :rows="3" :span="63" :n="4" />
+  <TCallout :line="5" :col="9" :rows="3" :span="57" :n="4" />
 </CodeSnippet>
 
 </div>
@@ -3283,7 +3234,7 @@ ACL_USER/ACL_GROUP добавляют выразительность, котор
 
 # Текстовый формат: тег:\[квалификатор\]:права
 
-<div class="text-sm">
+<div class="text-xs">
 
 Текстовое представление записей используют <Man p="getfacl(1)" />, <Man p="setfacl(1)" />
 и некоторые библиотечные функции. В обеих формах
@@ -3293,7 +3244,7 @@ ACL_USER/ACL_GROUP добавляют выразительность, котор
 <div class="grid grid-cols-[1fr_1.15fr] gap-4 mt-3 items-start">
 <div class="text-xs">
 
-<CodeSnippet code="tag-type:[tag-qualifier]:permissions" lang="text" title="Структура записи" :numbers="false" fontSize="0.55rem" />
+<CodeSnippet code="tag-type:[tag-qualifier]:permissions" lang="text" title="Структура записи" :numbers="false" fontSize="0.43rem" />
 
 <div class="mt-3 space-y-2">
 <div><code>tag-type</code> – <code>user</code>/<code>u</code>, <code>group</code>/<code>g</code>, <code>mask</code>/<code>m</code> или <code>other</code>/<code>o</code>;</div>
@@ -3317,7 +3268,7 @@ group::r-x
 group:qa:r--
 group:dev:rwx
 mask::r-x
-other::r--" lang="text" title="Длинная форма · getfacl" :numbers="false" fontSize="0.5rem" />
+other::r--" lang="text" title="Длинная форма · getfacl" :numbers="false" fontSize="0.43rem" />
 
 <CodeSnippet code="u::rwx,u:alice:r-x,u:bob:--x,g::r-x,g:qa:r--,g:dev:rwx,m::r-x,o::r--" lang="text" title="Краткая форма · setfacl -m" :numbers="false" fontSize="0.43rem" class="mt-3" />
 
@@ -3342,7 +3293,7 @@ other::r--" lang="text" title="Длинная форма · getfacl" :numbers="f
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/13-acl-basics.txt" section="1" title="bob@srv · минимальный ACL" fontSize="0.5rem">
+<TerminalCapture src="captures/12-acl-basics.txt" section="1" title="bob@srv · минимальный ACL" fontSize="0.5rem">
   <TCallout :line="8" :col="1" :rows="3" :span="10" :n="1" />
   <TCallout :line="13" :col="1" :span="43" :n="2" />
 </TerminalCapture>
@@ -3350,7 +3301,7 @@ other::r--" lang="text" title="Длинная форма · getfacl" :numbers="f
 </div>
 <div>
 
-<TerminalCapture src="captures/13-acl-basics.txt" section="2" title="bob@srv · setfacl добавляет записи" fontSize="0.5rem" padBottom="0.4em">
+<TerminalCapture src="captures/12-acl-basics.txt" section="2" title="bob@srv · setfacl добавляет записи" fontSize="0.5rem" padBottom="0.4em">
   <TCallout :line="11" :col="1" :span="14" :n="3" />
   <TCallout :line="13" :col="1" :span="9" :n="4" />
   <TCallout :line="17" :col="11" :span="1" :n="5" />
@@ -3370,7 +3321,7 @@ other::r--" lang="text" title="Длинная форма · getfacl" :numbers="f
 </div>
 
 <SrcRef>
-См. <code>demos/13-acl-basics.sh</code>.
+См. <code>demos/12-acl-basics.sh</code>.
 </SrcRef>
 
 <Refs ids="man-setfacl man-acl" />
@@ -3401,7 +3352,7 @@ layout: section
 
 # Алгоритм проверки: от владельца к остальным
 
-<div class="text-sm">
+<div class="text-xs">
 
 Порядок проверки приведён по <a href="https://man7.org/tlpi/">Керриску, раздел 17.2</a>
 и <Man p="acl(5)" />.
@@ -3461,12 +3412,12 @@ layout: section
 
 ---
 
-# Демо 13: root не исполнит файл без единого x
+# Демо 13A: root не исполнит файл без единого x
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/14-acl-algorithm.txt" section="1" title="bob@srv · исполнение и привилегии" fontSize="0.5rem">
+<TerminalCapture src="captures/13-acl-algorithm.txt" section="1" title="bob@srv · исполнение и привилегии" fontSize="0.5rem">
   <TCallout :line="8" :col="1" :span="74" :n="1" />
   <TCallout :line="14" :col="1" :span="15" :n="2" />
   <TCallout :line="19" :col="1" :span="28" :n="3" />
@@ -3486,7 +3437,7 @@ layout: section
 </div>
 
 <SrcRef>
-См. <code>demos/14-acl-algorithm.sh</code>.
+См. <code>demos/13-acl-algorithm.sh</code>.
 </SrcRef>
 
 <Refs ids="man-acl kerrisk-tlpi" />
@@ -3503,12 +3454,12 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 
 ---
 
-# Демо 13: правило владельца – маска не применяется
+# Демо 13B: правило владельца – маска не применяется
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/14-acl-algorithm.txt" section="2" title="bob@srv · ACL_USER_OBJ" fontSize="0.45rem">
+<TerminalCapture src="captures/13-acl-algorithm.txt" section="2" title="bob@srv · ACL_USER_OBJ" fontSize="0.45rem">
   <TCallout :line="5" :col="1" :span="11" :n="1" />
   <TCallout :line="14" :col="1" :span="29" :n="2" />
   <TCallout :line="16" :col="1" :rows="3" :span="17" :n="3" />
@@ -3532,7 +3483,7 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 </div>
 
 <SrcRef>
-См. <code>demos/14-acl-algorithm.sh</code>.
+См. <code>demos/13-acl-algorithm.sh</code>.
 </SrcRef>
 
 <Refs ids="man-acl kerrisk-tlpi" />
@@ -3548,12 +3499,12 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 
 ---
 
-# Демо 13: именованный пользователь – маска применяется
+# Демо 13C: именованный пользователь – маска применяется
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/14-acl-algorithm.txt" section="3" title="bob@srv · ACL_USER" fontSize="0.45rem">
+<TerminalCapture src="captures/13-acl-algorithm.txt" section="3" title="bob@srv · ACL_USER" fontSize="0.45rem">
   <TCallout :line="8" :col="1" :span="14" :n="1" />
   <TCallout :line="15" :col="1" :span="29" :n="2" />
   <TCallout :line="17" :col="1" :span="5" :n="3" />
@@ -3582,7 +3533,7 @@ ACL_USER_OBJ. Первое подходящее по субъекту прави
 </div>
 
 <SrcRef>
-См. <code>demos/14-acl-algorithm.sh</code>.
+См. <code>demos/13-acl-algorithm.sh</code>.
 </SrcRef>
 
 <Refs ids="man-acl kerrisk-tlpi" />
@@ -3596,12 +3547,12 @@ user:alice:r--. Три исхода: владелец – отказ (его п�
 
 ---
 
-# Демо 13: группа файла и именованная группа
+# Демо 13D: группа файла и именованная группа
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/14-acl-algorithm.txt" section="4" title="bob@srv · ACL_GROUP_OBJ" fontSize="0.45rem">
+<TerminalCapture src="captures/13-acl-algorithm.txt" section="4" title="bob@srv · ACL_GROUP_OBJ" fontSize="0.45rem">
   <TCallout :line="7" :col="3" :span="10" :n="1" />
   <TCallout :line="17" :col="1" :rows="2" :span="11" :n="2" />
   <TCallout :line="20" :col="1" :rows="4" :span="27" :n="3" />
@@ -3610,7 +3561,7 @@ user:alice:r--. Три исхода: владелец – отказ (его п�
 </div>
 <div>
 
-<TerminalCapture src="captures/14-acl-algorithm.txt" section="5" title="bob@srv · ACL_GROUP" fontSize="0.45rem" padBottom="0.4em">
+<TerminalCapture src="captures/13-acl-algorithm.txt" section="5" title="bob@srv · ACL_GROUP" fontSize="0.45rem" padBottom="0.4em">
   <TCallout :line="11" :col="1" :span="13" :n="4" />
   <TCallout :line="18" :col="1" :rows="2" :span="11" :n="5" />
   <TCallout :line="21" :col="1" :rows="4" :span="37" :n="6" />
@@ -3629,7 +3580,7 @@ user:alice:r--. Три исхода: владелец – отказ (его п�
 </div>
 
 <SrcRef>
-См. <code>demos/14-acl-algorithm.sh</code>.
+См. <code>demos/13-acl-algorithm.sh</code>.
 </SrcRef>
 
 <Refs ids="man-acl kerrisk-tlpi" />
@@ -3647,12 +3598,12 @@ group:bob:rwx открывает его участникам группы bob; �
 
 ---
 
-# Демо 13: права доступа могут предоставляться разными правилами ACL-списка
+# Демо 13E: права доступа могут предоставляться разными правилами ACL-списка
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/14-acl-algorithm.txt" section="6" title="bob@srv · johnny: r, w, x из трёх записей" fontSize="0.43rem" lines="1-25">
+<TerminalCapture src="captures/13-acl-algorithm.txt" section="6" title="bob@srv · johnny: r, w, x из трёх записей" fontSize="0.4rem" lines="1-25">
   <TCallout :line="3" :col="55" :rows="1" :span="34" :n="1" />
   <TCallout :line="15" :col="1" :rows="3" :span="15" :n="2" />
   <TCallout :line="23" :col="11" :span="9" :n="3" />
@@ -3662,7 +3613,7 @@ group:bob:rwx открывает его участникам группы bob; �
 </div>
 <div>
 
-<TerminalCapture src="captures/14-acl-algorithm.txt" section="7" title="bob@srv · O_RDWR требует rw в одной записи" fontSize="0.4rem" lines="4-18,22,27-35">
+<TerminalCapture src="captures/13-acl-algorithm.txt" section="7" title="bob@srv · O_RDWR требует rw в одной записи" fontSize="0.4rem" lines="4-18,22,27-35">
   <TCallout :line="1" :col="1" :rows="2" :span="44" :n="5" />
   <TCallout :line="4" :col="1" :span="25" :n="6" />
   <TCallout :line="10" :col="1" :span="23" :n="6" />
@@ -3683,7 +3634,7 @@ group:bob:rwx открывает его участникам группы bob; �
 </div>
 
 <SrcRef>
-См. <code>demos/14-acl-algorithm.sh</code> · <code>src/file_reader.c</code>.
+См. <code>demos/13-acl-algorithm.sh</code> · <code>src/file_reader.c</code>.
 </SrcRef>
 
 <Refs ids="man-acl kerrisk-tlpi" />
@@ -3778,7 +3729,7 @@ layout: section
 
 # Без `ACL_MASK` команда `chmod 0700` разрушает список
 
-<div class="text-sm">
+<div class="text-xs">
 
 Программа, не работающая с ACL, понимает `chmod("file", 0700)` как требование
 «закрыть файл всем, кроме владельца». Для расширенного списка изменения трёх
@@ -3835,7 +3786,7 @@ other::--x" lang="text" title="Именованные записи утраче�
 
 # `ACL_MASK` сохраняет именованные записи при `chmod`
 
-<div class="text-sm">
+<div class="text-xs">
 
 При наличии маски второй триплет <code>chmod()</code> изменяет
 <code>ACL_MASK</code>, а не сами записи класса группы. Их эффективные права
@@ -3894,7 +3845,7 @@ other::--x" lang="text" title="Исходный ACL восстановлен" :n
 
 # Обратная совместимость не означает эквивалентность моделей
 
-<div class="text-sm">
+<div class="text-xs">
 
 Маска отражает изменения <code>chmod()</code> в ACL, но <b>обратное неверно</b>:
 значение второго триплета в классическом представлении может не совпадать с
@@ -3907,14 +3858,14 @@ other::--x" lang="text" title="Исходный ACL восстановлен" :n
 <CodeSnippet code="user::rw-
 group::---
 mask::---
-other::r--" lang="text" title="file · до chmod" :numbers="false" fontSize="0.48rem" />
+other::r--" lang="text" title="file · до chmod" :numbers="false" fontSize="0.4rem" />
 </div>
 <div>
 <div class="text-xs font-bold mb-1">После <code>chmod g+rw file</code></div>
 <CodeSnippet code="user::rw-
 group::---
 mask::rw-
-other::r--" lang="text" title="Изменилась только маска" :numbers="false" fontSize="0.48rem" />
+other::r--" lang="text" title="Изменилась только маска" :numbers="false" fontSize="0.4rem" />
 </div>
 <div>
 <div class="text-xs font-bold mb-1">Классическое представление</div>
@@ -4007,16 +3958,16 @@ setfacl пересчитывает маску как ИЛИ прав класс�
 
 <div class="grid grid-cols-[0.92fr_1.08fr_0.92fr] gap-x-3 gap-y-2 mt-2">
 
-<TerminalCapture src="captures/15-acl-mask.txt" section="1" title="bob@srv · минимальный ACL" fontSize="0.4rem">
+<TerminalCapture src="captures/14-acl-mask.txt" section="1" title="bob@srv · минимальный ACL" fontSize="0.4rem">
   <TCallout :line="15" :col="1" :span="10" :n="1" />
 </TerminalCapture>
 
-<TerminalCapture src="captures/15-acl-mask.txt" section="2" title="bob@srv · расширенный ACL" fontSize="0.4rem">
+<TerminalCapture src="captures/14-acl-mask.txt" section="2" title="bob@srv · расширенный ACL" fontSize="0.4rem">
   <TCallout :line="12" :col="1" :span="17" :n="2" />
   <TCallout :line="17" :col="1" :rows="3" :span="30" :n="3" />
 </TerminalCapture>
 
-<TerminalCapture src="captures/15-acl-mask.txt" section="3" title="bob@srv · явная смена маски" fontSize="0.4rem" padBottom="0.4em">
+<TerminalCapture src="captures/14-acl-mask.txt" section="3" title="bob@srv · явная смена маски" fontSize="0.4rem" padBottom="0.4em">
   <TCallout :line="13" :col="1" :span="28" :n="4" />
   <TCallout :line="15" :col="5" :span="3" :n="4" />
 </TerminalCapture>
@@ -4039,7 +3990,7 @@ setfacl пересчитывает маску как ИЛИ прав класс�
 </div>
 
 <SrcRef>
-См. <code>demos/15-acl-mask.sh</code>.
+См. <code>demos/14-acl-mask.sh</code>.
 </SrcRef>
 
 <Refs ids="man-setfacl man-acl" />
@@ -4097,7 +4048,7 @@ layout: section
 </div>
 <div class="mt-6">
 
-<TerminalCapture src="captures/16-acl-default.txt" section="1" title="bob@srv · setfacl -d" fontSize="0.42rem" padBottom="0.4em">
+<TerminalCapture src="captures/15-acl-default.txt" section="1" title="bob@srv · setfacl -d" fontSize="0.42rem" padBottom="0.4em">
   <TCallout :line="2" :col="11" :span="2" :n="1" />
   <TCallout :line="8" :col="1" :rows="3" :span="18" :n="2" />
 </TerminalCapture>
@@ -4119,7 +4070,7 @@ Default-список можно читать как <b>расширение <cod
 </div>
 
 <SrcRef>
-См. <code>demos/16-acl-default.sh</code>.
+См. <code>demos/15-acl-default.sh</code>.
 </SrcRef>
 
 <Refs ids="kerrisk-tlpi man-acl man-setfacl" />
@@ -4136,12 +4087,12 @@ Default ACL – третий механизм умолчаний после umas
 
 ---
 
-# Демо 15: наследование вместо umask
+# Демо 15A: наследование вместо umask
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/16-acl-default.txt" section="2" title="bob@srv · файл: default ACL вместо umask" fontSize="0.45rem">
+<TerminalCapture src="captures/15-acl-default.txt" section="2" title="bob@srv · файл: default ACL вместо umask" fontSize="0.45rem">
   <TCallout :line="3" :col="1" :span="4" :n="1" />
   <TCallout :line="6" :col="1" :span="10" :n="2" />
   <TCallout :line="17" :col="1" :span="10" :n="3" />
@@ -4151,7 +4102,7 @@ Default ACL – третий механизм умолчаний после umas
 </div>
 <div>
 
-<TerminalCapture src="captures/16-acl-default.txt" section="3" title="bob@srv · подкаталог" fontSize="0.45rem" padBottom="0.4em">
+<TerminalCapture src="captures/15-acl-default.txt" section="3" title="bob@srv · подкаталог" fontSize="0.45rem" padBottom="0.4em">
   <TCallout :line="3" :col="1" :span="11" :n="5" />
   <TCallout :line="9" :col="1" :rows="3" :span="18" :n="6" />
 </TerminalCapture>
@@ -4169,7 +4120,7 @@ Default ACL – третий механизм умолчаний после umas
 </div>
 
 <SrcRef>
-См. <code>demos/16-acl-default.sh</code>.
+См. <code>demos/15-acl-default.sh</code>.
 </SrcRef>
 
 <Refs ids="man-setfacl kerrisk-tlpi" />
@@ -4185,12 +4136,12 @@ default-списком файл получает rw--w---- – пересече�
 
 ---
 
-# Демо 15: расширенный default-список; независимость копий
+# Демо 15B: расширенный default-список; независимость копий
 
 <div class="grid grid-cols-2 gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/16-acl-default.txt" section="4" title="bob@srv · default-список с маской" fontSize="0.42rem">
+<TerminalCapture src="captures/15-acl-default.txt" section="4" title="bob@srv · default-список с маской" fontSize="0.42rem">
   <TCallout :line="2" :col="17" :span="11" :n="1" />
   <TCallout :line="8" :col="1" :span="9" :n="2" />
   <TCallout :line="18" :col="1" :rows="2" :span="38" :n="3" />
@@ -4206,8 +4157,8 @@ default-списка на существующие объекты не расп�
 </div>
 <div>
 
-<TerminalCapture src="captures/16-acl-default.txt" section="5" title="bob@srv · списки живут независимо" fontSize="0.42rem" padBottom="0.4em">
-  <TCallout :line="1" :col="1" :span="33" :n="4" />
+<TerminalCapture src="captures/15-acl-default.txt" section="5" title="bob@srv · списки живут независимо" fontSize="0.42rem" padBottom="0.4em">
+  <TCallout :line="1" :col="1" :span="38" :n="4" />
   <TCallout :line="10" :col="1" :rows="5" :span="54" :n="5" />
 </TerminalCapture>
 
@@ -4225,7 +4176,7 @@ default-списка на существующие объекты не расп�
 </div>
 
 <SrcRef>
-См. <code>demos/16-acl-default.sh</code>.
+См. <code>demos/15-acl-default.sh</code>.
 </SrcRef>
 
 <Refs ids="man-setfacl man-acl" />
@@ -4309,7 +4260,7 @@ a_count задаёт его логический размер, а макрос F
 
 # check_acl() → get_inode_acl()
 
-<div class="text-xs mt-1">
+<div class="text-[0.65rem] mt-1">
 <code>check_acl()</code> получает ACL и передаёт его в <code>posix_acl_permission()</code>;
 <code>get_inode_acl()</code> возвращает список из кеша либо запрашивает его у файловой системы и обновляет кеш.
 </div>
@@ -4317,13 +4268,13 @@ a_count задаёт его логический размер, а макрос F
 <div class="grid grid-cols-[1fr_1fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-check-acl.c" title="fs/namei.c · check_acl()" tag="Linux v7.3" fontSize="0.4rem">
+<CodeSnippet src="snippets/namei-check-acl.c" title="fs/namei.c · check_acl()" tag="Linux v7.3" fontSize="0.36rem">
   <TCallout :line="7" :col="9" :span="61" :rows="8" :n="1" />
   <TCallout :line="17" :col="9" :span="66" :rows="8" :n="2" />
   <TCallout :line="27" :col="9" :span="15" :n="3" />
 </CodeSnippet>
 
-<div class="text-xs opacity-70 mt-1">
+<div class="text-[0.65rem] opacity-70 mt-1">
 Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L374">fs/namei.c#L374–401</a> ·
 <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L121">fs/posix_acl.c#L121–193</a>.
 </div>
@@ -4366,14 +4317,14 @@ Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L374
 
 # posix_acl_permission(): шесть шагов алгоритма
 
-<div class="text-xs mt-1">
+<div class="text-[0.68rem] mt-1">
 Нумерация повторяет алгоритм раздела 6.2. Функция возвращает <code>0</code> при разрешении и <code>−EACCES</code> при отказе; выноски в пояснениях прокручивают листинг к соответствующей проверке.
 </div>
 
 <div class="grid grid-cols-[0.95fr_1.05fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/posix-acl-permission.c" title="fs/posix_acl.c · posix_acl_permission()" tag="Linux v7.3" fontSize="0.38rem" calloutId="acl-steps" height="335px" maxHeight="335px">
+<CodeSnippet src="snippets/posix-acl-permission.c" title="fs/posix_acl.c · posix_acl_permission()" tag="Linux v7.3" fontSize="0.38rem" calloutId="acl-steps" height="320px" maxHeight="320px">
   <TCallout :line="15" :col="25" :span="18" :n="2" />
   <TCallout :line="21" :col="25" :span="14" :n="3" />
   <TCallout :line="27" :col="25" :span="19" :n="4" />
@@ -4394,7 +4345,7 @@ Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L374
 </div>
 </div>
 
-<div class="text-xs opacity-70 mt-1">
+<div class="text-[0.68rem] opacity-70 mt-1">
 Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L380">fs/posix_acl.c#L380–449</a>.
 </div>
 
@@ -4416,26 +4367,26 @@ found запоминает совпадение по субъекту; если 
 
 # ACL: методы set_acl и наследование
 
-<div class="text-xs mt-1">
+<div class="text-[0.65rem] mt-1">
 <b>Назначение:</b> <code>set_posix_acl()</code> – общие проверки и запись через метод FS; <code>posix_acl_create()</code> – независимый ACL нового объекта из default-списка с учётом <code>mode</code> и <code>umask</code>.
 </div>
 
 <div class="grid grid-cols-[0.9fr_1.1fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/posix-acl-set.c" title="fs/posix_acl.c · set_posix_acl()" tag="Linux v7.3" fontSize="0.4rem">
+<CodeSnippet src="snippets/posix-acl-set.c" title="fs/posix_acl.c · set_posix_acl()" tag="Linux v7.3" fontSize="0.38rem">
   <TCallout :line="14" :col="9" :span="42" :n="1" />
   <TCallout :line="17" :col="9" :span="63" :rows="5" :n="2" />
   <TCallout :line="22" :col="9" :span="54" :n="3" />
 </CodeSnippet>
 
-<div class="text-xs mt-2 space-y-1.5">
+<div class="text-[0.65rem] mt-2 space-y-1.5">
 <div><span class="co-ball">1</span> изменять ACL может владелец inode или процесс с <code>CAP_FOWNER</code></div>
 <div><span class="co-ball">2</span> <code>posix_acl_valid()</code> проверяет порядок записей, обязательные элементы и отображения UID/GID</div>
 <div><span class="co-ball">3</span> запись выполняет <code>inode_operations.set_acl</code> конкретной FS</div>
 </div>
 
-<div class="text-xs opacity-70">
+<div class="text-[0.65rem] opacity-70">
 Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L640">fs/posix_acl.c#L640–688</a> ·
 <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#L939">#L939–961</a>.
 </div>
@@ -4451,7 +4402,7 @@ Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/fs/posix_acl.c#
   <TCallout :line="38" :col="9" :span="29" :rows="3" :n="8" />
 </CodeSnippet>
 
-<div class="text-xs mt-1 space-y-1">
+<div class="text-[0.65rem] mt-1 space-y-1">
 <div><span class="co-ball">4</span> читается <code>ACL_TYPE_DEFAULT</code> родительского каталога</div>
 <div><span class="co-ball">5</span> без default-списка применяется <code>current_umask()</code></div>
 <div><span class="co-ball">6</span> default-список <b>клонируется</b>, а не связывается с родителем</div>
@@ -4513,7 +4464,7 @@ layout: section
 </div>
 
 <div class="grid grid-cols-2 gap-4 mt-3">
-<div class="p-3 text-[0.7rem] border-l-4 border-red-500 bg-red-500/10">
+<div class="p-3 text-xs border-l-4 border-red-500 bg-red-500/10">
 <b>Классическая модель</b>
 <ul class="mt-1">
 <li>одно бинарное состояние: полномочия есть или нет;</li>
@@ -4522,7 +4473,7 @@ layout: section
 и не уменьшает набор доступных полномочий.</li>
 </ul>
 </div>
-<div class="p-3 text-[0.7rem] border-l-4 border-teal-500 bg-teal-500/10">
+<div class="p-3 text-xs border-l-4 border-teal-500 bg-teal-500/10">
 <b>Модель Linux capabilities</b>
 <ul class="mt-1">
 <li>полномочия суперпользователя разделены на независимые единицы –
@@ -4534,7 +4485,7 @@ layout: section
 </div>
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-[0.7rem]">
+<div class="mt-3 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 <b>Терминология и источники.</b> В русскоязычной литературе встречаются «привилегии»,
 «возможности» или «мандат»; в разделе фиксируются исходные термины <b>capability</b> и
 <b>capabilities</b>. Реципиент полномочия – <b>поток</b> (<b>thread</b>);
@@ -4609,7 +4560,7 @@ CAP_DAC_READ_SEARCH не даёт обхода записи; более широ
 
 # Часто используемые capabilities
 
-<div class="t-table text-[0.68rem] mt-2">
+<div class="t-table text-[0.7rem] mt-2">
 
 | Группа | Capability | Типичная операция |
 |---|---|---|
@@ -4627,7 +4578,7 @@ CAP_DAC_READ_SEARCH не даёт обхода записи; более широ
 
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-[0.7rem]">
 Полный список capabilities можно найти в <Man p="capabilities(7)" /> и исходниках ядра.
 <code>CAP_SYS_ADMIN</code> иногда называется «новый root» из-за широты предоставляемых
 полномочий; назначение этой capability требует особой осторожности.
@@ -4647,18 +4598,18 @@ read-only FS и другие независимые ограничения. CAP_
 
 ---
 
-# Демо 17: CAP_NET_BIND_SERVICE позволяет bind к порту 81 без EUID 0
+# Демо 16A: CAP_NET_BIND_SERVICE позволяет bind к порту 81 без EUID 0
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/18-capabilities-file.txt" section="1" lines="3-11" title="Без capability · EACCES" fontSize="0.5rem">
+<TerminalCapture src="captures/16-capabilities-file.txt" section="1" lines="3-11" title="Без capability · EACCES" fontSize="0.5rem">
   <TCallout :line="2" :col="1" :span="35" :n="1" />
   <TCallout :line="5" :col="1" :span="24" :n="2" />
   <TCallout :line="9" :col="1" :span="36" :n="3" />
 </TerminalCapture>
 
-<TerminalCapture src="captures/18-capabilities-file.txt" section="3" lines="1-4,12-20" title="cap_net_bind_service=ep · тот же пользователь" fontSize="0.5rem">
+<TerminalCapture src="captures/16-capabilities-file.txt" section="3" lines="1-4,12-20" title="cap_net_bind_service=ep · тот же пользователь" fontSize="0.5rem">
   <TCallout :line="1" :col="1" :span="62" :n="4" />
   <TCallout :line="6" :col="1" :span="35" :n="1" />
   <TCallout :line="9" :col="1" :span="24" :n="5" />
@@ -4673,7 +4624,7 @@ read-only FS и другие независимые ограничения. CAP_
   <TCallout :line="11" :col="9" :span="59" :n="8" />
 </CodeSnippet>
 
-<div class="text-[0.72rem] leading-snug">
+<div class="text-xs leading-snug">
 <div class="grid grid-cols-2 gap-x-3 items-start">
 <div class="space-y-1">
 <div><span class="co-ball">1</span> real, effective и FS UID равны 1001</div>
@@ -4693,13 +4644,13 @@ read-only FS и другие независимые ограничения. CAP_
 </div>
 </div>
 
-<div class="p-2 border-l-4 border-teal-500 bg-teal-500/10 text-[0.72rem]">
+<div class="p-2 border-l-4 border-teal-500 bg-teal-500/10 text-xs">
 UID и права доступа не изменились – изменился только запуск исполняемого
 файла. <code>=ep</code> – предмет раздела 7.2.
 </div>
 
 <SrcRef>
-См. <code>demos/18-capabilities-file.sh</code> · <code>src/bind_low_port.c</code>.
+См. <code>demos/16-capabilities-file.sh</code> · <code>src/bind_low_port.c</code>.
 </SrcRef>
 <Refs ids="man-capabilities man-proc-status" />
 
@@ -4714,32 +4665,32 @@ CAP_NET_BIND_SERVICE. Фрагмент исходного текста пока�
 не раскрывать синтаксис =ep и битовые маски: это предмет раздела 7.2. Вопрос
 аудитории: что изменилось у запущенной программы, если её UID и права доступа
 те же? Ожидаемый ответ – появилось именованное полномочие на один класс операций.
-Та же демонстрация разбирается глубже на слайде «Демо 17: проверка bind()
+Та же демонстрация разбирается глубже на слайде «Демо 16B: проверка bind()
 использует effective, а не permitted».
 -->
 
 ---
 
-# Демо 23: CAP_DAC_READ_SEARCH позволяет чтение без FSUID 0
+# Демо 17: CAP_DAC_READ_SEARCH позволяет чтение без FSUID 0
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 
 <div>
 
-<TerminalCapture src="captures/24-capabilities-read.txt" section="1" title="Без capability · EACCES" fontSize="0.4rem">
+<TerminalCapture src="captures/17-capabilities-read.txt" section="1" title="Без capability · EACCES" fontSize="0.4rem">
   <TCallout :line="2" :col="1" :span="55" :n="1" />
-  <TCallout :line="5" :col="1" :span="35" :n="2" />
+  <TCallout :line="5" :col="1" :span="30" :n="2" />
   <TCallout :line="9" :col="1" :span="24" :n="3" />
   <TCallout :line="13" :col="1" :span="35" :n="4" />
 </TerminalCapture>
 
-<TerminalCapture src="captures/24-capabilities-read.txt" section="2" lines="1,3-4,6-14" title="cap_dac_read_search=ep · /etc/shadow читается" fontSize="0.4rem">
+<TerminalCapture src="captures/17-capabilities-read.txt" section="2" lines="1,3-4,6-14" title="cap_dac_read_search=ep · /etc/shadow читается" fontSize="0.4rem">
   <TCallout :line="1" :col="1" :span="62" :n="5" />
   <TCallout :line="8" :col="1" :span="24" :n="6" />
   <TCallout :line="12" :col="1" :span="25" :n="7" />
 </TerminalCapture>
 
-<TerminalCapture src="captures/24-capabilities-read.txt" section="3" lines="1,5,9" title="Второй защищённый файл" fontSize="0.4rem" class="mt-2">
+<TerminalCapture src="captures/17-capabilities-read.txt" section="3" lines="1,5,9" title="Второй защищённый файл" fontSize="0.4rem" class="mt-2">
   <TCallout :line="3" :col="1" :span="8" :n="8" />
 </TerminalCapture>
 
@@ -4748,7 +4699,7 @@ CAP_NET_BIND_SERVICE. Фрагмент исходного текста пока�
 
 <CodeSnippet src="snippets/read-protected.c" title="read_protected.c · open() и read()" fontSize="0.4rem" />
 
-<div class="text-[0.68rem] leading-snug">
+<div class="text-[0.7rem] leading-snug">
 <div class="grid grid-cols-2 gap-x-3 items-start">
 <div class="space-y-1">
 <div><span class="co-ball">1</span> <code>/etc/shadow</code>: владелец root, группа shadow, режим 0640</div>
@@ -4765,7 +4716,7 @@ CAP_NET_BIND_SERVICE. Фрагмент исходного текста пока�
 </div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-[0.68rem]">
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-[0.7rem]">
 Linux capability – не <a href="https://en.wikipedia.org/wiki/Object-capability_model">object capability</a>:
 это бит полномочия на класс операций, а не неподделываемая ссылка на один
 объект. Имя файла в capability не записано, поэтому
@@ -4777,7 +4728,7 @@ Linux capability – не <a href="https://en.wikipedia.org/wiki/Object-capabili
 </div>
 
 <SrcRef>
-См. <code>demos/24-capabilities-read.sh</code> · <code>src/read_protected.c</code>.
+См. <code>demos/17-capabilities-read.sh</code> · <code>src/read_protected.c</code>.
 </SrcRef>
 <Refs ids="kerrisk-tlpi man-capabilities capabilities-review object-capability" />
 
@@ -4884,7 +4835,7 @@ Kerrisk, 39.3.1 и 39.3.3. Два набора отвечают на два ра
 
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-violet-500 bg-violet-500/10 text-[0.68rem] leading-snug">
+<div class="mt-2 p-2 border-l-4 border-violet-500 bg-violet-500/10 text-xs leading-snug">
 <b>Прежние названия (ныне устарели):</b> <code>F(permitted)</code> –
 <b>forced</b>: биты принудительно входят в новый permitted;
 <code>F(inheritable)</code> – <b>allowed</b>: файл разрешает перенос
@@ -4948,7 +4899,7 @@ chown также очистил capabilities. Поэтому требовани�
 <Man p="cap_text_formats(7)" />.
 </div>
 
-<TerminalCapture src="captures/12-xattr.txt" section="2" title="bob@srv · setcap и security.capability" fontSize="0.5rem" padBottom="0.4em">
+<TerminalCapture src="captures/11-xattr.txt" section="2" title="bob@srv · setcap и security.capability" fontSize="0.5rem" padBottom="0.4em">
   <TCallout :line="2" :col="3" :span="44" :n="1" />
   <TCallout :line="7" :col="1" :span="50" :n="2" />
 </TerminalCapture>
@@ -4989,7 +4940,7 @@ capability.
 </div>
 
 <SrcRef>
-См. <code>demos/12-xattr.sh</code>.
+См. <code>demos/11-xattr.sh</code>.
 </SrcRef>
 
 <Refs ids="kerrisk-tlpi man-capabilities man-cap-text man-capsh man-getpcaps man-xattr" />
@@ -5008,23 +4959,23 @@ capsh и getpcaps входят в пакет libcap2-bin. Текстовый с�
 
 ---
 
-# Демо 16: наборы потока читаются из /proc
+# Демо 18: наборы потока читаются из /proc
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/17-capabilities-process.txt" section="1" title="ossec-bob@srv · обычный пользователь" fontSize="0.55rem">
+<TerminalCapture src="captures/18-capabilities-process.txt" section="1" title="ossec-bob@srv · обычный пользователь" fontSize="0.55rem">
   <TCallout :line="10" :col="1" :rows="2" :span="24" :n="1" />
 </TerminalCapture>
 
 </div>
 <div>
 
-<TerminalCapture src="captures/17-capabilities-process.txt" section="2" title="root@srv · привилегированный процесс" fontSize="0.55rem">
+<TerminalCapture src="captures/18-capabilities-process.txt" section="2" title="root@srv · привилегированный процесс" fontSize="0.55rem">
   <TCallout :line="3" :col="1" :rows="2" :span="24" :n="2" />
 </TerminalCapture>
 
-<TerminalCapture src="captures/17-capabilities-process.txt" section="3" title="capsh · бит 1" fontSize="0.55rem" class="mt-2">
+<TerminalCapture src="captures/18-capabilities-process.txt" section="3" title="capsh · бит 1" fontSize="0.55rem" class="mt-2">
   <TCallout :line="2" :col="1" :span="35" :n="3" />
 </TerminalCapture>
 
@@ -5038,7 +4989,7 @@ capsh и getpcaps входят в пакет libcap2-bin. Текстовый с�
 </div>
 
 <SrcRef>
-См. <code>demos/17-capabilities-process.sh</code>.
+См. <code>demos/18-capabilities-process.sh</code>.
 </SrcRef>
 
 <Refs ids="man-capsh man-proc-status man-capabilities" />
@@ -5057,12 +5008,12 @@ capset(2) и prctl(2); прикладной интерфейс разбирае�
 
 ---
 
-# Демо 17: проверка bind() использует effective, а не permitted
+# Демо 16B: проверка bind() использует effective, а не permitted
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/18-capabilities-file.txt" section="2" lines="8-21" title="cap_net_bind_service=p · permitted без effective" fontSize="0.44rem">
+<TerminalCapture src="captures/16-capabilities-file.txt" section="2" lines="8-21" title="cap_net_bind_service=p · permitted без effective" fontSize="0.44rem">
   <TCallout :line="1" :col="30" :span="2" :n="1" />
   <TCallout :line="9" :col="1" :span="24" :n="2" />
   <TCallout :line="10" :col="1" :span="24" :n="2" />
@@ -5072,7 +5023,7 @@ capset(2) и prctl(2); прикладной интерфейс разбирае�
 </div>
 <div>
 
-<TerminalCapture src="captures/18-capabilities-file.txt" section="3" lines="1-4,12-20" title="cap_net_bind_service=ep · permitted + effective" fontSize="0.44rem">
+<TerminalCapture src="captures/16-capabilities-file.txt" section="3" lines="1-4,12-20" title="cap_net_bind_service=ep · permitted + effective" fontSize="0.44rem">
   <TCallout :line="1" :col="30" :span="3" :n="3" />
   <TCallout :line="8" :col="1" :span="24" :n="4" />
   <TCallout :line="9" :col="1" :span="24" :n="5" />
@@ -5101,7 +5052,7 @@ capset(2) и prctl(2); прикладной интерфейс разбирае�
 </div>
 
 <SrcRef>
-См. <code>demos/18-capabilities-file.sh</code> · <code>src/bind_low_port.c</code>.
+См. <code>demos/16-capabilities-file.sh</code> · <code>src/bind_low_port.c</code>.
 </SrcRef>
 <Refs ids="man-capabilities man-proc-status man-xattr" />
 
@@ -5181,7 +5132,7 @@ ambient. Там же различие fork()/execve(): дочерний проц
 
 # Bounding ограничивает вклад файлового permitted
 
-<div class="grid grid-cols-2 gap-3 mt-2 items-start text-[0.7rem] leading-snug">
+<div class="grid grid-cols-2 gap-3 mt-2 items-start text-xs leading-snug">
 <div class="space-y-2">
 <div>
 <b>Bounding (B)</b> – набор-ограничитель потока, который ограничивает
@@ -5278,7 +5229,7 @@ setid-битом – ambient очищается: полномочия новой
 </div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-[0.7rem]">
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
 Это также означает, что вспомогательные программы и процессы-потомки требуют
 внимания: полномочия ambient намеренно передаются при обычном запуске программ.
 </div>
@@ -5316,12 +5267,12 @@ layout: section
 
 # Преобразование capabilities при execve()
 
-<div class="mt-1 text-[0.7rem]">
+<div class="mt-1 text-[0.65rem]">
 При <Man p="execve(2)" /> ядро вычисляет новые capabilities процесса по
 следующему алгоритму:
 </div>
 
-<div class="w-fit mx-auto mt-1 p-2 border-2 border-sky-600 bg-sky-500/5 font-mono text-[0.66rem] leading-[1.35]">
+<div class="w-fit mx-auto mt-1 p-2 border-2 border-sky-600 bg-sky-500/5 font-mono text-[0.65rem] leading-[1.35]">
 <div>P′(ambient)&nbsp;&nbsp;&nbsp;&nbsp; = (file is privileged) ? ∅ : P(ambient)</div>
 <div>P′(permitted)&nbsp;&nbsp; = (P(inheritable) ∩ F(inheritable)) ∪ (F(permitted) ∩ P(bounding)) ∪ P′(ambient)</div>
 <div>P′(effective)&nbsp;&nbsp; = F(effective) ? P′(permitted) : P′(ambient)</div>
@@ -5329,14 +5280,14 @@ layout: section
 <div>P′(bounding)&nbsp;&nbsp;&nbsp;&nbsp; = P(bounding)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [без изменений]</div>
 </div>
 
-<ul class="grid grid-cols-2 gap-x-6 gap-y-0.5 mt-1 text-[0.6rem] leading-snug">
+<ul class="grid grid-cols-2 gap-x-6 gap-y-0.5 mt-1 text-[0.65rem] leading-snug">
 <li><code>P(…)</code> – наборы потока <b>до</b> <code>execve()</code>;</li>
 <li><code>P′(…)</code> – наборы потока <b>после</b> <code>execve()</code>;</li>
 <li><code>F(…)</code> – файловые наборы; <code>F(effective)</code> – однобитный флаг;</li>
 <li><b>privileged file</b> – файл с capabilities или setid-битом.</li>
 </ul>
 
-<div class="mt-1.5 text-[0.62rem] leading-snug">
+<div class="mt-1.5 text-[0.65rem] leading-snug">
 <b>Новый permitted объединяет три вклада:</b>
 <ol class="mt-0.5 space-y-0.5">
 <li>inheritable потока, пропущенный через файловую маску;</li>
@@ -5345,7 +5296,7 @@ layout: section
 </ol>
 </div>
 
-<div class="grid grid-cols-2 gap-2 mt-2 text-[0.6rem] leading-snug">
+<div class="grid grid-cols-2 gap-2 mt-2 text-[0.65rem] leading-snug">
 <div class="h-full p-2 border-l-4 border-teal-500 bg-teal-500/10">
 <b>fork()</b> копирует все наборы родителя; <b>execve()</b> пересчитывает
 permitted и effective, а inheritable и bounding сохраняет.
@@ -5386,7 +5337,7 @@ ambient. Effective – либо копия permitted, либо только ambi
 
 ---
 
-# Демо 18: bounding ограничивает file permitted, но не inheritable
+# Демо 19: bounding ограничивает file permitted, но не inheritable
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-1 items-start">
 <div class="space-y-2">
@@ -5426,7 +5377,7 @@ ambient. Effective – либо копия permitted, либо только ambi
 <!--
 Файл имеет cap_net_bind_service=eip, поэтому разрешены оба пути формирования
 permitted. Первый запуск: inheritable пуст, bounding не содержит бит, и safety
-check возвращает EPERM ещё на execve – сравнить с отказом bind() из демо 17,
+check возвращает EPERM ещё на execve – сравнить с отказом bind() из демо 16B,
 это разные точки отказа. Во втором случае capsh сначала задаёт inheritable,
 затем удаляет бит из bounding и лишь после этого меняет UID: порядок опций
 существенен. Промежуточный bash сохраняет inheritable, но очищает
@@ -5437,7 +5388,7 @@ permitted/effective. Формула объясняет результат: bound
 
 ---
 
-# Демо 19: привилегированный execve() очищает ambient
+# Демо 20: привилегированный execve() очищает ambient
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-1 items-start">
 <div class="space-y-2">
@@ -5506,7 +5457,7 @@ layout: section
 
 <div class="grid grid-cols-[1.05fr_1fr] gap-4 mt-3 items-start">
 <div>
-<div class="text-xs">
+<div class="text-[0.7rem]">
 Дабы сохранить классическую семантику root, ядро при <code>execve()</code>
 <b>условно считает</b> файловые наборы заполненными: если real или effective UID
 равен 0, то <code>F(permitted)</code> и <code>F(inheritable)</code> – все единицы;
@@ -5514,18 +5465,18 @@ layout: section
 Формулы упрощаются:
 </div>
 
-<div class="w-fit mt-2 p-2 border-2 border-sky-600 bg-sky-500/5 font-mono text-[0.66rem] leading-[1.35]">
+<div class="w-fit mt-2 p-2 border-2 border-sky-600 bg-sky-500/5 font-mono text-[0.7rem] leading-[1.35]">
 <div>P′(permitted) = P(inheritable) ∪ P(bounding)</div>
 <div>P′(effective)&nbsp;&nbsp; = P′(permitted)</div>
 </div>
 
-<div class="mt-2 text-xs">
+<div class="mt-2 text-[0.7rem]">
 Так root и setuid-root программы получают широкий набор, ограниченный только
 bounding и inheritable.
 </div>
 </div>
 
-<div class="t-table text-xs">
+<div class="t-table text-[0.7rem]">
 
 | Ситуация | Правило |
 |---|---|
@@ -5537,7 +5488,7 @@ bounding и inheritable.
 </div>
 </div>
 
-<div class="mt-3 p-3 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="mt-3 p-3 border-l-4 border-amber-500 bg-amber-500/10 text-[0.7rem]">
 <b>UID 0 не тождественен capability.</b> Смена effective UID с 0 на ненулевой
 очищает effective-набор; когда все три UID становятся ненулевыми, очищаются
 permitted, effective и ambient; обратный переход effective UID к 0 копирует
@@ -5563,7 +5514,7 @@ SECBIT_NOROOT и парные _LOCKED) позволяют отключить к�
 
 ---
 
-# Демо 20: файловые capabilities ограничивают setuid-root при real UID ≠ 0
+# Демо 21: файловые capabilities ограничивают setuid-root при real UID ≠ 0
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
@@ -5626,7 +5577,7 @@ SECBIT_NOROOT и парные _LOCKED) позволяют отключить к�
 <code>setresuid()</code>, <code>setfsuid()</code> и аналогичных операциях.
 </div>
 
-<div class="t-table text-[0.68rem] leading-snug mt-2">
+<div class="t-table text-[0.7rem] leading-snug mt-2">
 
 | Изменение идентификаторов | Последствие для наборов capabilities |
 |---|---|
@@ -5638,7 +5589,7 @@ SECBIT_NOROOT и парные _LOCKED) позволяют отключить к�
 
 </div>
 
-<div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-2 text-[0.66rem] leading-snug">
+<div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-2 text-[0.7rem] leading-snug">
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
 <b>Файловые capabilities при смене FSUID</b><br/>
 <code>CAP_CHOWN</code>, <code>CAP_DAC_OVERRIDE</code>,
@@ -5671,12 +5622,12 @@ permitted, но его действие игнорируется при SECBIT_N
 
 ---
 
-# Демо 20A: смена UID очищает и восстанавливает effective
+# Демо 22: смена UID очищает и восстанавливает effective
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/28-capabilities-uid-changes.txt" section="2" title="Один процесс · четыре состояния" fontSize="0.45rem">
+<TerminalCapture src="captures/22-capabilities-uid-changes.txt" section="2" title="Один процесс · четыре состояния" fontSize="0.5rem">
   <TCallout :line="4" :col="1" :rows="2" :span="24" :n="1" />
   <TCallout :line="10" :col="1" :span="24" :n="2" />
   <TCallout :line="15" :col="1" :span="24" :n="3" />
@@ -5697,7 +5648,7 @@ permitted, но его действие игнорируется при SECBIT_N
 </div>
 
 <SrcRef>
-См. <code>demos/28-capabilities-uid-changes.sh</code> ·
+См. <code>demos/22-capabilities-uid-changes.sh</code> ·
 <code>src/uid_capability_changes.c</code>.
 </SrcRef>
 <Refs ids="man-capabilities man-proc-status" />
@@ -5723,18 +5674,18 @@ Linux реализует набор флагов <b>securebits</b> для каж
 Определены следующие флаги:
 </div>
 
-<div class="t-table text-[0.68rem] leading-snug mt-2">
+<div class="t-table text-[0.7rem] leading-snug mt-2">
 
 | Флаг в `struct cred` | Эффект |
 |---|---|
-| `SECBIT_KEEP_CAPS` | Cохраняет permitted при смене всех UID с 0 на ненулевые; `execve()` очищает флаг.<div class="mt-1 text-amber-700"><b>Примечание:</b> установка `SECBIT_KEEP_CAPS` игнорируется, если установлен `SECBIT_NO_SETUID_FIXUP`: действие последнего флага включает действие первого.</div> |
+| `SECBIT_KEEP_CAPS` | Сохраняет permitted при смене всех UID с 0 на ненулевые; `execve()` очищает флаг.<div class="mt-1 text-amber-700"><b>Примечание:</b> установка `SECBIT_KEEP_CAPS` игнорируется, если установлен `SECBIT_NO_SETUID_FIXUP`: действие последнего флага включает действие первого.</div> |
 | `SECBIT_NO_SETUID_FIXUP` | Установка этого флага запрещает ядру изменять наборы capabilities процесса – permitted, effective и ambient, – когда effective UID и файловый UID (FSUID) потока переключаются между нулевым и ненулевым значениями. |
 | `SECBIT_NOROOT` | Если этот бит установлен, ядро не предоставляет capabilities при выполнении setuid-root-программы или при вызове `execve()` процессом, у которого effective или real UID равен 0. |
 | `SECBIT_*_LOCKED` | запрещает последующее изменение соответствующего флага |
 
 </div>
 
-<div class="grid grid-cols-2 gap-3 mt-3 text-xs">
+<div class="grid grid-cols-2 gap-3 mt-3 text-[0.7rem]">
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>Наследование</b><br/>
 <code>fork()</code> копирует флаги, <code>execve()</code> сохраняет их, кроме
@@ -5749,7 +5700,7 @@ Linux реализует набор флагов <b>securebits</b> для каж
 </div>
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-red-500 bg-red-500/10 text-xs">
+<div class="mt-3 p-2 border-l-4 border-red-500 bg-red-500/10 text-[0.7rem]">
 Securebits не добавляют новых полномочий: они изменяют правила совместимости,
 которые иначе связывают UID 0 с capabilities.
 </div>
@@ -5770,14 +5721,14 @@ securebits требуется CAP_SETPCAP, поэтому в демонстра�
 
 # no_new_privs запрещает получение новых полномочий при execve()
 
-<div class="mt-1 text-[0.72rem] leading-snug">
+<div class="mt-1 text-[0.7rem] leading-snug">
 <code>no_new_privs</code> – флаг потока, введённый в <b>Linux 3.5</b>. После его
 установки поток и его потомки не могут получить новые полномочия через
 <code>execve()</code>. Флаг применяют для предотвращения повышения привилегий
 при запуске программ и построении изолированных сред.
 </div>
 
-<div class="grid grid-cols-2 gap-4 mt-2 text-[0.66rem] leading-snug">
+<div class="grid grid-cols-2 gap-4 mt-2 text-[0.7rem] leading-snug">
 <div>
 <b>Основные функции</b>
 <ul class="mt-1 space-y-1">
@@ -5795,7 +5746,7 @@ securebits требуется CAP_SETPCAP, поэтому в демонстра�
 </div>
 </div>
 
-<div class="grid grid-cols-2 gap-3 mt-2 text-[0.66rem] leading-snug">
+<div class="grid grid-cols-2 gap-3 mt-2 text-[0.7rem] leading-snug">
 <div class="p-2 border-l-4 border-amber-500 bg-amber-500/10">
 <b>Одностороннее и наследуемое состояние</b><br/>
 Флаг устанавливают <code>prctl(PR_SET_NO_NEW_PRIVS, 1)</code> или
@@ -5808,7 +5759,7 @@ securebits требуется CAP_SETPCAP, поэтому в демонстра�
 </div>
 </div>
 
-<div class="grid grid-cols-2 gap-3 mt-2 text-[0.66rem] leading-snug">
+<div class="grid grid-cols-2 gap-3 mt-2 text-[0.7rem] leading-snug">
 <div class="p-2 border-l-4 border-teal-500 bg-teal-500/10">
 Флаг относится к <b>потоку</b> и хранится в <code>task_struct</code>, а не в
 <code>struct cred</code>. Текущее значение видно в поле <code>NoNewPrivs</code>
@@ -5836,12 +5787,12 @@ systemd используют флаг как часть более широко�
 
 ---
 
-# Демо 20B: SECURE_NOROOT отделяет UID 0 от capabilities
+# Демо 23: SECURE_NOROOT отделяет UID 0 от capabilities
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/26-capabilities-securebits.txt" section="2" lines="3-12" title="setuid-root · обычные правила" fontSize="0.44rem">
+<TerminalCapture src="captures/23-capabilities-securebits.txt" section="2" lines="3-12" title="setuid-root · обычные правила" fontSize="0.44rem">
   <TCallout :line="3" :col="1" :span="29" :n="1" />
   <TCallout :line="5" :rows="2" :col="1" :span="24" :n="2" />
   <TCallout :line="10" :col="1" :span="26" :n="3" />
@@ -5850,7 +5801,7 @@ systemd используют флаг как часть более широко�
 </div>
 <div>
 
-<TerminalCapture src="captures/26-capabilities-securebits.txt" section="3" title="setpriv --securebits +noroot" fontSize="0.44rem">
+<TerminalCapture src="captures/23-capabilities-securebits.txt" section="3" title="setpriv --securebits +noroot" fontSize="0.44rem">
   <TCallout :line="3" :col="1" :span="29" :n="1" />
   <TCallout :line="5" :rows="2" :col="1" :span="24" :n="4" />
   <TCallout :line="10" :col="1" :span="36" :n="5" />
@@ -5877,7 +5828,7 @@ UID 0 не используется непосредственно в прове
 </div>
 
 <SrcRef>
-См. <code>demos/26-capabilities-securebits.sh</code> · <code>src/bind_low_port.c</code>.
+См. <code>demos/23-capabilities-securebits.sh</code> · <code>src/bind_low_port.c</code>.
 </SrcRef>
 <Refs ids="man-capabilities man-setpriv man-proc-status" />
 
@@ -5892,12 +5843,12 @@ UID 0 не используется непосредственно в прове
 
 ---
 
-# Демо 20C: no_new_privs блокирует повышение и не сбрасывается
+# Демо 24: no_new_privs блокирует повышение и не сбрасывается
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/27-no-new-privs.txt" section="2" title="Без флага: execve() предоставляет capability" fontSize="0.42rem" padBottom="3em">
+<TerminalCapture src="captures/24-no-new-privs.txt" section="2" title="Без флага: execve() предоставляет capability" fontSize="0.42rem" padBottom="3em">
   <TCallout :line="7" :rows="2" :col="1" :span="24" :n="1" />
   <TCallout :line="11" :col="1" :span="17" :n="2" />
   <TCallout :line="12" :col="1" :span="26" :n="2" />
@@ -5906,7 +5857,7 @@ UID 0 не используется непосредственно в прове
 </div>
 <div>
 
-<TerminalCapture src="captures/27-no-new-privs.txt" section="3" title="no_new_privs: оба перехода запрещены" fontSize="0.42rem">
+<TerminalCapture src="captures/24-no-new-privs.txt" section="3" title="no_new_privs: оба перехода запрещены" fontSize="0.42rem">
   <TCallout :line="4" :rows="2" :col="1" :span="24" :n="3" />
   <TCallout :line="8" :col="1" :span="17" :n="4" />
   <TCallout :line="9" :col="1" :span="36" :n="5" />
@@ -5930,13 +5881,13 @@ UID 0 не используется непосредственно в прове
 </div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-xs">
+<div class="mt-2 p-2 border-l-4 border-amber-500 bg-amber-500/10 text-[0.7rem]">
 Один и тот же исполняемый файл: <code>no_new_privs</code> запрещает и получение
 новых полномочий, и последующую отмену этого ограничения.
 </div>
 
 <SrcRef>
-См. <code>demos/27-no-new-privs.sh</code> · <code>src/bind_low_port.c</code> ·
+См. <code>demos/24-no-new-privs.sh</code> · <code>src/bind_low_port.c</code> ·
 <code>src/clear_no_new_privs.c</code>.
 </SrcRef>
 <Refs ids="man-prctl man-capabilities man-proc-status man-setpriv" />
@@ -6005,12 +5956,12 @@ ns_capable в коде ядра – он появится в разделе 7.7.
 
 ---
 
-# Демо 21: полный effective-набор не отменяет область namespace
+# Демо 25: полный effective-набор не отменяет область namespace
 
 <div class="grid grid-cols-2 gap-3 mt-1 items-start">
 <div>
 
-<TerminalCapture src="captures/22-capabilities-userns.txt" section="2" lines="2-12" title="unshare --user · исходный network namespace" fontSize="0.44rem">
+<TerminalCapture src="captures/25-capabilities-userns.txt" section="2" lines="2-12" title="unshare --user · исходный network namespace" fontSize="0.44rem">
   <TCallout :line="4" :col="1" :span="26" :n="1" />
   <TCallout :line="7" :col="1" :span="24" :n="2" />
   <TCallout :line="11" :col="1" :span="36" :n="3" />
@@ -6019,7 +5970,7 @@ ns_capable в коде ядра – он появится в разделе 7.7.
 </div>
 <div>
 
-<TerminalCapture src="captures/22-capabilities-userns.txt" section="3" lines="2-12" title="unshare --user --net · новый network namespace" fontSize="0.44rem">
+<TerminalCapture src="captures/25-capabilities-userns.txt" section="3" lines="2-12" title="unshare --user --net · новый network namespace" fontSize="0.44rem">
   <TCallout :line="7" :col="1" :span="24" :n="2" />
   <TCallout :line="11" :col="1" :span="26" :n="4" />
 </TerminalCapture>
@@ -6045,7 +5996,7 @@ ns_capable в коде ядра – он появится в разделе 7.7.
 </div>
 
 <SrcRef>
-См. <code>demos/22-capabilities-userns.sh</code> · <code>src/bind_low_port.c</code>.
+См. <code>demos/25-capabilities-userns.sh</code> · <code>src/bind_low_port.c</code>.
 </SrcRef>
 <Refs ids="man-user-namespaces man-capabilities man-proc-status" />
 
@@ -6084,7 +6035,7 @@ layout: section
 <div class="grid grid-cols-[1.05fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<div class="t-table text-xs">
+<div class="t-table text-[0.7rem]">
 
 | Набор потока | Роль |
 |---|---|
@@ -6096,14 +6047,14 @@ layout: section
 
 </div>
 
-<div class="mt-2 text-xs">
+<div class="mt-2 text-[0.7rem]">
 Все пять наборов хранятся в <code>struct cred</code> и относятся к потоку.
 </div>
 
 </div>
 <div>
 
-<div class="t-table text-xs">
+<div class="t-table text-[0.7rem]">
 
 | Набор файла | Роль при `execve()` |
 |---|---|
@@ -6113,7 +6064,7 @@ layout: section
 
 </div>
 
-<div class="grid grid-cols-2 gap-2 mt-2 text-[0.68rem] leading-snug">
+<div class="grid grid-cols-2 gap-2 mt-2 text-[0.7rem] leading-snug">
 <div class="p-2 border-l-4 border-sky-500 bg-sky-500/10">
 <b><code>securebits</code></b><br/>изменяют правила UID 0 и переходов UID; хранятся в
 <code>struct cred</code>.
@@ -6124,7 +6075,7 @@ layout: section
 </div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10 text-xs">
+<div class="mt-2 p-2 border-l-4 border-teal-500 bg-teal-500/10 text-[0.7rem]">
 <b>Область действия:</b> <code>user_ns</code> в credentials сопоставляется с
 user namespace целевого ресурса. Одинаковые маски в разных пространствах не
 эквивалентны.
@@ -6161,7 +6112,7 @@ permitted и inheritable. Bounding не является текущим effectiv
 
 </div>
 
-<div class="grid grid-cols-2 gap-3 mt-3 text-xs">
+<div class="grid grid-cols-2 gap-3 mt-3 text-[0.7rem]">
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>Проверка операции</b><br/>
 Ядро читает <code>cap_effective</code> в заданном user namespace. Затем LSM могут
@@ -6176,7 +6127,7 @@ permitted: capability-aware программа может активироват
 </div>
 </div>
 
-<div class="mt-3 p-2 border-l-4 border-red-500 bg-red-500/10 text-xs">
+<div class="mt-3 p-2 border-l-4 border-red-500 bg-red-500/10 text-[0.7rem]">
 Capabilities снижают последствия компрометации только при явно выбранных наборах,
 ограниченной области действия и контролируемых переходах между программами.
 </div>
@@ -6241,8 +6192,8 @@ DAC/ACL, capabilities, дополнительные атрибуты и LSM ис
 
 <!--
 Синтез модели – четыре вопроса технического обзора, каждый подкреплён
-материалом разделов 7.2–7.4: состояние потока (демо 16), переходы (демо 17–20),
-область действия (демо 21), остальные проверки (разделы 2 и 6). Поле securebits
+материалом разделов 7.2–7.4: состояние потока (демо 18), переходы (демо 16B, 19–22),
+область действия (демо 25), остальные проверки (разделы 2 и 6). Поле securebits
 в struct cred относится к обоим первым вопросам: оно изменяет правила для UID 0,
 setuid-переходов и сохранения capabilities. Проверка усвоения: студент
 объясняет разницу =p и =ep, три вклада в новый permitted, отказ execve() при
@@ -6282,9 +6233,9 @@ capabilities, получает <code>=p</code> и включает бит <b>т�
 полномочия, сокращается до минимума.
 </div>
 <div>
-Cистемные вызовы <code>capget(2)</code>/<code>capset(2)</code> имеют
+Системные вызовы <code>capget(2)</code>/<code>capset(2)</code> имеют
 версионированный и неудобный ABI; рекомендуется использовать библиотечный интерфейс
-<b>libcap-ng</b> – более простой API, скрывающий многие низкоуровенвые аспекты работы
+<b>libcap-ng</b> – более простой API, скрывающий многие низкоуровневые аспекты работы
 с capabilities; текущая актуальная версия – <b>libcap-ng 1.0</b>.
 </div>
 <div>
@@ -6354,7 +6305,7 @@ bounding и ambient имеют собственные маски выбора. P
 
 </div>
 
-<div class="text-[0.65rem] leading-snug">
+<div class="text-[0.68rem] leading-snug">
 <div class="space-y-1">
 <div><CodeCallout target="capng-lifecycle" :line="55" :n="1" /> <code>capng_get_caps_process()</code> читает наборы потока в рабочую копию библиотеки</div>
 <div><CodeCallout target="capng-lifecycle" :line="59" :n="2" /> <code>capng_have_capability(CAPNG_PERMITTED, …)</code> проверяет бит до начала работы</div>
@@ -6396,7 +6347,7 @@ permitted бит поток вернуть не может – только но
 <!--
 Программа однопоточная; условия опыта: ненулевые UID, единственный бит в
 permitted (файл =p), пустые effective, inheritable и ambient. В этом состоянии
-программа-образец из раздела 7.2 получила отказ (демо 17, вариант =p). Здесь та
+программа-образец из раздела 7.2 получила отказ (демо 16B, вариант =p). Здесь та
 же исходная точка приводит к успеху, потому что программа сама управляет
 effective. capng_update(CAPNG_ADD, CAPNG_EFFECTIVE, CAP_NET_BIND_SERVICE)
 затрагивает только память процесса; системный вызов выполняет capng_apply() –
@@ -6416,16 +6367,16 @@ I′ ⊆ I ∪ B, а без CAP_SETPCAP дополнительно I′ ⊆ I �
 
 ---
 
-# Демо 24: три состояния одного запуска
+# Демо 26: три состояния одного запуска
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-1 items-start">
 <div class="space-y-2">
 
-<TerminalCapture src="captures/25-capabilities-libcap-ng.txt" section="2" title="Контрольный запуск · без файловой capability" fontSize="0.5rem">
+<TerminalCapture src="captures/26-capabilities-libcap-ng.txt" section="2" title="Контрольный запуск · без файловой capability" fontSize="0.5rem">
   <TCallout :line="4" :rows="3" :col="1" :span="42" :n="1" />
 </TerminalCapture>
 
-<TerminalCapture src="captures/25-capabilities-libcap-ng.txt" section="3" lines="1,3-4,6-21" title="cap_net_bind_service=p · полный цикл" fontSize="0.5rem">
+<TerminalCapture src="captures/26-capabilities-libcap-ng.txt" section="3" lines="1,3-4,6-21" title="cap_net_bind_service=p · полный цикл" fontSize="0.5rem">
   <TCallout :line="7" :col="1" :rows="2" :span="24" :n="2" />
   <TCallout :line="11" :col="1" :rows="2" :span="24" :n="3" />
   <TCallout :line="13" :col="1" :span="26" :n="4" />
@@ -6435,7 +6386,7 @@ I′ ⊆ I ∪ B, а без CAP_SETPCAP дополнительно I′ ⊆ I �
 </TerminalCapture>
 
 </div>
-<div class="text-[0.7rem] leading-snug">
+<div class="text-xs leading-snug">
 <div class="space-y-1.5">
 <div><span class="co-ball">1</span> без файловой capability бита нет в permitted: программа завершается до <code>bind()</code></div>
 <div><span class="co-ball">2</span> при входе бит содержится только в P</div>
@@ -6449,7 +6400,7 @@ I′ ⊆ I ∪ B, а без CAP_SETPCAP дополнительно I′ ⊆ I �
 </div>
 
 <SrcRef>
-См. <code>demos/25-capabilities-libcap-ng.sh</code> ·
+См. <code>demos/26-capabilities-libcap-ng.sh</code> ·
 <code>src/bind_low_port_capng.c</code>.
 </SrcRef>
 <Refs ids="libcap-ng man-proc-status man-capabilities" />
@@ -6497,7 +6448,7 @@ layout: section
 </div>
 <div>
 
-<CodeSnippet src="snippets/proc-cap-status.c" title="fs/proc/array.c · task_cap()" tag="Linux v7.3" fontSize="0.36rem" />
+<CodeSnippet src="snippets/proc-cap-status.c" title="fs/proc/array.c · task_cap()" tag="Linux v7.3" fontSize="0.38rem" />
 
 <div class="text-xs mt-2 space-y-1.5">
 <div><span class="co-ball">1</span> пять наборов capabilities хранятся в <code>struct cred</code>; при проверке ядро читает <code>cap_effective</code></div>
@@ -6512,7 +6463,7 @@ layout: section
 </div>
 <div>
 Поля <code>Cap*</code> в <code>/proc</code> читаются напрямую из
-<code>struct cred</code>: вывод демо 16 – это и есть содержимое этих полей.
+<code>struct cred</code>: вывод демо 18 – это и есть содержимое этих полей.
 </div>
 </div>
 
@@ -6524,7 +6475,7 @@ layout: section
 <!--
 Все пять наборов и user namespace живут в struct cred рядом с UID/GID – это
 подтверждает, что capabilities – атрибут credentials потока. Сквозная пара:
-cap_effective в структуре ↔ CapEff в /proc; демонстрация 16 читала именно эти
+cap_effective в структуре ↔ CapEff в /proc; демонстрация 18 читала именно эти
 поля через fs/proc/array.c. Схема prepare/commit объясняет, почему проверки
 прав не наблюдают полузаписанное состояние: объект заменяется целиком
 (kernel/cred.c, RCU). Отдельное поле NoNewPrivs хранится в task_struct, а не в
@@ -6538,23 +6489,23 @@ cred, но формируется тем же кодом /proc.
 <div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/commoncap-exec.c" title="security/commoncap.c · cap_bprm_creds_from_file()" tag="Linux v7.3" fontSize="0.36rem" collapse="21,25-29,35,52-55,58-61,67-89" height="350px" maxHeight="350px" calloutId="cap-exec">
+<CodeSnippet src="snippets/commoncap-exec.c" title="security/commoncap.c · cap_bprm_creds_from_file()" tag="Linux v7.3" fontSize="0.34rem" collapse="21,25-29,35,52-55,58-61,67-89" height="350px" maxHeight="350px" calloutId="cap-exec">
   <TCallout :line="13" :col="15" :span="13" :n="1" />
   <TCallout :line="19" :col="9" :span="22" :n="2" />
   <TCallout :line="37" :col="22" :span="38" :n="3" />
   <TCallout :line="56" :col="30" :span="49" :n="4" />
-  <TCallout :line="63" :col="17" :rows="3" :span="18" :n="5" />
+  <TCallout :line="63" :col="17" :rows="3" :span="40" :n="5" />
 </CodeSnippet>
 
 </div>
 <div>
 
-<CodeSnippet src="snippets/commoncap-get-file-caps.c" title="security/commoncap.c · get_file_caps()" tag="Linux v7.3" fontSize="0.32rem" collapse="4-22,25-33" height="135px" maxHeight="135px" calloutId="get-file-caps">
+<CodeSnippet src="snippets/commoncap-get-file-caps.c" title="security/commoncap.c · get_file_caps()" tag="Linux v7.3" fontSize="0.34rem" collapse="4-22,25-33" height="135px" maxHeight="135px" calloutId="get-file-caps">
   <TCallout :line="23" :rows="2" :col="9" :span="57" :n="6" />
   <TCallout :line="34" :col="9" :span="64" :n="7" />
 </CodeSnippet>
 
-<div class="text-[0.62rem] leading-snug mt-2">
+<div class="text-[0.65rem] leading-snug mt-2">
 <div class="space-y-1">
 <div><CodeCallout target="cap-exec" :line="13" :n="1" /> <code>get_file_caps()</code> читает файловые capabilities</div>
 <div><CodeCallout target="cap-exec" :line="19" :n="2" /> отдельная функция применяет особые правила root</div>
@@ -6571,7 +6522,7 @@ cred, но формируется тем же кодом /proc.
 </div>
 </div>
 
-<div class="text-xs opacity-70 mt-1">
+<div class="text-[0.65rem] opacity-70 mt-1">
 Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L763">security/commoncap.c#L763–803, 919–1009</a>.
 </div>
 
@@ -6609,13 +6560,13 @@ NO_NEW_PRIVS новый permitted пересекается со старым (г
 </CodeSnippet>
 
 </div>
-<div class="text-[0.65rem] leading-snug space-y-1.5">
+<div class="text-[0.68rem] leading-snug space-y-1.5">
 <div><CodeCallout target="inet-bind" :line="6" :n="1" /> сетевой namespace сокета: <code>net = sock_net(sk)</code></div>
 <div><CodeCallout target="inet-bind" :line="40" :n="2" /> условие защищённого порта: порт ненулевой и ниже <code>ip_unprivileged_port_start</code></div>
 <div><CodeCallout target="inet-bind" :line="41" :n="3" /> <code>ns_capable(net-&gt;user_ns, CAP_NET_BIND_SERVICE)</code>: проверка наличия бита в <b>целевом сетевом namespace</b></div>
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Одна проверка в коде ядра объясняет демо 21 (два network namespace) и <code>EACCES</code>
-после сброса capability в демо 24.
+Одна проверка в коде ядра объясняет демо 25 (два network namespace) и <code>EACCES</code>
+после сброса capability в демо 26.
 </div>
 </div>
 </div>
@@ -6626,7 +6577,7 @@ NO_NEW_PRIVS новый permitted пересекается со старым (г
 Фрагмент __inet_bind() из Linux v7.3: условие защищённого порта
 (inet_port_requires_bind_service читает ip_unprivileged_port_start) и вызов
 ns_capable с net->user_ns. Выбор целевого пространства – владельца сетевого
-namespace, а не пространства потока – и есть причина разных результатов демо 21
+namespace, а не пространства потока – и есть причина разных результатов демо 25
 при одинаковом CapEff. Обзор, раздел 7, приводит ту же строку как пример: маска
 capability осмысленна только вместе со своим user namespace. В raw-socket пути
 проверка CAP_NET_RAW устроена так же (net->user_ns).
@@ -6659,21 +6610,21 @@ capability осмысленна только вместе со своим user n
   <TCallout :line="6" :col="16" :span="44" :n="3" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/commoncap-capable.c" title="security/commoncap.c · cap_capable_helper()/cap_capable()" tag="Linux v7.3" fontSize="0.32rem" collapse="8-12,18-22,26-30,34-37,44-56" height="175px" maxHeight="175px" class="mt-1" calloutId="commoncap-capable">
+<CodeSnippet src="snippets/commoncap-capable.c" title="security/commoncap.c · cap_capable_helper()/cap_capable()" tag="Linux v7.3" fontSize="0.34rem" collapse="8-12,18-22,26-30,34-37,44-56" height="175px" maxHeight="175px" class="mt-1" calloutId="commoncap-capable">
   <TCallout :line="15" :col="32" :span="50" :n="4" />
 </CodeSnippet>
 
 </div>
 </div>
 
-<div class="grid grid-cols-4 gap-x-3 text-[0.58rem] leading-snug mt-1">
+<div class="grid grid-cols-4 gap-x-3 text-[0.62rem] leading-snug mt-1">
 <div><CodeCallout target="capability-checks" :line="12" :n="1" /> <code>ns_capable_common()</code> вызывает <code>security_capable()</code> с текущими credentials</div>
 <div><CodeCallout target="capability-checks" :line="28" :n="2" /> <code>capable()</code> задаёт <code>init_user_ns</code></div>
 <div><CodeCallout target="security-capable" :line="6" :n="3" /> <code>call_int_hook()</code> вызывает capable-хуки LSM по порядку до первого отказа</div>
 <div><CodeCallout target="commoncap-capable" :line="15" :n="4" /> capability LSM читает <code>cap_effective</code> и сравнивает пространства имён</div>
 </div>
 
-<div class="text-[0.65rem] opacity-70 mt-1">
+<div class="text-[0.62rem] opacity-70 mt-1">
 Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/kernel/capability.c#L330">kernel/capability.c#L330–347, 360–364, 413–417</a> ·
 <a href="https://github.com/torvalds/linux/blob/v7.3/security/security.c#L655">security.c#L655–661</a> ·
 <a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L68">commoncap.c#L68–132</a>.
@@ -6690,7 +6641,7 @@ ns_capable(target_ns, …); security_capable() рассылает capable-хук
 последующие LSM могут запретить операцию, а успех всей проверки не отменяет
 остальных проверок (DAC/ACL, immutable, read-only FS). Возвраты различаются:
 capable/ns_capable возвращают bool, cap_capable – 0 или отрицательный код.
-Демонстрации 17, 21 и 24 – три наблюдаемых результата этой одной цепочки.
+Демонстрации 16B, 25 и 26 – три наблюдаемых результата этой одной цепочки.
 -->
 
 ---
@@ -6811,7 +6762,7 @@ MAY_WRITE | MAY_EXEC)</div></div>
   <TCallout :line="15" :col="9" :span="49" :n="4" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/namei-may_create.c" title="fs/namei.c · may_create_dentry() – полностью" tag="Linux v7.3" fontSize="0.38rem" class="mt-1">
+<CodeSnippet src="snippets/namei-may_create.c" title="fs/namei.c · may_create_dentry() – полностью" tag="Linux v7.3" fontSize="0.35rem" class="mt-1">
   <TCallout :line="12" :col="9" :span="58" :n="1" />
 </CodeSnippet>
 
@@ -6886,7 +6837,7 @@ inode_permission(idmap, inode, MAY_OPEN | acc_mode)</div></div>
 </div>
 <div>
 
-<CodeSnippet src="snippets/open-sys_open.c" title="fs/open.c · системный вызов open" tag="Linux v7.3" fontSize="0.43rem">
+<CodeSnippet src="snippets/open-sys_open.c" title="fs/open.c · системный вызов open" tag="Linux v7.3" fontSize="0.4rem">
   <TCallout :line="5" :col="9" :span="52" :n="1" />
 </CodeSnippet>
 
@@ -6947,7 +6898,7 @@ acc_mode обнуляется, поскольку разрешение на со
 </div>
 <div>
 
-<CodeSnippet src="snippets/namei-may_open-rest.c" title="fs/namei.c · may_open(), продолжение" tag="Linux v7.3" fontSize="0.43rem">
+<CodeSnippet src="snippets/namei-may_open-rest.c" title="fs/namei.c · may_open(), продолжение" tag="Linux v7.3" fontSize="0.4rem">
   <TCallout :line="1" :col="9" :span="60" :n="3" />
   <TCallout :line="8" :col="9" :span="66" :rows="6" :n="4" />
   <TCallout :line="16" :col="9" :span="62" :rows="2" :n="5" />
@@ -7002,16 +6953,16 @@ inode_permission с триплетами/ACL и возможным override че
 <div class="grid grid-cols-[1.25fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c · link_path_walk(): цикл разрешения пути" tag="Linux v7.3" fontSize="0.34rem">
+<CodeSnippet src="snippets/namei-link_path_walk.c" title="fs/namei.c · link_path_walk(): цикл разрешения пути" tag="Linux v7.3" fontSize="0.32rem">
   <TCallout :line="5" :col="9" :span="7" :n="1" />
   <TCallout :line="8" :col="23" :span="22" :n="2" />
 </CodeSnippet>
 
 <CodeSnippet src="snippets/namei-may_lookup.c" title="fs/namei.c · may_lookup() – полностью" tag="Linux v7.3" fontSize="0.32rem" class="mt-1">
-  <TCallout :line="7" :col="9" :span="58" :n="3" />
+  <TCallout :line="7" :col="9" :span="63" :n="3" />
 </CodeSnippet>
 
-<div class="text-xs opacity-70 mt-1">
+<div class="text-[0.65rem] opacity-70 mt-1">
 Linux v7.3:
 <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L2578">link_path_walk: #L2578–2579, 2597–2606, 2653–2657</a> ·
 <a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L1955">may_lookup: #L1955–1977</a> ·
@@ -7020,7 +6971,7 @@ Linux v7.3:
 </div>
 
 </div>
-<div class="text-xs">
+<div class="text-[0.65rem]">
 
 <div class="space-y-1">
 <div><span class="co-ball">1</span> <code>nameidata</code> (<code>nd</code>) хранит состояние разрешения пути и текущий <code>path</code> (<Man p="path_resolution(7)" />)</div>
@@ -7063,16 +7014,16 @@ immutable при MAY_WRITE и вызывает security_inode_permission. Ито
 
 ---
 
-# Демо 22: открытый descriptor ссылается на inode, а не на имя
+# Демо 27: открытый descriptor ссылается на inode, а не на имя
 
 <div class="grid grid-cols-[1.15fr_1fr] gap-4 mt-2 items-start">
 <div>
 
-<TerminalCapture src="captures/23-open-descriptor.txt" section="1" title="ossec-bob@srv · chmod, rename и unlink после open" fontSize="0.43rem">
-  <TCallout :line="4" :col="1" :span="29" :n="1" />
-  <TCallout :line="5" :col="1" :span="44" :n="2" />
-  <TCallout :line="7" :col="1" :span="43" :n="3" />
-  <TCallout :line="9" :col="1" :span="27" :n="4" />
+<TerminalCapture src="captures/27-open-descriptor.txt" section="1" title="ossec-bob@srv · chmod, rename и unlink после open" fontSize="0.43rem">
+  <TCallout :line="4" :col="1" :span="27" :n="1" />
+  <TCallout :line="5" :col="1" :span="39" :n="2" />
+  <TCallout :line="7" :col="1" :span="40" :n="3" />
+  <TCallout :line="9" :col="1" :span="21" :n="4" />
 </TerminalCapture>
 
 </div>
@@ -7092,7 +7043,7 @@ immutable при MAY_WRITE и вызывает security_inode_permission. Ито
 </div>
 
 <SrcRef>
-См. <code>demos/23-open-descriptor.sh</code> · <code>src/open_descriptor.py</code>.
+См. <code>demos/27-open-descriptor.sh</code> · <code>src/open_descriptor.py</code>.
 </SrcRef>
 <Refs ids="man-open man-unlink linux-kernel" />
 
@@ -7141,7 +7092,7 @@ Linux – проверки в <code>acl_permission_check()</code> исполня
 Центральный вывод лекции повторён явно: классическая модель остаётся ядром,
 а дополняющие механизмы действуют точечно и имеют собственные ограничения.
 Проверка пути не повторяется при каждом read/write по уже открытому descriptor;
-это показывает демонстрация 22. Capabilities систематически разбираются в
+это показывает демонстрация 27. Capabilities систематически разбираются в
 разделе 7 и в итоговой таблице стоят в одном ряду с остальными механизмами.
 -->
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-DEMO_DESCRIPTION='file capabilities, execve, and no_new_privs'
+DEMO_DESCRIPTION='file capabilities and execve'
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-need gcc setcap getcap getfattr setpriv
+need gcc setcap getcap getfattr
 cleanup() { remove_users; }
 new_users "$U1"
 SRC="$(dirname "${BASH_SOURCE[0]}")/../src/bind_low_port.c"
@@ -26,9 +26,3 @@ run setcap cap_net_bind_service=ep "/home/$U1/bind_low_port"
 run getcap "/home/$U1/bind_low_port"
 run getfattr -n security.capability "/home/$U1/bind_low_port"
 as "$U1" './bind_low_port'
-
-echo; echo '===== no_new_privs до execve запрещает получение capability ====='
-as "$U1" 'setpriv --no-new-privs ./bind_low_port'
-
-echo; echo '===== no_new_privs после execve не отзывает effective ====='
-as "$U1" './bind_low_port --no-new-privs'

@@ -10,7 +10,7 @@
 сценарием, вывод сверен построчно. Состояние стенда: hostname `srv` (в
 `/etc/hosts` – адрес самой ВМ), пользователи `bob` (UID 1001, группы `sudo`,
 `users`, sudo без пароля – в транскриптах `$`-prompt), `carol` (1002),
-`alice` (1003), `dave` (1004); в транскрипте 14 создаётся `johnny` (1005,
+`alice` (1003), `dave` (1004); в транскрипте 13 создаётся `johnny` (1005,
 член групп alice/carol/dave). Установлены `gcc`, `acl`, `attr`
 (на сервере по умолчанию их нет). Три настройки стенда, отличающие `bob` от
 «заводского» пользователя сервера:
@@ -27,15 +27,15 @@
 Отличия сервера от контейнера, попавшие в транскрипты:
 
 - `/tmp` – **tmpfs** (`nosuid,nodev`): размеры каталогов 40/60 вместо 4096
-  (05, 10, 16), в `lsattr` нет формат-атрибута `e`, `chattr =e` не
-  поддерживается – в 10 атрибут снимается `chattr -i`; `chattr +a/+i` и ACL
+  (05, 09, 15), в `lsattr` нет формат-атрибута `e`, `chattr =e` не
+  поддерживается – в 09 атрибут снимается `chattr -i`; `chattr +a/+i` и ACL
   на tmpfs работают;
 - список setuid-программ `/usr/bin` длиннее (`fusermount3`, `newgrp`,
-  `ntfs-3g`) и идёт в другом порядке (03); порядок файлов в `lsattr` иной (08);
+  `ntfs-3g`) и идёт в другом порядке (03); порядок файлов в `lsattr` иной (07);
 - в `auth.log` после ssh-сеанса последние строки – `sshd-session` и
-  `systemd-logind` (09); вход по ssh записан через `script`, строки `spawn`
+  `systemd-logind` (08); вход по ssh записан через `script`, строки `spawn`
   от expect больше нет;
-- loop-устройство – `/dev/loop3` (loop0–2 заняты snap-пакетами) (11);
+- loop-устройство – `/dev/loop3` (loop0–2 заняты snap-пакетами) (10);
 - `07-inodes.txt` снят на той же ВМ (1,3 млн inode, занято ~150 тыс.), а не
   на рабочей машине.
 
@@ -48,7 +48,7 @@
 
 - `01-file-perms.txt` – права файлов: ELF исполняется без `r` (копия
   сохраняет имя `ls` – coreutils 26.04 multi-call), скрипту нужны `r`+`x`,
-  шебанг; владелец, группа и остальные без перехода к следующему триплету.
+  шебанг.
 - `02-dir-perms.txt` – каталоги: `r` без `x` (включая исходные права на
   `f/3.txt` до `chmod` и знаки `?` после), `x` без `r`, `w` только с `x`,
   абсолютный и относительный путь из текущего каталога `restricted/f4`.
@@ -59,26 +59,26 @@
   запись в read-only файл запрещена, а удаление через каталог разрешено.
 - `06-umask.txt` – umask 022/077 при создании файлов и каталогов.
 - `07-inodes.txt` – `df --inodes /` (мотивация хранения прав в inode).
-- `08-chattr-immutable.txt` – `+i` на /etc/pam.d/common-*: отказ root;
+- `07-chattr-immutable.txt` – `+i` на /etc/pam.d/common-*: отказ root;
   тестовые строки «# edited …» после записи удалены из файлов.
-- `09-chattr-append.txt` – `+a` на /var/log/auth.log: ssh-вход дописывает,
+- `08-chattr-append.txt` – `+a` на /var/log/auth.log: ssh-вход дописывает,
   root не может усечь/удалить; след `hehehe` затем удалён, rsyslog перезапущен.
-- `10-chattr-dir.txt` – `a`/`i` на каталоге /tmp/experiments.
-- `11-secure-delete.txt` – ext2 на loop: `+s` не перезаписывает блок
+- `09-chattr-dir.txt` – `a`/`i` на каталоге /tmp/experiments.
+- `10-secure-delete.txt` – ext2 на loop: `+s` не перезаписывает блок
   (debugfs/dd – чтение устройства в обход FS).
-- `12-xattr.txt` – пространства имён user/trusted/security; setcap и
+- `11-xattr.txt` – пространства имён user/trusted/security; setcap и
   `security.capability`.
-- `13-acl-basics.txt` – минимальный vs расширенный ACL;
+- `12-acl-basics.txt` – минимальный vs расширенный ACL;
   `system.posix_acl_access`.
-- `14-acl-algorithm.txt` – алгоритм проверки: владелец, именованный
+- `13-acl-algorithm.txt` – алгоритм проверки: владелец, именованный
   пользователь, группы, johnny (права из разных записей), `file_reader`
   (O_RDWR требует rw в одной записи).
-- `15-acl-mask.txt` – chmod↔маска, `#effective`, маска в выводе `ls`.
-- `16-acl-default.txt` – default ACL: наследование, umask не используется,
+- `14-acl-mask.txt` – chmod↔маска, `#effective`, маска в выводе `ls`.
+- `15-acl-default.txt` – default ACL: наследование, umask не используется,
   независимость списков, `system.posix_acl_default`.
-- `17-capabilities-process.txt` – пять наборов capabilities в `/proc`, `capsh`,
+- `18-capabilities-process.txt` – пять наборов capabilities в `/proc`, `capsh`,
   сравнение непривилегированного и привилегированного процессов.
-- `18-capabilities-file.txt` – `cap_net_bind_service=p` и `=ep`, bind порта 81,
+- `16-capabilities-file.txt` – `cap_net_bind_service=p` и `=ep`, bind порта 81,
   `security.capability`, `no_new_privs` до и после получения capability.
 - `19-capabilities-bounding.txt` – `EPERM` на `execve()` при усечении file
   permitted; inheritable-вклад при том же bounding.
@@ -86,50 +86,50 @@
   очистка при файле с capabilities.
 - `21-capabilities-uid0.txt` – setuid-root с file capabilities и без них;
   effective UID 0 с полным и ограниченным наборами.
-- `22-capabilities-userns.txt` – одинаковый полный effective-набор в новом user
+- `25-capabilities-userns.txt` – одинаковый полный effective-набор в новом user
   namespace; разный результат bind для исходного и нового network namespaces.
-- `23-open-descriptor.txt` – доступ через descriptor после `chmod`, `rename`,
+- `27-open-descriptor.txt` – доступ через descriptor после `chmod`, `rename`,
   `unlink`; `st_nlink=0` при сохранении данных.
-- `24-capabilities-read.txt` – `CAP_DAC_READ_SEARCH` на небольшом native reader:
+- `17-capabilities-read.txt` – `CAP_DAC_READ_SEARCH` на небольшом native reader:
   чтение настоящих `/etc/shadow` и `/etc/gshadow` без смены UID (программа
   печатает `ruid`, `euid`, `fsuid` и поля `Cap*` из `/proc/self/status`); отказ после
   `setcap -r`. Пароль учебной ВМ – публичное значение стенда
   (`create-base.sh`), поэтому хеш в транскрипте ничего не раскрывает.
-- `25-capabilities-libcap-ng.txt` – capability-aware служба на libcap-ng 1.0:
+- `26-capabilities-libcap-ng.txt` – capability-aware служба на libcap-ng 1.0:
   контрольный запуск без файловой capability; три состояния наборов (вход,
   перед `bind()`, после сброса); `listen()` на привязанном сокете после сброса
   и `EACCES` при привязке нового сокета.
-- `26-capabilities-securebits.txt` – setuid-root до и после установки
+- `23-capabilities-securebits.txt` – setuid-root до и после установки
   `SECURE_NOROOT`: тот же переход effective UID/FSUID к 0, но во втором случае
   permitted/effective пусты и `bind()` к порту 81 отклонён.
-- `27-no-new-privs.txt` – контрольное получение `CAP_NET_BIND_SERVICE` и отказ
+- `24-no-new-privs.txt` – контрольное получение `CAP_NET_BIND_SERVICE` и отказ
   при `no_new_privs`; `PR_SET_NO_NEW_PRIVS, 0` возвращает `EINVAL`, флаг
   остаётся установленным после ещё одного `execve()`.
-- `28-capabilities-uid-changes.txt` – четыре состояния одного процесса:
+- `22-capabilities-uid-changes.txt` – четыре состояния одного процесса:
   `seteuid(1001)` очищает effective, `seteuid(0)` восстанавливает его из
   permitted, а `setuid(1001)` очищает permitted, effective и ambient.
 
-01.12.2026 транскрипты 17–18 записаны на отдельном одноразовом оверлее той же
+01.12.2026 транскрипты 16 и 18 записаны на отдельном одноразовом оверлее той же
 эталонной ВМ; обе демонстрации завершились с кодом 0. 02.12.2026 на новом
-оверлее перезаписаны затронутые секции 01, 05, 18 и добавлены транскрипты
-19–23; все восемь сценариев завершились с кодом 0. 03.12.2026 на новом
-одноразовом оверлее добавлен и проверен сценарий 24: он завершился с кодом 0
-и удалил созданного пользователя; транскрипт `24-capabilities-read.txt`
+оверлее перезаписаны затронутые секции 01, 05, 16 и добавлены транскрипты
+19–21, 25, 27; все восемь сценариев завершились с кодом 0. 03.12.2026 на новом
+одноразовом оверлее добавлен и проверен сценарий 17: он завершился с кодом 0
+и удалил созданного пользователя; транскрипт `17-capabilities-read.txt`
 записан по этому запуску. Тем же порядком 03.12.2026 записан транскрипт
-`25-capabilities-libcap-ng.txt`: сценарий 25 завершился с кодом 0 на оверлее
-с установленной libcap-ng 1.0. 05.12.2026 сценарии 18–22 и 24–25 повторно
+`26-capabilities-libcap-ng.txt`: сценарий 26 завершился с кодом 0 на оверлее
+с установленной libcap-ng 1.0. 05.12.2026 сценарии 16, 17, 19–21, 25, 26 повторно
 запущены после добавления единого вывода `ruid`, `euid`, `fsuid`; все семь
 завершились с кодом 0, значения в транскриптах обновлены по этим запускам.
-Тем же днём на новом оверлее записан транскрипт `26-capabilities-securebits.txt`;
+Тем же днём на новом оверлее записан транскрипт `23-capabilities-securebits.txt`;
 ожидаемый отказ второго `bind()` подтверждает действие `SECURE_NOROOT`, созданный
-пользователь удалён. На отдельном новом оверлее записан `27-no-new-privs.txt`:
-сценарий 27 завершился с кодом 0, подтверждены отказ `bind()` и сохранение
+пользователь удалён. На отдельном новом оверлее записан `24-no-new-privs.txt`:
+сценарий 24 завершился с кодом 0, подтверждены отказ `bind()` и сохранение
 `NoNewPrivs: 1` после отклонённой попытки сброса; созданный пользователь удалён.
-На новом оверлее записан `28-capabilities-uid-changes.txt`: сценарий 28
+На новом оверлее записан `22-capabilities-uid-changes.txt`: сценарий 22
 завершился с кодом 0, все четыре перехода соответствуют capabilities(7),
 созданный пользователь удалён.
 
-Курирование для ширины терминала (17.11.2026): в `09-chattr-append.txt` метки времени
-`auth.log` сокращены до `ЧЧ:ММ:СС`; в `13-acl-basics.txt` значение
-`system.posix_acl_access` сокращено многоточием; в `11-secure-delete.txt` длинная команда
+Курирование для ширины терминала (17.11.2026): в `08-chattr-append.txt` метки времени
+`auth.log` сокращены до `ЧЧ:ММ:СС`; в `12-acl-basics.txt` значение
+`system.posix_acl_access` сокращено многоточием; в `10-secure-delete.txt` длинная команда
 `OFFSET=$(…)` перенесена на вторую строку через `\`.

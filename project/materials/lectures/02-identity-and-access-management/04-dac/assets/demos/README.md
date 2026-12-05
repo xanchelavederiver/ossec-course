@@ -9,7 +9,7 @@ sudo env OSSEC_DEMO_VM=1 bash 01-file-perms.sh
 ```
 
 Каждый сценарий сам создаёт одноразовых пользователей (`ossec-bob`,
-`ossec-alice`, `ossec-carol`, `ossec-dave`, в демо 14 – `ossec-johnny`) и
+`ossec-alice`, `ossec-carol`, `ossec-dave`, в демо 13 – `ossec-johnny`) и
 удаляет их при завершении; изменяемые системные файлы резервируются
 (`backup_file`/`restore_files` в `lib/common.sh`) и восстанавливаются даже
 при ошибке посередине. Ожидаемые отказы (`Permission denied`,
@@ -17,67 +17,67 @@ sudo env OSSEC_DEMO_VM=1 bash 01-file-perms.sh
 
 Требования: базовая система + `gcc`, `acl`, `attr` (на сервере по умолчанию
 не установлены: `sudo apt-get install gcc acl attr`), `libcap2-bin`,
-`e2fsprogs`, `xxd`; для 09 – работающие `rsyslog` и `openssh-server`;
-для 11 – возможность создавать loop-устройства; для 22 – разрешённые user
+`e2fsprogs`, `xxd`; для 08 – работающие `rsyslog` и `openssh-server`;
+для 10 – возможность создавать loop-устройства; для 25 – разрешённые user
 namespaces. Исходные тексты программ (`userinfo.c`, `groupinfo.c`, `hello.c`,
 `file_reader.c`, `bind_low_port.c`, `clear_no_new_privs.c`,
 `uid_capability_changes.c`, `read_protected.c`, `open_descriptor.py`) – в `../src/`.
 
 | Сценарий | Слайды | Что показывает |
 |---|---|---|
-| `01-file-perms.sh` | разделы 2.2–2.3 | ELF без `r`; скрипт и шебанг; выбор категории владелец/группа/остальные |
+| `01-file-perms.sh` | раздел 2.2 | ELF без `r`; скрипт и шебанг |
 | `02-dir-perms.sh` | раздел 2.2 | `r`/`x`/`w` на каталоге; абсолютный и относительный путь из `restricted/f4` |
 | `03-setuid.sh` | раздел 2.4 | setuid, буква `S`, скрипты |
 | `04-setgid.sh` | раздел 2.5 | setgid на файле и каталоге |
 | `05-sticky.sh` | раздел 2.6 | sticky-бит в /tmp; запись в файл и удаление записи каталога |
 | `06-umask.sh` | раздел 2.7 | umask 022/077 |
-| `08-chattr-immutable.sh` | раздел 4.2 | `+i` на PAM-конфигах (с восстановлением) |
-| `09-chattr-append.sh` | раздел 4.2 | `+a` на auth.log |
-| `10-chattr-dir.sh` | раздел 4.2 | `a`/`i` на каталоге |
-| `11-secure-delete.sh` | раздел 4.3 | атрибут `s` не работает (ext2, loop) |
-| `12-xattr.sh` | раздел 5 | пространства имён, setcap |
-| `13-acl-basics.sh` | раздел 6.1 | минимальный/расширенный ACL |
-| `14-acl-algorithm.sh` | раздел 6.2 | алгоритм проверки, johnny, O_RDWR |
-| `15-acl-mask.sh` | раздел 6.3 | chmod и ACL_MASK |
-| `16-acl-default.sh` | раздел 6.4 | default ACL |
-| `17-capabilities-process.sh` | раздел 7.2 | наборы capabilities, `/proc`, `capsh` |
-| `18-capabilities-file.sh` | разделы 7.2–7.3 | permitted/effective, `execve`, `no_new_privs` до и после получения capability |
+| `07-chattr-immutable.sh` | раздел 4.2 | `+i` на PAM-конфигах (с восстановлением) |
+| `08-chattr-append.sh` | раздел 4.2 | `+a` на auth.log |
+| `09-chattr-dir.sh` | раздел 4.2 | `a`/`i` на каталоге |
+| `10-secure-delete.sh` | раздел 4.3 | атрибут `s` не работает (ext2, loop) |
+| `11-xattr.sh` | раздел 5 | пространства имён, setcap |
+| `12-acl-basics.sh` | раздел 6.1 | минимальный/расширенный ACL |
+| `13-acl-algorithm.sh` | раздел 6.2 | алгоритм проверки, johnny, O_RDWR |
+| `14-acl-mask.sh` | раздел 6.3 | chmod и ACL_MASK |
+| `15-acl-default.sh` | раздел 6.4 | default ACL |
+| `16-capabilities-file.sh` | разделы 7.1–7.2 | permitted/effective и `execve` |
+| `17-capabilities-read.sh` | раздел 7.1 | `CAP_DAC_READ_SEARCH`: чтение `/etc/shadow` и `/etc/gshadow` без смены UID; область не ограничена одним файлом |
+| `18-capabilities-process.sh` | раздел 7.2 | наборы capabilities, `/proc`, `capsh` |
 | `19-capabilities-bounding.sh` | раздел 7.3 | bounding маскирует file permitted, но не inheritable-вклад |
 | `20-capabilities-ambient.sh` | раздел 7.3 | ambient при обычном и привилегированном `execve()` |
 | `21-capabilities-uid0.sh` | раздел 7.4 | setuid-root с файловыми capabilities и без них |
-| `22-capabilities-userns.sh` | раздел 7.4 | область capability в user/network namespaces |
-| `23-open-descriptor.sh` | раздел 8.2 | открытый descriptor после `chmod`, `rename`, `unlink` |
-| `24-capabilities-read.sh` | раздел 7.1 | `CAP_DAC_READ_SEARCH`: чтение `/etc/shadow` и `/etc/gshadow` без смены UID; область не ограничена одним файлом |
-| `25-capabilities-libcap-ng.sh` | раздел 7.6 | capability-aware служба на libcap-ng 1.0: чтение наборов, активация, привязка, необратимый сброс |
-| `26-capabilities-securebits.sh` | раздел 7.4 | `SECURE_NOROOT`: effective UID 0 с пустыми permitted/effective и отказ `bind()` |
-| `27-no-new-privs.sh` | раздел 7.4 | файловая capability до и после установки `no_new_privs`; отказ `PR_SET_NO_NEW_PRIVS, 0` |
-| `28-capabilities-uid-changes.sh` | раздел 7.4 | `seteuid()` очищает и восстанавливает effective; `setuid()` очищает permitted/effective/ambient |
+| `22-capabilities-uid-changes.sh` | раздел 7.4 | `seteuid()` очищает и восстанавливает effective; `setuid()` очищает permitted/effective/ambient |
+| `23-capabilities-securebits.sh` | раздел 7.4 | `SECURE_NOROOT`: effective UID 0 с пустыми permitted/effective и отказ `bind()` |
+| `24-no-new-privs.sh` | раздел 7.4 | файловая capability до и после установки `no_new_privs`; отказ `PR_SET_NO_NEW_PRIVS, 0` |
+| `25-capabilities-userns.sh` | раздел 7.4 | область capability в user/network namespaces |
+| `26-capabilities-libcap-ng.sh` | раздел 7.6 | capability-aware служба на libcap-ng 1.0: чтение наборов, активация, привязка, необратимый сброс |
+| `27-open-descriptor.sh` | раздел 8.2 | открытый descriptor после `chmod`, `rename`, `unlink` |
 
-Сценарии 01–16 проверены 17.11.2026 на установленном Ubuntu Server 26.04.1
+Сценарии 01–15 проверены 17.11.2026 на установленном Ubuntu Server 26.04.1
 (эталонная ВМ, `project/scripts/vm/`): все 15 завершаются с кодом 0 и
-возвращают систему в исходное состояние. Сценарии 17–18 проверены так же
-01.12.2026. Изменённые сценарии 01, 05, 18 и новые 19–23 перепроверены
+возвращают систему в исходное состояние. Сценарии 16 и 18 проверены так же
+01.12.2026. Изменённые сценарии 01, 05, 16 и новые 19–21, 25, 27 перепроверены
 02.12.2026: все восемь завершаются с кодом 0 и удаляют созданных пользователей.
-Сценарий 24 проверен так же 03.12.2026: завершается с кодом 0 и удаляет
-созданного пользователя. Тем же днём сценарий 24 переработан (чтение
+Сценарий 17 проверен так же 03.12.2026: завершается с кодом 0 и удаляет
+созданного пользователя. Тем же днём сценарий 17 переработан (чтение
 `/etc/shadow` вместо создаваемых файлов, вывод UID и наборов самой
 программой) и перепроверен на новом оверлее: завершается с кодом 0 и удаляет
-созданного пользователя. Сценарий 25 проверен так же 03.12.2026 на оверлее с
+созданного пользователя. Сценарий 26 проверен так же 03.12.2026 на оверлее с
 установленной libcap-ng 1.0: завершается с кодом 0 и удаляет созданного
 пользователя.
-05.12.2026 сценарии 18–22 и 24–25 перепроверены на новом оверлее после
+05.12.2026 сценарии 16, 17, 19–21, 25, 26 перепроверены на новом оверлее после
 перехода программ к единому выводу `ruid`, `euid` и `fsuid`: все семь
 завершились с кодом 0 и удалили созданных пользователей.
-05.12.2026 сценарий 26 проверен на новом оверлее: получены ожидаемые полный и
+05.12.2026 сценарий 23 проверен на новом оверлее: получены ожидаемые полный и
 пустой effective-наборы, успешный и отклонённый `bind()`; сценарий завершился с
-кодом 0 и удалил созданного пользователя. В тот же день сценарий 27 проверен
+кодом 0 и удалил созданного пользователя. В тот же день сценарий 24 проверен
 на новом оверлее: контрольный `bind()` успешен, при `no_new_privs` отклонён,
 попытка сброса возвращает `EINVAL`; сценарий завершился с кодом 0 и удалил
-созданного пользователя. На отдельном оверлее сценарий 28 завершился с кодом 0:
+созданного пользователя. На отдельном оверлее сценарий 22 завершился с кодом 0:
 наборы изменились по правилам смены UID, созданный пользователь удалён.
 Особенности сервера: `/tmp` – tmpfs
-(демо 05, 10, 16 работают на нём: sticky-бит, `chattr +a/+i` и ACL
-поддерживаются; формат-атрибута `e` в `lsattr` там нет, поэтому демо 10
+(демо 05, 09, 15 работают на нём: sticky-бит, `chattr +a/+i` и ACL
+поддерживаются; формат-атрибута `e` в `lsattr` там нет, поэтому демо 09
 снимает атрибут `chattr -i`, а не `chattr =e`); домашние каталоги создаются
 `0750`, поэтому сценарии, где программы владельца запускают другие
 пользователи, сами делают `chmod 755` домашнего каталога. В контейнере поверх

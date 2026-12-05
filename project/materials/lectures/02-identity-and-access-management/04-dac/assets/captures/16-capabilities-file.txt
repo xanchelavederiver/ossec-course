@@ -58,27 +58,3 @@ CapBnd: 000001ffffffffff
 CapAmb: 0000000000000000
 NoNewPrivs: 0
 bind 127.0.0.1:81: success
-
-===== no_new_privs до execve запрещает получение capability =====
-
-$ setpriv --no-new-privs ./bind_low_port
-uid: ruid=1001 euid=1001 fsuid=1001
-CapInh: 0000000000000000
-CapPrm: 0000000000000000
-CapEff: 0000000000000000
-CapBnd: 000001ffffffffff
-CapAmb: 0000000000000000
-NoNewPrivs: 1
-bind 127.0.0.1:81: Permission denied
-
-===== no_new_privs после execve не отзывает effective =====
-
-$ ./bind_low_port --no-new-privs
-uid: ruid=1001 euid=1001 fsuid=1001
-CapInh: 0000000000000000
-CapPrm: 0000000000000400
-CapEff: 0000000000000400
-CapBnd: 000001ffffffffff
-CapAmb: 0000000000000000
-NoNewPrivs: 1
-bind 127.0.0.1:81: success
