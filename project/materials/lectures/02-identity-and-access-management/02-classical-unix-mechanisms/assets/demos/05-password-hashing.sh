@@ -1,24 +1,36 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='Password hashing: verification by recomputation, salt, fixed salt determinism'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need mkpasswd sha256sum useradd userdel chpasswd
-DEMO_PASS='Lab-Demo-42!'
 
-U1=ossec-demo1 U2=ossec-demo2
+DEMO_PASS='Lab-Demo-42!'
+U1=ossec-demo1
+U2=ossec-demo2
+
 for u in "$U1" "$U2"; do
   ! getent passwd "$u" >/dev/null || die "$u already exists"
 done
+
 cleanup() {
   local u rc=0
+
   for u in "$U1" "$U2"; do
     if getent passwd "$u" >/dev/null; then
-      userdel "$u" || { printf 'Remove %s manually\n' "$u" >&2; rc=1; }
+      userdel "$u" || {
+        printf 'Remove %s manually\n' "$u" >&2
+        rc=1
+      }
     fi
   done
+
   return "$rc"
 }
+
 run useradd -M -U -s /usr/sbin/nologin "$U1"
 run useradd -M -U -s /usr/sbin/nologin "$U2"
 printf '%s:%s\n%s:%s\n' "$U1" "$DEMO_PASS" "$U2" "$DEMO_PASS" | chpasswd
@@ -41,8 +53,10 @@ done
 
 printf '\n### 3. Random salt: same password, different verifiers\n'
 run grep -E "^($U1|$U2):" /etc/shadow
-a=$(mkpasswd -m yescrypt "$DEMO_PASS"); printf '%s\n' "$a"
-b=$(mkpasswd -m yescrypt "$DEMO_PASS"); printf '%s\n' "$b"
+a=$(mkpasswd -m yescrypt "$DEMO_PASS")
+printf '%s\n' "$a"
+b=$(mkpasswd -m yescrypt "$DEMO_PASS")
+printf '%s\n' "$b"
 [[ $a != "$b" ]]
 printf 'DIFFERENT: a fresh random salt each time\n'
 

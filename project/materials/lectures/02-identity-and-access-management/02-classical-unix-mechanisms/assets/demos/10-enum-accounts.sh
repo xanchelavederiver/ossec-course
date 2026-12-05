@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='Enumerate all users and groups via libc getpwent/getgrent (builds 10-enum-accounts.c)'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need gcc

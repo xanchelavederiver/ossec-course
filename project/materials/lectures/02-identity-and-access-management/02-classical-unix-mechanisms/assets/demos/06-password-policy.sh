@@ -1,33 +1,53 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='Classic password policy: aging fields, login.defs defaults, locking, empty hash, group password'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need chage passwd chpasswd useradd userdel groupadd groupdel su newgrp runuser
-DEMO_PASS='Lab-Demo-42!'
 
-U1=ossec-demo1 U2=ossec-demo2 G=ossec-proj G2=ossec-aud
+DEMO_PASS='Lab-Demo-42!'
+U1=ossec-demo1
+U2=ossec-demo2
+G=ossec-proj
+G2=ossec-aud
 GPASS='Audit-Demo-7!'
+
 for u in "$U1" "$U2"; do
   ! getent passwd "$u" >/dev/null || die "$u already exists"
 done
+
 for g in "$G" "$G2"; do
   ! getent group "$g" >/dev/null || die "$g already exists"
 done
+
 cleanup() {
   local u g rc=0
+
   for u in "$U1" "$U2"; do
     if getent passwd "$u" >/dev/null; then
-      userdel -r "$u" 2>/dev/null || userdel "$u" || { printf 'Remove %s manually\n' "$u" >&2; rc=1; }
+      userdel -r "$u" 2>/dev/null ||
+        userdel "$u" || {
+          printf 'Remove %s manually\n' "$u" >&2
+          rc=1
+        }
     fi
   done
+
   for g in "$G" "$G2"; do
     if getent group "$g" >/dev/null; then
-      groupdel "$g" || { printf 'Remove group %s manually\n' "$g" >&2; rc=1; }
+      groupdel "$g" || {
+        printf 'Remove group %s manually\n' "$g" >&2
+        rc=1
+      }
     fi
   done
+
   return "$rc"
 }
+
 run groupadd "$G"
 run groupadd "$G2"
 printf '%s:%s\n' "$G2" "$GPASS" | chgpasswd   # group password: G2 stays member-less
@@ -65,7 +85,8 @@ printf '\n### 5. Group password: "!" vs a hash in /etc/gshadow\n'
 run grep -E "^($G|$G2):" /etc/gshadow
 printf '$ newgrp %s; id -gn   # member %s: no password required\n' "$G" "$U1"
 runuser -u "$U1" -- newgrp "$G" <<< 'id -gn'
-printf '$ newgrp %s; id -gn   # non-member %s: knows the group password (%s – type it at the prompt)\n' "$G2" "$U2" "$GPASS"
+printf '$ newgrp %s; id -gn   # non-member %s: knows the group password (%s – type it at the prompt)\n' \
+  "$G2" "$U2" "$GPASS"
 runuser -u "$U2" -- newgrp "$G2" <<< 'id -gn' || true   # newgrp prompts on the terminal
 printf '$ newgrp %s   # non-member %s: wrong password is rejected\n' "$G2" "$U1"
 printf 'x\n' | runuser -u "$U1" -- newgrp "$G2" || true

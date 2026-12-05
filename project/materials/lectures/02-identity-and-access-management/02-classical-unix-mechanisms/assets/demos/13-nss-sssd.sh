@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='NSS + SSSD: passwd/group from LDAP, custom actions ([!UNAVAIL=return] trap, [SUCCESS=merge]), sss memory cache'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
+
 # Prerequisites: apt-get install slapd ldap-utils sssd libnss-sss
 # (installing libnss-sss appends sss to passwd/group/shadow in /etc/nsswitch.conf:
 #  on Ubuntu Server 26.04 the lines become "files systemd sss").
@@ -15,29 +19,46 @@ need getent id slapd sssd ldapadd ldapsearch debconf-set-selections dpkg-reconfi
 BASE='dc=example,dc=test'
 ADMIN="cn=admin,$BASE"
 LDAP_PW='LabLDAP-42!'
-U1=ossec-demo1 G=developers
+U1=ossec-demo1
+G=developers
 
 ! getent -s files passwd "$U1" >/dev/null || die "$U1 already exists"
 ! getent -s files group "$G" >/dev/null || die "group $G already exists"
-[[ ! -e /etc/sssd/sssd.conf ]] || die '/etc/sssd/sssd.conf already exists; refusing to overwrite'
-grep -Eq '^passwd:.*\bsss\b' /etc/nsswitch.conf || die 'passwd line of nsswitch.conf has no sss source; install libnss-sss'
+[[ ! -e /etc/sssd/sssd.conf ]] ||
+  die '/etc/sssd/sssd.conf already exists; refusing to overwrite'
+grep -Eq '^passwd:.*\bsss\b' /etc/nsswitch.conf ||
+  die 'passwd line of nsswitch.conf has no sss source; install libnss-sss'
+
 install -m 600 /etc/nsswitch.conf "$DEMO_TMP/nsswitch.conf.orig"
-restore_nss() { install -m 644 "$DEMO_TMP/nsswitch.conf.orig" /etc/nsswitch.conf; }
+
+restore_nss() {
+  install -m 644 "$DEMO_TMP/nsswitch.conf.orig" /etc/nsswitch.conf
+}
+
 cleanup() {
   local rc=0
+
   restore_nss 2>/dev/null || rc=1
   systemctl stop sssd 2>/dev/null || true
   rm -f /etc/sssd/sssd.conf
   find /var/lib/sss/db /var/lib/sss/mc -type f -delete 2>/dev/null || true
   systemctl stop slapd 2>/dev/null || true
   ! getent -s files group "$G" >/dev/null || groupdel "$G" || rc=1
+
   if getent -s files passwd "$U1" >/dev/null; then
-    userdel -r "$U1" 2>/dev/null || userdel "$U1" || { printf 'Remove %s manually\n' "$U1" >&2; rc=1; }
+    userdel -r "$U1" 2>/dev/null ||
+      userdel "$U1" || {
+        printf 'Remove %s manually\n' "$U1" >&2
+        rc=1
+      }
   fi
+
   return "$rc"
 }
 
-set_db() { sed -i -E "s/^($1):.*/\1:\t\t$2/" /etc/nsswitch.conf; }
+set_db() {
+  sed -i -E "s/^($1):.*/\1:\t\t$2/" /etc/nsswitch.conf
+}
 
 printf '\n### 0. A local user and a minimal LDAP directory with user dave\n'
 run useradd -m -s /bin/bash "$U1"
@@ -134,8 +155,10 @@ run systemctl start sssd
 sleep 4
 
 printf '\n### 4. [SUCCESS=merge]: one group, members from both sources\n'
-set_db group 'files systemd'    # otherwise groupadd sees the LDAP group and refuses
-run groupadd -g 5100 "$G"       # same name and GID as the LDAP group
+# Otherwise groupadd sees the LDAP group and refuses.
+set_db group 'files systemd'
+# Use the same name and GID as the LDAP group.
+run groupadd -g 5100 "$G"
 run gpasswd -a "$U1" "$G"
 run grep "^$G" /etc/group
 restore_nss

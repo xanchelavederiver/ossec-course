@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='UID inheritance across fork/execve and its edge cases (setuid helper)'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need useradd userdel runuser gcc install
+
 cleanup() {
   rm -f /usr/local/bin/ossec-idprobe /usr/local/bin/ossec-suid-script
   remove_user
 }
+
 new_user
 
 # Small helper: prints getresuid(2), demonstrates fork/execve inheritance.
@@ -85,8 +90,14 @@ int main(int argc, char **argv)
     return 0;
 }
 IDPROBE
-run gcc -Wall -O2 -o "$DEMO_TMP/ossec-idprobe" "$DEMO_TMP/idprobe.c"
-run install -o root -g root -m 4755 "$DEMO_TMP/ossec-idprobe" /usr/local/bin/ossec-idprobe
+run gcc \
+  -Wall -O2 \
+  -o "$DEMO_TMP/ossec-idprobe" \
+  "$DEMO_TMP/idprobe.c"
+run install \
+  -o root -g root -m 4755 \
+  "$DEMO_TMP/ossec-idprobe" \
+  /usr/local/bin/ossec-idprobe
 run ls -l /usr/local/bin/ossec-idprobe
 
 # 1. setuid binary: euid/suid become 0; fork inherits everything, including
@@ -113,6 +124,9 @@ chown root:root /usr/local/bin/ossec-suid-script
 chmod 4755 /usr/local/bin/ossec-suid-script
 run ls -l /usr/local/bin/ossec-suid-script
 run runuser -u "$DEMO_USER" -- /usr/local/bin/ossec-suid-script
-SCRIPT_EUID=$(runuser -u "$DEMO_USER" -- /usr/local/bin/ossec-suid-script | grep -c 'euid=0') || true
+SCRIPT_EUID=$(
+  runuser -u "$DEMO_USER" -- /usr/local/bin/ossec-suid-script |
+    grep -c 'euid=0'
+) || true
 [[ $SCRIPT_EUID == 0 ]] || die 'setuid script unexpectedly gained privileges'
 printf 'fork(2) copies all credentials; execve(2) keeps them unless the file has setuid/setgid.\n'

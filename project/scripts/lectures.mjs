@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -66,6 +66,16 @@ function entryFor(lecture) {
   return entry
 }
 
+function exportName(lecture) {
+  const name = lecture.title
+    .replace(/[<>:"/\\|?*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[. ]+$/g, '')
+  if (!name) usage(`Lecture '${lecture.key}' has no usable title.`)
+  return name
+}
+
 if (command === 'list') {
   for (const lecture of lectures) console.log(`${lecture.key}\t${lecture.title}`)
   process.exit(0)
@@ -85,8 +95,12 @@ function devArguments(entry) {
 for (const lecture of select()) {
   const entry = entryFor(lecture)
   const outputDir = join(root, 'dist', lecture.topicId, lecture.id)
+  const outputName = exportName(lecture)
+  const htmlOutput = join(outputDir, `${outputName}.html`)
+
   if (command === 'copy') {
-    if (!existsSync(join(outputDir, 'index.html'))) usage(`Missing build for ${lecture.key}. Run npm run build:all first.`)
+    const hasBuild = existsSync(join(outputDir, 'index.html')) || existsSync(htmlOutput)
+    if (!hasBuild) usage(`Missing build for ${lecture.key}. Run npm run build:all or export:all first.`)
     const publicDir = resolve(root, '../public/lectures/slides', lecture.topicId, lecture.id)
     rmSync(publicDir, { recursive: true, force: true })
     cpSync(outputDir, publicDir, { recursive: true })
@@ -101,10 +115,17 @@ for (const lecture of select()) {
       if (!withNotes) buildArguments.push('--without-notes')
     }
     slidev(buildArguments, command === 'export' ? { OSSEC_SINGLE_FILE: '1' } : {})
+    if (command === 'export') {
+      const indexOutput = join(outputDir, 'index.html')
+      if (htmlOutput !== indexOutput) {
+        rmSync(htmlOutput, { force: true })
+        renameSync(indexOutput, htmlOutput)
+      }
+    }
   }
   if (command === 'export' && ['pdf', 'all'].includes(format)) {
     mkdirSync(outputDir, { recursive: true })
-    slidev(['export', entry, '--output', join(outputDir, `${lecture.id}.pdf`), '--with-toc'])
+    slidev(['export', entry, '--output', join(outputDir, `${outputName}.pdf`), '--with-toc'])
   }
   if (command === 'export') {
     rmSync(join(outputDir, '404.html'), { force: true })
