@@ -1,4 +1,4 @@
-@@ 51
+@@ 54
 	show_credentials();
 	/* The DAC check happens here: without CAP_DAC_READ_SEARCH in the
 	   effective set the kernel refuses to open a root-only file. */

@@ -1,4 +1,4 @@
-@@ 74
+@@ 77
 	capng_clear(CAPNG_SELECT_CAPS);
 	if (capng_apply(CAPNG_SELECT_CAPS) != 0) {
 		fputs("Cannot drop capability sets\n", stderr);

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/fsuid.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -19,6 +20,8 @@ static void show_sets(const char *phase)
 		exit(EXIT_FAILURE);
 	}
 	puts(phase);
+	printf("uid: ruid=%u euid=%u fsuid=%u\n",
+	       (unsigned)getuid(), (unsigned)geteuid(), (unsigned)setfsuid(-1));
 	while (fgets(line, sizeof(line), status)) {
 		if (!strncmp(line, "CapPrm:", 7) || !strncmp(line, "CapEff:", 7)) {
 			fputs(line, stdout);

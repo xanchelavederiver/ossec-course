@@ -3,14 +3,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/fsuid.h>
 #include <unistd.h>
 
-/* Print the identities (real/effective/saved/fs UID) and the capability
-   sets of the calling thread from /proc/self/status. */
+/* Print the real/effective/fs UIDs and the capability sets of the calling
+   thread from /proc/self/status. */
 static void show_credentials(void)
 {
 	static const char *const fields[] = {
-		"Uid:", "CapInh:", "CapPrm:", "CapEff:", "CapBnd:", "CapAmb:",
+		"CapInh:", "CapPrm:", "CapEff:", "CapBnd:", "CapAmb:",
 		"NoNewPrivs:",
 	};
 	char line[256];
@@ -21,6 +22,8 @@ static void show_credentials(void)
 		perror("fopen /proc/self/status");
 		exit(1);
 	}
+	printf("uid: ruid=%u euid=%u fsuid=%u\n",
+	       (unsigned)getuid(), (unsigned)geteuid(), (unsigned)setfsuid(-1));
 	while (fgets(line, sizeof(line), status)) {
 		for (i = 0; i < sizeof(fields) / sizeof(fields[0]); i++) {
 			if (strncmp(line, fields[i], strlen(fields[i])) == 0) {

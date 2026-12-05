@@ -4,7 +4,7 @@
 # ls -l /home/ossec-bob/bind_low_port
 -rwsr-xr-x 1 root root 17192 Dec  2 13:03 /home/ossec-bob/bind_low_port
 $ /home/ossec-bob/bind_low_port
-uid: real=1001 effective=0
+uid: ruid=1001 euid=0 fsuid=0
 CapInh: 0000000000000000
 CapPrm: 000001ffffffffff
 CapEff: 000001ffffffffff
@@ -20,7 +20,7 @@ bind 127.0.0.1:81: success
 # ls -l /home/ossec-bob/bind_low_port
 -rwsr-xr-x+ 1 root root 17192 Dec  2 13:03 /home/ossec-bob/bind_low_port
 $ /home/ossec-bob/bind_low_port
-uid: real=1001 effective=0
+uid: ruid=1001 euid=0 fsuid=0
 CapInh: 0000000000000000
 CapPrm: 0000000000000400
 CapEff: 0000000000000400
@@ -36,7 +36,7 @@ bind 127.0.0.1:81: success
 # ls -l /home/ossec-bob/bind_low_port
 -rwxr-xr-x+ 1 root root 17192 Dec  2 13:03 /home/ossec-bob/bind_low_port
 $ /home/ossec-bob/bind_low_port
-uid: real=1001 effective=1001
+uid: ruid=1001 euid=1001 fsuid=1001
 CapInh: 0000000000000000
 CapPrm: 0000000000000400
 CapEff: 0000000000000400
@@ -47,7 +47,7 @@ bind 127.0.0.1:81: success
 
 ===== Real UID 0: особые правила снова дают полный набор =====
 # /home/ossec-bob/bind_low_port
-uid: real=0 effective=0
+uid: ruid=0 euid=0 fsuid=0
 CapInh: 0000000000000000
 CapPrm: 000001ffffffffff
 CapEff: 000001ffffffffff

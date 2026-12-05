@@ -5,7 +5,7 @@
 -rwxr-xr-x 1 root root   16912 Dec  3 16:46 /home/ossec-bob/read_protected
 
 $ ./read_protected /etc/shadow
-Uid:	1001	1001	1001	1001
+uid: ruid=1001 euid=1001 fsuid=1001
 CapInh:	0000000000000000
 CapPrm:	0000000000000000
 CapEff:	0000000000000000
@@ -22,7 +22,7 @@ open /etc/shadow: Permission denied
 /home/ossec-bob/read_protected cap_dac_read_search=ep
 
 $ ./read_protected /etc/shadow
-Uid:	1001	1001	1001	1001
+uid: ruid=1001 euid=1001 fsuid=1001
 CapInh:	0000000000000000
 CapPrm:	0000000000000004
 CapEff:	0000000000000004
@@ -67,7 +67,7 @@ ossec-bob:!:20790:0:99999:7:::
 ===== Capability не привязана к одному файлу =====
 
 $ ./read_protected /etc/gshadow
-Uid:	1001	1001	1001	1001
+uid: ruid=1001 euid=1001 fsuid=1001
 CapInh:	0000000000000000
 CapPrm:	0000000000000004
 CapEff:	0000000000000004
@@ -144,7 +144,7 @@ ossec-bob:!::
 # getcap /home/ossec-bob/read_protected
 
 $ ./read_protected /etc/shadow
-Uid:	1001	1001	1001	1001
+uid: ruid=1001 euid=1001 fsuid=1001
 CapInh:	0000000000000000
 CapPrm:	0000000000000000
 CapEff:	0000000000000000

@@ -11,6 +11,7 @@ net.ipv4.ip_unprivileged_port_start = 1024
 
 # runuser -u ossec-bob -- ./listener
 entry
+uid: ruid=1001 euid=1001 fsuid=1001
 CapPrm: 0000000000000000
 CapEff: 0000000000000000
 CAP_NET_BIND_SERVICE absent from permitted
@@ -23,13 +24,16 @@ CAP_NET_BIND_SERVICE absent from permitted
 
 # runuser -u ossec-bob -- ./listener
 entry
+uid: ruid=1001 euid=1001 fsuid=1001
 CapPrm: 0000000000000400
 CapEff: 0000000000000000
 before bind
+uid: ruid=1001 euid=1001 fsuid=1001
 CapPrm: 0000000000000400
 CapEff: 0000000000000400
 bind 127.0.0.1:81: success
 after drop
+uid: ruid=1001 euid=1001 fsuid=1001
 CapPrm: 0000000000000000
 CapEff: 0000000000000000
 listen on bound socket: success

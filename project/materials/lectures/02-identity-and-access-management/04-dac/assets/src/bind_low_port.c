@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/fsuid.h>
 #include <sys/prctl.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -21,8 +22,8 @@ static void show_credentials(void)
 		perror("fopen /proc/self/status");
 		exit(1);
 	}
-	printf("uid: real=%u effective=%u\n",
-	       (unsigned)getuid(), (unsigned)geteuid());
+	printf("uid: ruid=%u euid=%u fsuid=%u\n",
+	       (unsigned)getuid(), (unsigned)geteuid(), (unsigned)setfsuid(-1));
 	while (fgets(line, sizeof(line), status)) {
 		for (i = 0; i < sizeof(fields) / sizeof(fields[0]); i++) {
 			if (strncmp(line, fields[i], strlen(fields[i])) == 0) {

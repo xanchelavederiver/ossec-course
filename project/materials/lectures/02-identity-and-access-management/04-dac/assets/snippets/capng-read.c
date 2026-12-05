@@ -1,6 +1,6 @@
 @@ 2
 #include <cap-ng.h>
-@@ 51
+@@ 54
 	show_sets("entry");
 	if (capng_get_caps_process() != 0) {
 		fputs("Cannot read capability sets\n", stderr);

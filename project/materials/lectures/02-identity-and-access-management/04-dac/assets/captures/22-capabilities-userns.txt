@@ -2,7 +2,7 @@
 # sysctl net.ipv4.ip_unprivileged_port_start
 net.ipv4.ip_unprivileged_port_start = 1024
 $ /home/ossec-bob/bind_low_port
-uid: real=1001 effective=1001
+uid: ruid=1001 euid=1001 fsuid=1001
 CapInh: 0000000000000000
 CapPrm: 0000000000000000
 CapEff: 0000000000000000
@@ -16,7 +16,7 @@ bind 127.0.0.1:81: Permission denied
 user: user:[4026532239]
 net: net:[4026531833]
          0          0          1
-uid: real=0 effective=0
+uid: ruid=0 euid=0 fsuid=0
 CapInh: 0000000000000000
 CapPrm: 000001ffffffffff
 CapEff: 000001ffffffffff
@@ -30,7 +30,7 @@ bind 127.0.0.1:81: Permission denied
 user: user:[4026532240]
 net: net:[4026532241]
          0          0          1
-uid: real=0 effective=0
+uid: ruid=0 euid=0 fsuid=0
 CapInh: 0000000000000000
 CapPrm: 000001ffffffffff
 CapEff: 000001ffffffffff
