@@ -57,13 +57,14 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | `posix-acl-create.c` | `fs/posix_acl.c` | 639–680, 688 |
 | `posix-acl-set.c` | `fs/posix_acl.c` | 939–961 |
 | `posix-acl-get.c` | `fs/posix_acl.c` | 121–193 |
-| `cred-capabilities.h` | `include/linux/cred.h` | 126–130, 143 |
-| `proc-cap-status.c` | `fs/proc/array.c` | 325–329, 334 |
-| `commoncap-exec.c` | `security/commoncap.c` | 919–933, 935–937, 946–961, 966–968, 970–983 |
+| `cred-capabilities.h` | `include/linux/cred.h` | 115–151 |
+| `proc-cap-status.c` | `fs/proc/array.c` | 310–330 |
+| `commoncap-get-file-caps.c` | `security/commoncap.c` | 763–803 |
+| `commoncap-exec.c` | `security/commoncap.c` | 919–1009 |
 | `capability-checks.c` | `kernel/capability.c` | 330–347, 360–364, 413–417 |
 | `security-capable.c` | `security/security.c` | 655–661 |
-| `commoncap-capable.c` | `security/commoncap.c` | 68–82, 88–89, 95–96, 102–103, 124–132 |
-| `inet-bind-service.c` | `net/ipv4/af_inet.c` | 478–479, 483, 514–519 |
+| `commoncap-capable.c` | `security/commoncap.c` | 68–132 |
+| `inet-bind-service.c` | `net/ipv4/af_inet.c` | 478–573 |
 
 The `capng-*.c` excerpts (`capng-read.c`, `capng-activate.c`, `capng-drop.c`)
 are verbatim fragments of the demo program

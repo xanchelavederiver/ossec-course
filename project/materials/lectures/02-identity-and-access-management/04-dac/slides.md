@@ -5915,33 +5915,34 @@ layout: section
 
 # struct cred хранит наборы потока
 
-<div class="grid grid-cols-[1.2fr_1fr] gap-4 mt-2 items-start">
+<div class="grid grid-cols-[1.15fr_1fr] gap-4 mt-2 items-start">
 <div>
 
 <CodeSnippet src="snippets/cred-capabilities.h" title="include/linux/cred.h · struct cred" tag="Linux v7.3" fontSize="0.38rem">
-  <TCallout :line="3" :col="9" :span="62" :n="1" />
-  <TCallout :line="7" :col="9" :span="84" :n="2" />
+  <TCallout :line="12" :rows="5" :col="25" :span="16" :n="1" />
+  <TCallout :line="29" :col="31" :span="8" :n="2" />
 </CodeSnippet>
 
-<div class="text-xs mt-2 space-y-1">
-<div><span class="co-ball">1</span> при проверке ядро читает <code>cap_effective</code></div>
+</div>
+<div>
+
+<CodeSnippet src="snippets/proc-cap-status.c" title="fs/proc/array.c · task_cap()" tag="Linux v7.3" fontSize="0.36rem" />
+
+<div class="text-xs mt-2 space-y-1.5">
+<div><span class="co-ball">1</span> пять наборов capabilities хранятся в <code>struct cred</code>; при проверке ядро читает <code>cap_effective</code></div>
 <div><span class="co-ball">2</span> <code>user_ns</code> задаёт пространство, относительно которого действуют credentials</div>
 </div>
 
-<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs">
+<div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10 text-xs space-y-2">
+<div>
 Опубликованные credentials не редактируются: ядро готовит новый объект
 (<code>prepare_creds()</code>), изменяет его и публикует
 (<code>commit_creds()</code>).
 </div>
-
-</div>
 <div>
-
-<CodeSnippet src="snippets/proc-cap-status.c" title="fs/proc/array.c · формирование полей Cap*" tag="Linux v7.3" fontSize="0.36rem" />
-
-<div class="text-xs mt-2">
 Поля <code>Cap*</code> в <code>/proc</code> читаются напрямую из
 <code>struct cred</code>: вывод демо 16 – это и есть содержимое этих полей.
+</div>
 </div>
 
 </div>
@@ -5961,42 +5962,57 @@ cred, но формируется тем же кодом /proc.
 
 ---
 
-# При execve() ядро строит credentials нового образа
+# При execve() ядро вычисляет credentials новой программы
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/commoncap-exec.c" title="security/commoncap.c · cap_bprm_creds_from_file()" tag="Linux v7.3" fontSize="0.29rem" collapse="2-12,21-29,31-36,38-40,42-45,47-51" maxHeight="330px">
-  <TCallout :line="13" :col="9" :span="57" :n="1" />
-  <TCallout :line="19" :col="9" :span="72" :n="2" />
-  <TCallout :line="30" :col="17" :span="45" :n="3" />
-  <TCallout :line="46" :col="9" :span="77" :n="4" />
-  <TCallout :line="52" :col="9" :rows="4" :span="49" :n="5" />
+<CodeSnippet src="snippets/commoncap-exec.c" title="security/commoncap.c · cap_bprm_creds_from_file()" tag="Linux v7.3" fontSize="0.36rem" collapse="21,25-29,35,52-55,58-61,67-89" height="350px" maxHeight="350px" calloutId="cap-exec">
+  <TCallout :line="13" :col="15" :span="13" :n="1" />
+  <TCallout :line="19" :col="9" :span="22" :n="2" />
+  <TCallout :line="37" :col="22" :span="38" :n="3" />
+  <TCallout :line="56" :col="30" :span="49" :n="4" />
+  <TCallout :line="63" :col="17" :rows="3" :span="18" :n="5" />
 </CodeSnippet>
 
 </div>
-<div class="text-[0.65rem] leading-snug">
-<div class="space-y-1.5">
-<div><span class="co-ball">1</span> <code>get_file_caps()</code> читает файловые capabilities</div>
-<div><span class="co-ball">2</span> отдельная функция применяет особые правила root</div>
-<div><span class="co-ball">3</span> <code>NO_NEW_PRIVS</code> ограничивает рост привилегий</div>
-<div><span class="co-ball">4</span> permitted объединяется с вычисленным ambient</div>
-<div><span class="co-ball">5</span> effective заполняется из permitted либо ambient</div>
+<div>
+
+<CodeSnippet src="snippets/commoncap-get-file-caps.c" title="security/commoncap.c · get_file_caps()" tag="Linux v7.3" fontSize="0.32rem" collapse="4-22,25-33" height="135px" maxHeight="135px" calloutId="get-file-caps">
+  <TCallout :line="23" :rows="2" :col="9" :span="57" :n="6" />
+  <TCallout :line="34" :col="9" :span="64" :n="7" />
+</CodeSnippet>
+
+<div class="text-[0.62rem] leading-snug mt-2">
+<div class="space-y-1">
+<div><CodeCallout target="cap-exec" :line="13" :n="1" /> <code>get_file_caps()</code> читает файловые capabilities</div>
+<div><CodeCallout target="cap-exec" :line="19" :n="2" /> отдельная функция применяет особые правила root</div>
+<div><CodeCallout target="cap-exec" :line="37" :n="3" /> <code>NO_NEW_PRIVS</code> ограничивает рост привилегий</div>
+<div><CodeCallout target="cap-exec" :line="56" :n="4" /> permitted объединяется с вычисленным ambient</div>
+<div><CodeCallout target="cap-exec" :line="63" :rows="3" :n="5" /> effective заполняется из permitted либо ambient</div>
+<div><CodeCallout target="get-file-caps" :line="23" :rows="2" :n="6" /> <code>get_vfs_caps_from_disk()</code> считывает xattr <code>security.capability</code> в <code>vcaps</code></div>
+<div><CodeCallout target="get-file-caps" :line="34" :n="7" /> <code>bprm_caps_from_vfs_caps()</code> вычисляет <code>cap_permitted</code> и устанавливает <code>effective</code>/<code>has_fcap</code></div>
 </div>
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Новые наборы формируются в <code>bprm-&gt;cred</code> – это формулы раздела 7.3,
-записанные кодом.
+Новые наборы формируются в <code>bprm-&gt;cred</code>, следуя формулам, приведённым в разделе 7.3.
+</div>
 </div>
 </div>
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L919">security/commoncap.c#L919–933, 935–937, 946–961, 966–968, 970–983</a>.
+Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L763">security/commoncap.c#L763–803, 919–1009</a>.
 </div>
 
 <Refs ids="linux-kernel man-execve man-capabilities man-prctl" />
 
 <!--
+Справа get_file_caps() показана целиком: начальные проверки отсекают отключённые
+capabilities, nosuid и другое user namespace; get_vfs_caps_from_disk() читает xattr,
+bprm_caps_from_vfs_caps() преобразует их в наборы bprm. Выноски 6 и 7 разделяют
+чтение xattr и преобразование в наборы bprm. Свёрнуты предварительные проверки,
+поясняющий комментарий и диагностика ошибки чтения; сигнатура, оба вызова и
+завершение функции остаются видимыми.
 Чтение листинга по выноскам: get_file_caps извлекает F(); handle_privileged_root
 реализует условно полные наборы UID 0 (раздел 7.4); при небезопасном exec и
 NO_NEW_PRIVS новый permitted пересекается со старым (гарантия no_new_privs из
@@ -6004,29 +6020,30 @@ NO_NEW_PRIVS новый permitted пересекается со старым (г
 объединяется с ambient, effective вычисляется последним. Формулы слайда
 «Преобразование capabilities при execve()» читаются здесь построчно. Прежний образ
 не изменяется до успешного завершения execve. Свёрнуты комментарии и
-вспомогательные присваивания; все выноски на видимых строках.
+завершающие проверки audit/secureexec; основные вычисления развёрнуты, а выноски
+прокручивают листинг к соответствующим строкам.
 -->
 
 ---
 
-# Проверка bind() учитывает пространство имён сети
+# Проверка bind() учитывает сетевой namespace
 
 <div class="grid grid-cols-[1.25fr_1fr] gap-3 mt-1 items-start">
 <div>
 
-<CodeSnippet src="snippets/inet-bind-service.c" title="net/ipv4/af_inet.c · __inet_bind()" tag="Linux v7.3" fontSize="0.34rem">
-  <TCallout :line="4" :col="9" :span="31" :n="1" />
-  <TCallout :line="8" :rows="2" :col="9" :span="56" :n="2" />
-  <TCallout :line="10" :col="13" :span="49" :n="3" />
+<CodeSnippet src="snippets/inet-bind-service.c" title="net/ipv4/af_inet.c · __inet_bind()" tag="Linux v7.3" fontSize="0.38rem" collapse="21-36,43-87" height="350px" maxHeight="350px" calloutId="inet-bind">
+  <TCallout :line="6" :col="21" :span="19" :n="1" />
+  <TCallout :line="40" :col="13" :span="53" :n="2" />
+  <TCallout :line="41" :col="13" :span="48" :n="3" />
 </CodeSnippet>
 
 </div>
 <div class="text-[0.65rem] leading-snug space-y-1.5">
-<div><span class="co-ball">1</span> сетевой namespace сокета: <code>net = sock_net(sk)</code></div>
-<div><span class="co-ball">2</span> условие защищённого порта: порт ненулевой и ниже <code>ip_unprivileged_port_start</code></div>
-<div><span class="co-ball">3</span> <code>ns_capable(net-&gt;user_ns, CAP_NET_BIND_SERVICE)</code>: целевое пространство – <b>владелец сетевого namespace</b></div>
+<div><CodeCallout target="inet-bind" :line="6" :n="1" /> сетевой namespace сокета: <code>net = sock_net(sk)</code></div>
+<div><CodeCallout target="inet-bind" :line="40" :n="2" /> условие защищённого порта: порт ненулевой и ниже <code>ip_unprivileged_port_start</code></div>
+<div><CodeCallout target="inet-bind" :line="41" :n="3" /> <code>ns_capable(net-&gt;user_ns, CAP_NET_BIND_SERVICE)</code>: проверка наличия бита в <b>целевом сетевом namespace</b></div>
 <div class="mt-2 p-2 border-l-4 border-sky-500 bg-sky-500/10">
-Одна строка ядра объясняет демо 21 (два network namespace) и <code>EACCES</code>
+Одна проверка в коде ядра объясняет демо 21 (два network namespace) и <code>EACCES</code>
 после сброса capability в демо 24.
 </div>
 </div>
@@ -6046,7 +6063,7 @@ capability осмысленна только вместе со своим user n
 
 ---
 
-# capable() проходит через LSM и проверяет effective
+# capable() проходит через LSM и проверяет effective набор
 
 <BlockFlow size="0.4rem" :blocks="[
   { head: 'capable(cap)', mono: true, sub: 'init_user_ns', flex: 0.95 },
@@ -6059,36 +6076,36 @@ capability осмысленна только вместе со своим user n
 <div class="grid grid-cols-[1.1fr_1fr] gap-3 mt-2 items-start">
 <div>
 
-<CodeSnippet src="snippets/capability-checks.c" title="kernel/capability.c · capable()/ns_capable()" tag="Linux v7.3" fontSize="0.28rem" maxHeight="245px">
-  <TCallout :line="12" :col="9" :span="65" :n="1" />
-  <TCallout :line="28" :col="9" :span="39" :n="2" />
+<CodeSnippet src="snippets/capability-checks.c" title="kernel/capability.c · capable()/ns_capable()" tag="Linux v7.3" fontSize="0.34rem" height="245px" maxHeight="245px" calloutId="capability-checks">
+  <TCallout :line="12" :col="19" :span="48" :n="1" />
+  <TCallout :line="28" :col="16" :span="31" :n="2" />
 </CodeSnippet>
 
 </div>
 <div>
 
-<CodeSnippet src="snippets/security-capable.c" title="security/security.c · LSM-хук" tag="Linux v7.3" fontSize="0.3rem">
-  <TCallout :line="6" :col="9" :span="52" :n="3" />
+<CodeSnippet src="snippets/security-capable.c" title="security/security.c · LSM-хук" tag="Linux v7.3" fontSize="0.34rem" calloutId="security-capable">
+  <TCallout :line="6" :col="16" :span="44" :n="3" />
 </CodeSnippet>
 
-<CodeSnippet src="snippets/commoncap-capable.c" title="security/commoncap.c · cap_capable_helper()" tag="Linux v7.3" fontSize="0.27rem" maxHeight="175px" class="mt-1">
-  <TCallout :line="15" :col="17" :span="65" :n="4" />
+<CodeSnippet src="snippets/commoncap-capable.c" title="security/commoncap.c · cap_capable_helper()/cap_capable()" tag="Linux v7.3" fontSize="0.32rem" collapse="8-12,18-22,26-30,34-37,44-56" height="175px" maxHeight="175px" class="mt-1" calloutId="commoncap-capable">
+  <TCallout :line="15" :col="32" :span="50" :n="4" />
 </CodeSnippet>
 
 </div>
 </div>
 
-<div class="grid grid-cols-2 gap-x-4 text-[0.62rem] leading-snug mt-1">
-<div><span class="co-ball">1</span> <code>ns_capable_common()</code> вызывает <code>security_capable()</code> с текущими credentials</div>
-<div><span class="co-ball">2</span> <code>capable()</code> задаёт <code>init_user_ns</code></div>
-<div><span class="co-ball">3</span> <code>call_int_hook()</code> вызывает capable-хуки LSM по порядку до первого отказа</div>
-<div><span class="co-ball">4</span> capability LSM читает <code>cap_effective</code> и сравнивает пространства имён</div>
+<div class="grid grid-cols-4 gap-x-3 text-[0.58rem] leading-snug mt-1">
+<div><CodeCallout target="capability-checks" :line="12" :n="1" /> <code>ns_capable_common()</code> вызывает <code>security_capable()</code> с текущими credentials</div>
+<div><CodeCallout target="capability-checks" :line="28" :n="2" /> <code>capable()</code> задаёт <code>init_user_ns</code></div>
+<div><CodeCallout target="security-capable" :line="6" :n="3" /> <code>call_int_hook()</code> вызывает capable-хуки LSM по порядку до первого отказа</div>
+<div><CodeCallout target="commoncap-capable" :line="15" :n="4" /> capability LSM читает <code>cap_effective</code> и сравнивает пространства имён</div>
 </div>
 
 <div class="text-[0.65rem] opacity-70 mt-1">
 Linux v7.3: <a href="https://github.com/torvalds/linux/blob/v7.3/kernel/capability.c#L330">kernel/capability.c#L330–347, 360–364, 413–417</a> ·
 <a href="https://github.com/torvalds/linux/blob/v7.3/security/security.c#L655">security.c#L655–661</a> ·
-<a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L68">commoncap.c#L68–103, 124–132</a>.
+<a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L68">commoncap.c#L68–132</a>.
 </div>
 
 <Refs ids="linux-kernel man-capabilities man-user-namespaces" />
@@ -6112,15 +6129,15 @@ capable/ns_capable возвращают bool, cap_capable – 0 или отри�
 <div class="grid grid-cols-2 gap-3 mt-3 text-xs">
 <div class="p-3 border-l-4 border-sky-500 bg-sky-500/10">
 <b>1. Каково состояние потока?</b><br/>
-UID/GID, permitted, effective, inheritable, bounding, ambient и
-<code>NoNewPrivs</code>. Проверка читает effective; пустой effective ещё не
+UID/GID, <code>securebits</code>, permitted, effective, inheritable, bounding,
+ambient и <code>NoNewPrivs</code>. Проверка читает effective; пустой effective ещё не
 означает необратимого сброса полномочий.
 </div>
 <div class="p-3 border-l-4 border-teal-500 bg-teal-500/10">
 <b>2. Какие переходы произошли?</b><br/>
-<code>fork()</code> копирует наборы, <code>execve()</code> пересчитывает их по
-файлу, inheritable, bounding и ambient; смена UID и <code>no_new_privs</code>
-добавляют свои правила.
+<code>fork()</code> копирует, <code>execve()</code> пересчитывает наборы
+inheritable, bounding и ambient по файлу; <code>securebits</code>, смена UID и
+<code>no_new_privs</code> изменяют правила этих переходов.
 </div>
 <div class="p-3 border-l-4 border-amber-500 bg-amber-500/10">
 <b>3. К какой области относится проверка?</b><br/>
@@ -6137,16 +6154,14 @@ DAC/ACL, immutable, read-only FS, LSM, seccomp и проверки аргуме�
 </div>
 
 <div class="mt-4 p-3 border-l-4 border-sky-500 bg-sky-500/10">
-<b>Центральный вывод:</b> capabilities разделяют полномочия root по операциям,
-но не заменяют разграничение доступа. Минимальная конфигурация связывает
-конкретную проверку ядра, узкую область действия, защищённый исполняемый файл
-и явно проверенные переходы <code>execve()</code>.
+<b>Главный вывод:</b> capabilities разделяют полномочия root по операциям,
+но не заменяют разграничение доступа.
 </div>
 
 <div class="mt-2 text-xs">
-Раздел 8 возвращается к <code>open()</code>, созданию и удалению: на этих путях
-DAC/ACL, capabilities, дополнительные атрибуты и LSM встречаются в конкретном
-порядке.
+Раздел 8 возвращается к  открытию, созданию и удалению: на этих путях
+DAC/ACL, capabilities, дополнительные атрибуты и LSM используются в проверках 
+в определённом порядке.
 </div>
 
 <Refs ids="kerrisk-tlpi man-capabilities man-acl capabilities-review linux-kernel" />
@@ -6155,7 +6170,9 @@ DAC/ACL, capabilities, дополнительные атрибуты и LSM вс
 Финальный синтез – четыре вопроса технического обзора, теперь каждый подкреплён
 материалом раздела: состояние потока (7.2, демо 16), переходы (7.3–7.4, демо
 17–20), область действия (7.4, демо 21), остальные проверки (разделы 2 и 6,
-слайд о LSM). Программный интерфейс (7.5, демо 24) показал жизненный цикл
+слайд о LSM). Поле securebits в struct cred относится к обоим первым вопросам:
+оно изменяет правила для UID 0, setuid-переходов и сохранения capabilities.
+Программный интерфейс (7.5, демо 24) показал жизненный цикл
 capability-aware службы: получить, активировать, использовать, сбросить.
 Проверка усвоения: студент объясняет разницу =p и =ep, три вклада в новый
 permitted, отказ execve() при bounding и разные результаты bind() в двух
