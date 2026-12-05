@@ -10,6 +10,9 @@ PORT ?=
 PASSWORD ?=
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export LAB
+export LECTURER_NAME
+export LECTURER_EMAIL
+export LECTURE_DATE
 
 .PHONY: labs labs-html labs-pdf labs-image labs-list labs-ruby lectures lectures-slides lectures-export lecture-dev help
 

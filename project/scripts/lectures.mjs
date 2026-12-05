@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const catalog = JSON.parse(readFileSync(join(root, 'lectures.json'), 'utf8'))
 const [command = 'list', ...args] = process.argv.slice(2)
-const valueOptions = ['--format', '--host', '--port', '--password']
+const valueOptions = [
+  '--format', '--host', '--port', '--password',
+  '--lecturer-name', '--lecturer-email', '--lecture-date',
+]
 const isAll = args.includes('--all')
 const withNotes = args.includes('--with-notes')
 function option(name) {
@@ -17,6 +20,11 @@ const format = option('--format') ?? 'pdf'
 const host = option('--host')
 const port = option('--port')
 const password = option('--password')
+const lecturerEnv = Object.fromEntries([
+  ['VITE_LECTURER_NAME', option('--lecturer-name') ?? process.env.LECTURER_NAME],
+  ['VITE_LECTURER_EMAIL', option('--lecturer-email') ?? process.env.LECTURER_EMAIL],
+  ['VITE_LECTURE_DATE', option('--lecture-date') ?? process.env.LECTURE_DATE],
+].filter(([, value]) => value !== undefined))
 const target = args.find((argument, index) => (
   !argument.startsWith('--') && !valueOptions.includes(args[index - 1])
 ))
@@ -32,13 +40,14 @@ const lectures = catalog.topics.flatMap((topic) => topic.lectures.map((lecture) 
 function usage(message) {
   if (message) console.error(`Error: ${message}\n`)
   console.log('Usage: node scripts/lectures.mjs <list|dev|build|export|copy> [<topic>/<lecture>|--all] [--format html|pdf|all] [--with-notes] [--host <ip>] [--port <n>] [--password <secret>]')
+  console.log('Lecturer metadata: [--lecturer-name <name>] [--lecturer-email <email>] [--lecture-date <date>]')
   process.exit(message ? 1 : 0)
 }
 
 function slidev(arguments_, env = {}) {
   const executable = process.platform === 'win32' ? 'slidev.cmd' : 'slidev'
   const binary = join(root, 'node_modules', '.bin', executable)
-  const result = spawnSync(binary, arguments_, { cwd: root, stdio: 'inherit', env: { ...process.env, ...env } })
+  const result = spawnSync(binary, arguments_, { cwd: root, stdio: 'inherit', env: { ...process.env, ...lecturerEnv, ...env } })
   if (result.error) throw result.error
   if (result.status !== 0) process.exit(result.status ?? 1)
 }

@@ -1,10 +1,10 @@
 # Source-code snippets
 
 Verbatim excerpts shown via the `CodeSnippet` component. Kernel snippets come
-from **Linux v6.18 (LTS)** («Исходный код ядра» slides); section-5 snippets
+from **Linux v7.3** («Исходный код ядра» slides); section-5 snippets
 come from **glibc 2.43**, **libxcrypt v4.5.1**, **shadow 4.17.4** and the
 lecture's own demo programs. Source trees: sparse clones in `.sources/kernel`
-(tag `v6.18`), `.sources/glibc` (tag `glibc-2.43`, cloned from
+(tag `v7.3`), `.sources/glibc` (tag `glibc-2.43`, cloned from
 sourceware.org), `.sources/libxcrypt` (tag `v4.5.1`), `.sources/shadow`
 (tag `4.17.4`). Links on the slides point to `github.com/torvalds/linux`,
 sourceware.org gitweb (glibc), `github.com/besser82/libxcrypt` and
@@ -20,16 +20,16 @@ are 1-based rows of the shown excerpt (skip rows count) and tab-expanded
 | Snippet | Source | Lines |
 |---|---|---|
 | `uidgid_types.h` | `include/linux/uidgid_types.h` | 7–13 |
-| `cred-group_info.h` | `include/linux/cred.h` | 23–30 |
-| `cred-struct.h` | `include/linux/cred.h` | 111–120, 141, 147 |
-| `cred-current.h` | `include/linux/cred.h` | 352–357, 359, 363 |
+| `cred-group_info.h` | `include/linux/cred.h` | 25–32 |
+| `cred-struct.h` | `include/linux/cred.h` | 115–124, 145, 151 |
+| `cred-current.h` | `include/linux/cred.h` | 376–381, 383, 387 |
 | `sys-getuid.c` | `kernel/sys.c` | 1027–1037 |
-| `namei-acl_permission_check.c` | `fs/namei.c` | 381–385, 409–415, 424–425, 432–440 |
-| `fork-copy_process.c` | `kernel/fork.c` | 1926–1931, 2046–2048 |
-| `cred-prepare_creds.c` | `kernel/cred.c` | 206–210, 218–219 |
-| `cred-copy_creds.c` | `kernel/cred.c` | 290–293, 299–305, 309–314, 344 |
-| `exec-bprm_fill_uid.c` | `fs/exec.c` | 1534–1540, 1544–1552, 1561, 1575–1578, 1584 |
-| `commoncap-fix-ids.c` | `security/commoncap.c` | 953–954 |
+| `namei-acl_permission_check.c` | `fs/namei.c` | 438–442, 466–472, 481–482, 489–497 |
+| `fork-copy_process.c` | `kernel/fork.c` | 2021–2026, 2183–2185 |
+| `cred-prepare_creds.c` | `kernel/cred.c` | 179–183, 191–192 |
+| `cred-copy_creds.c` | `kernel/cred.c` | 263–266, 272–278, 283–288, 318 |
+| `exec-bprm_fill_uid.c` | `fs/exec.c` | 1643–1649, 1653–1661, 1670, 1684–1687, 1693 |
+| `commoncap-fix-ids.c` | `security/commoncap.c` | 963–964 |
 
 Section 5 (идентификация и аутентификация в приложениях):
 

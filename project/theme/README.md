@@ -6,6 +6,10 @@ For a new visual identity, begin with the CSS variables in `styles/index.css`. K
 
 ## Components
 
+- **LecturerDetails** — optional lecturer name, email, and lecture date for a
+  title slide. Values come from `LECTURER_NAME`, `LECTURER_EMAIL`, and
+  `LECTURE_DATE` through the lecture launcher; empty or unset fields render
+  nothing.
 - **TerminalCapture** + **TCallout** — captured demo transcript with positioned
   annotations. Plain transcripts are coloured like a standard bash session
   (green `$ ` / red `# ` prompt, bold command, muted trailing `# …` comment);
@@ -46,7 +50,7 @@ For a new visual identity, begin with the CSS variables in `styles/index.css`. K
   Clicking an external bubble centres its target where possible and does nothing
   when the snippet fits vertically. Other props: `lang` (`c`/`cpp`; anything else
   renders unhighlighted), `title`, `tag` (muted right side of the title bar,
-  e.g. "Linux v6.18"), `plain`, `highlight`, `maxHeight`, `fontSize`,
+  e.g. "Linux v7.3"), `plain`, `highlight`, `maxHeight`, `fontSize`,
   `padBottom`.
 - **BlockFlow** — horizontal scheme of blocks connected by arrows (subject →
   reference monitor → object, KDF pipelines). Blocks take `head`/`q`/`sub`,

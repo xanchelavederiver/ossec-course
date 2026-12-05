@@ -27,6 +27,15 @@ npm run export -- 02-identity-and-access-management/03-pam --format all
 
 `build` creates a hosted, multi-file HTML application at `dist/<topic>/<lecture>/`. `export --format html` instead creates a single-file `index.html` that can be opened directly through `file://`, without a local server. Local application resources are embedded; configured remote fonts and the Slidev favicon still require their CDNs, while offline rendering falls back to local fonts. Presenter notes are excluded by default; pass `--with-notes` to retain them. `--format pdf` writes `<lecture>.pdf`, and `--format all` produces both formats. Every export also copies `assets/demos/` to `demos/` (excluding `README.md`) and `assets/src/` to `src/`, preserving the paths shown on the slides.
 
+The `LecturerDetails` title-slide component (currently used by lecture 2) supports optional metadata. Set `LECTURER_NAME`, `LECTURER_EMAIL`, and `LECTURE_DATE` in the environment for `dev`, `build`, or `export`; unset or empty fields are not rendered. The equivalent CLI options are `--lecturer-name`, `--lecturer-email`, and `--lecture-date`, and they take precedence over the environment.
+
+```sh
+LECTURER_NAME="Jane Doe" LECTURER_EMAIL="jane@example.com" LECTURE_DATE="2026-12-15" \
+  npm run build -- 02-identity-and-access-management/02-classical-unix-mechanisms
+npm run export -- 02-identity-and-access-management/02-classical-unix-mechanisms \
+  --format all --lecturer-name "Jane Doe" --lecturer-email jane@example.com --lecture-date 2026-12-15
+```
+
 Use `npm run build:all` or `npm run export:all` for the complete course. The commands run through Node.js rather than shell scripts, making the same invocations work in PowerShell, cmd, Bash, and Linux CI.
 
 From the repository root, `make lectures-slides` (or `make lectures`) builds every

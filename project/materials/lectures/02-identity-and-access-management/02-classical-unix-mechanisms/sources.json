@@ -21,7 +21,7 @@
   { "id": "man-seteuid", "text": "seteuid(2) – Linux man-pages.", "url": "https://man7.org/linux/man-pages/man2/seteuid.2.html" },
   { "id": "man-setresuid", "text": "setresuid(2) – Linux man-pages.", "url": "https://man7.org/linux/man-pages/man2/setresuid.2.html" },
   { "id": "man-execve", "text": "execve(2) – Linux man-pages.", "url": "https://man7.org/linux/man-pages/man2/execve.2.html" },
-  { "id": "linux-kernel", "text": "The Linux kernel source tree, v6.18 LTS (include/linux/cred.h, kernel/cred.c, kernel/sys.c, fs/exec.c, security/commoncap.c).", "url": "https://github.com/torvalds/linux/tree/v6.18" },
+  { "id": "linux-kernel", "text": "The Linux kernel source tree, v7.3 (include/linux/cred.h, kernel/cred.c, kernel/sys.c, fs/namei.c, kernel/fork.c, fs/exec.c, security/commoncap.c).", "url": "https://github.com/torvalds/linux/tree/v7.3" },
   { "id": "kerrisk-tlpi", "text": "Kerrisk M. The Linux Programming Interface: A Linux and UNIX System Programming Handbook. – San Francisco: No Starch Press, 2010. – Ch. 8 «Users and Groups», ch. 9 «Process Credentials», ch. 38 «Writing Secure Privileged Programs».", "url": "https://man7.org/tlpi/" },
   { "id": "man-shadow", "text": "shadow(5) – Linux man-pages.", "url": "https://man7.org/linux/man-pages/man5/shadow.5.html" },
   { "id": "man-gshadow", "text": "gshadow(5) – Linux man-pages.", "url": "https://man7.org/linux/man-pages/man5/gshadow.5.html" },

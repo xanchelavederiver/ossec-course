@@ -35,6 +35,15 @@ make lectures-export
 заметки докладчика по умолчанию не экспортируются. Шрифты и значок Slidev по-прежнему
 могут загружаться из CDN, но содержимое слайдов доступно и без сети.
 
+Для необязательных сведений о докладчике на титульном слайде лекции 2 задайте
+`LECTURER_NAME`, `LECTURER_EMAIL` и `LECTURE_DATE`. Пустые и незаданные поля
+не отображаются. Переменные работают с обеими целями:
+
+```sh
+make lectures-slides LECTURER_NAME="Иван Иванов" LECTURER_EMAIL=ivanov@example.com LECTURE_DATE=2026-12-15
+make lectures-export LECTURER_NAME="Иван Иванов" LECTURER_EMAIL=ivanov@example.com LECTURE_DATE=2026-12-15
+```
+
 ### Dev-сервер для отдельной лекции
 
 Лекция задаётся как `<topic>/<lecture>` — идентификаторы темы и лекции из

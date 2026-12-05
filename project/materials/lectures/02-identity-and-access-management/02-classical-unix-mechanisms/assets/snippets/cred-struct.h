@@ -1,4 +1,4 @@
-@@ 111
+@@ 115
 struct cred {
 	atomic_long_t	usage;
 	kuid_t		uid;		/* real UID of the task */
@@ -9,7 +9,7 @@ struct cred {
 	kgid_t		egid;		/* effective GID of the task */
 	kuid_t		fsuid;		/* UID for VFS ops */
 	kgid_t		fsgid;		/* GID for VFS ops */
-@@ 141
+@@ 145
 	struct group_info *group_info;	/* supplementary groups for euid/fsgid */
-@@ 147
+@@ 151
 } __randomize_layout;

@@ -17,6 +17,8 @@ defaults:
 
 ## Классические механизмы управления пользователями в ОС Unix
 
+<LecturerDetails />
+
 <!--
 Новая версия лекции. Слайды постепенно переносятся из
 02-classical-unix-mechanisms_old/slides.md.
@@ -1534,12 +1536,12 @@ layout: section
 <div class="grid grid-cols-[1.25fr_1fr] gap-4">
 <div>
 
-<CodeSnippet src="snippets/cred-struct.h" title="include/linux/cred.h" tag="Linux v6.18">
+<CodeSnippet src="snippets/cred-struct.h" title="include/linux/cred.h" tag="Linux v7.3">
   <TCallout :line="3" :col="9" :span="6" :rows="8" :n="1" />
   <TCallout :line="12" :col="9" :span="30" :n="2" />
 </CodeSnippet>
 
-- Все идентификаторы процесса живут в одной структуре **`struct cred`** – вместе с capabilities, keyrings и ссылкой на user namespace (строки 121–140 опущены).
+- Все идентификаторы процесса живут в одной структуре **`struct cred`** – вместе с capabilities, keyrings и ссылкой на user namespace (строки 125–144 опущены).
 - `task_struct` каждого процесса держит указатель на **неизменяемый** `cred`: смена идентификаторов – это подготовка новой копии (`prepare_creds`) и её атомарная фиксация (`commit_creds`).
 
 </div>
@@ -1558,9 +1560,9 @@ layout: section
 </div>
 
 <div class="text-xs opacity-70 mt-2">
-Linux v6.18 (LTS):
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/cred.h#L111">include/linux/cred.h#L111</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/uidgid_types.h#L7">uidgid_types.h#L7</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/cred.h#L115">include/linux/cred.h#L115</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/uidgid_types.h#L7">uidgid_types.h#L7</a>.
 </div>
 
 <Refs ids="linux-kernel man-credentials" />
@@ -1581,7 +1583,7 @@ Linux v6.18 (LTS):
 <div class="grid grid-cols-2 gap-4">
 <div>
 
-<CodeSnippet src="snippets/cred-current.h" title="include/linux/cred.h" tag="Linux v6.18">
+<CodeSnippet src="snippets/cred-current.h" title="include/linux/cred.h" tag="Linux v7.3">
   <TCallout :line="3" :col="9" :span="20" :n="1" />
 </CodeSnippet>
 
@@ -1604,9 +1606,9 @@ Linux v6.18 (LTS):
 </div>
 
 <div class="text-xs opacity-70 mt-2">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/include/linux/cred.h#L352">cred.h#L352</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/kernel/sys.c#L1033">sys.c#L1033</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/include/linux/cred.h#L376">cred.h#L376</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/kernel/sys.c#L1033">sys.c#L1033</a>.
 </div>
 
 <Refs ids="linux-kernel" />
@@ -1624,15 +1626,15 @@ user namespace – поэтому в контейнере вы можете ви
 <div class="grid grid-cols-[1.25fr_1fr] gap-4">
 <div>
 
-<CodeSnippet src="snippets/namei-acl_permission_check.c" title="fs/namei.c" tag="Linux v6.18">
+<CodeSnippet src="snippets/namei-acl_permission_check.c" title="fs/namei.c" tag="Linux v7.3">
   <TCallout :line="9" :col="43" :span="15" :n="1" />
   <TCallout :line="20" :col="21" :span="25" :n="2" />
 </CodeSnippet>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/namei.c#L381">fs/namei.c#L381</a>
-(сравнение с fsuid – строка 411).
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/namei.c#L438">fs/namei.c#L438</a>
+(сравнение с fsuid – строка 468).
 </div>
 
 </div>
@@ -1671,7 +1673,7 @@ fsuid следует за euid: каждое изменение euid вырав�
 обычных процессов это одно и то же; комментарий к generic_permission() прямо объясняет
 замысел: "We use 'fsuid' for this, letting us set arbitrary permissions for filesystem
 access without changing the 'normal' uids which are used for other things" (fs/namei.c,
-строки 450–452). Детали алгоритма (быстрый путь mask*0111, сдвиги mode >>= 6 / >>= 3,
+строки 507–509). Детали алгоритма (быстрый путь mask*0111, сдвиги mode >>= 6 / >>= 3,
 ACL) здесь сознательно не разбираем – это материал лекции 4.
 -->
 
@@ -1682,7 +1684,7 @@ ACL) здесь сознательно не разбираем – это мат
 <div class="grid grid-cols-2 gap-4">
 <div>
 
-<CodeSnippet src="snippets/fork-copy_process.c" title="kernel/fork.c" tag="Linux v6.18">
+<CodeSnippet src="snippets/fork-copy_process.c" title="kernel/fork.c" tag="Linux v7.3">
   <TCallout :line="8" :col="18" :span="26" :n="1" />
 </CodeSnippet>
 
@@ -1696,10 +1698,10 @@ ACL) здесь сознательно не разбираем – это мат
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/kernel/fork.c#L2046">fork.c#L2046</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/kernel/cred.c#L290">cred.c#L290</a> ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/kernel/cred.c#L219">cred.c#L219</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/kernel/fork.c#L2183">fork.c#L2183</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/kernel/cred.c#L263">cred.c#L263</a> ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/kernel/cred.c#L191">cred.c#L191</a>.
 </div>
 
 </div>
@@ -1735,7 +1737,7 @@ Linux v6.18:
 <div class="grid grid-cols-[1.3fr_1fr] gap-4">
 <div>
 
-<CodeSnippet src="snippets/exec-bprm_fill_uid.c" title="fs/exec.c" tag="Linux v6.18">
+<CodeSnippet src="snippets/exec-bprm_fill_uid.c" title="fs/exec.c" tag="Linux v7.3">
   <TCallout :line="6" :col="9" :span="18" :n="1" />
   <TCallout :line="15" :col="9" :span="32" :n="2" />
   <TCallout :line="23" :col="17" :span="44" :n="3" />
@@ -1766,10 +1768,10 @@ Linux v6.18:
 </div>
 
 <div class="text-xs opacity-70 mt-1">
-Linux v6.18:
-<a href="https://github.com/torvalds/linux/blob/v6.18/fs/exec.c#L1534">exec.c#L1534</a>
-(вызывается из execve(2); присваивание euid – строка 1577) ·
-<a href="https://github.com/torvalds/linux/blob/v6.18/security/commoncap.c#L953">commoncap.c#L953</a>.
+Linux v7.3:
+<a href="https://github.com/torvalds/linux/blob/v7.3/fs/exec.c#L1643">exec.c#L1643</a>
+(вызывается из execve(2); присваивание euid – строка 1686) ·
+<a href="https://github.com/torvalds/linux/blob/v7.3/security/commoncap.c#L963">commoncap.c#L963</a>.
 </div>
 
 <Refs ids="linux-kernel man-execve" />
