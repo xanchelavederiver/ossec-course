@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='ulimit: display limits, soft vs hard'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-cleanup() { remove_users; }
+
+cleanup() {
+  remove_users
+}
 new_users "$U1"
 
 as "$U1" 'ulimit -a'

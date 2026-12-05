@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_time: deny ssh login to a user at any time of day'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need sshd grep sed
+
 cleanup() {
   restore_files
   remove_user

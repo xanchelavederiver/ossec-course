@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_limits: постоянный жёсткий лимит fsize, применяемый при входе по ssh'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
+
 need sshd ssh expect python3
 cleanup() {
   [[ -n ${SSHD_PID:-} ]] && kill "$SSHD_PID" 2>/dev/null

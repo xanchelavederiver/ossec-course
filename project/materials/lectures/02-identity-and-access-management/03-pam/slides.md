@@ -17,6 +17,8 @@ defaults:
 
 ## Pluggable Authentication Modules
 
+<LecturerDetails />
+
 <!--
 Сквозные правила деки: номер слайда – в правом нижнем углу (тема);
 внизу каждого слайда (кроме демо) – блок «Источники: [n]» (<Refs ids="…"/>,

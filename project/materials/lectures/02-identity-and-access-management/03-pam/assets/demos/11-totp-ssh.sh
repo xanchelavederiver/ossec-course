@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='libpam-google-authenticator: TOTP as a second factor for sshd'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need apt-get sshd sed grep runuser
+
 cleanup() {
   restore_files
   if command -v systemctl >/dev/null && systemctl is-active -q ssh; then
@@ -27,7 +31,9 @@ run grep google /etc/pam.d/sshd
 # sshd converses with PAM modules only over keyboard-interactive.
 sed -i 's/^KbdInteractiveAuthentication no/KbdInteractiveAuthentication yes/' /etc/ssh/sshd_config
 run grep '^KbdInteractiveAuthentication' /etc/ssh/sshd_config
-if command -v systemctl >/dev/null && systemctl is-active -q ssh; then systemctl reload ssh; fi
+if command -v systemctl >/dev/null && systemctl is-active -q ssh; then
+  systemctl reload ssh
+fi
 
 printf '\n--- 3. after enrolment try: ssh %s@<vm>  # Password: then Verification code: ---\n' "$DEMO_USER"
 pause_demo

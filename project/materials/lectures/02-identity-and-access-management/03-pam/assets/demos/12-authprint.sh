@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='authprint: a PAM-aware application built with libpam (src/authprint.c)'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need apt-get gcc grep runuser
+
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../src" && pwd)"
 cleanup() {
   rm -f /usr/local/bin/authprint /etc/pam.d/authprint /etc/authprint.allow
@@ -14,7 +18,10 @@ echo "$DEMO_USER:Winter#2026x" | chpasswd
 apt-get install -y libpam0g-dev >/dev/null
 
 printf '\n--- 1. build and install ---\n'
-run gcc -Wall "$SRC_DIR/authprint.c" -o "$DEMO_TMP/authprint" -lpam -lpam_misc
+run gcc \
+  -Wall "$SRC_DIR/authprint.c" \
+  -o "$DEMO_TMP/authprint" \
+  -lpam -lpam_misc
 install -m 755 "$DEMO_TMP/authprint" /usr/local/bin/authprint
 
 printf '\n--- 2. without /etc/pam.d/authprint the service "other" applies ---\n'

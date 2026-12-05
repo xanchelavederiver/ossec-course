@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='cgroup2: asynchronous freezing and atomic subtree kill'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-cleanup() { cg_cleanup; }
+
+cleanup() {
+  cg_cleanup
+}
 cg_init 'cpu'
 
 wait_frozen() {
@@ -18,7 +24,8 @@ wait_frozen() {
 
 printf '===== Заморозка и завершение поддерева =====\n'
 mkdir "$CG"
-sleep 200 & SP=$!
+sleep 200 &
+SP=$!
 echo "$SP" > "$CG/cgroup.procs"
 echo 1 > "$CG/cgroup.freeze"
 wait_frozen 1

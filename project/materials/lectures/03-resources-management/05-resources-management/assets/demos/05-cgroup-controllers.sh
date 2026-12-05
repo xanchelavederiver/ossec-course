@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='cgroup2: controllers, no-internal-process, populated notifications'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-cleanup() { cg_cleanup; }
+
+cleanup() {
+  cg_cleanup
+}
 cg_init 'cpu memory pids'
 need python3
 
@@ -34,10 +40,13 @@ expect_status 1 bash -c "echo \$\$ > '$CG/internal/cgroup.procs'"
 printf '===== Уведомление о населённости поддерева =====\n'
 WATCH="$CGROOT/watch"
 mkdir "$WATCH" "$WATCH/child"
-python3 "$(dirname "${BASH_SOURCE[0]}")/lib/events_monitor.py" "$WATCH/cgroup.events" & MON=$!
+python3 "$(dirname "${BASH_SOURCE[0]}")/lib/events_monitor.py" \
+  "$WATCH/cgroup.events" &
+MON=$!
 sleep 0.5
 run cat "$WATCH/cgroup.events"
-sleep 200 & SP=$!
+sleep 200 &
+SP=$!
 echo "$SP" > "$WATCH/child/cgroup.procs"
 run cat "$WATCH/cgroup.events"
 kill "$SP" 2>/dev/null || true

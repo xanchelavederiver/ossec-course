@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_pwquality + pam_pwhistory: password quality rules and reuse ban'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need apt-get cat grep ls sed passwd
+
 cleanup() {
   restore_files
   remove_user

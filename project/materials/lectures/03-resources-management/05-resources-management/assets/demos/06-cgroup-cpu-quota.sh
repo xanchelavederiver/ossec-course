@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='cgroup2: CPU quotas, aggregate enforcement, overcommit'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
+
 cleanup() {
   declare -F stop_workers >/dev/null && stop_workers
   cg_cleanup
 }
 cg_init 'cpu'
 need stress-ng pidstat pgrep python3
-WORKER_PIDS=() PARENT_PIDS=()
+WORKER_PIDS=()
+PARENT_PIDS=()
 
 stop_workers() {
   local pid
@@ -19,13 +24,20 @@ stop_workers() {
   for pid in "${PARENT_PIDS[@]:-}"; do
     [[ -n $pid ]] && wait "$pid" 2>/dev/null || true
   done
-  WORKER_PIDS=() PARENT_PIDS=()
+  WORKER_PIDS=()
+  PARENT_PIDS=()
 }
+
 start_worker() {
   local group=$1 parent worker
-  (cd /tmp && exec stress-ng --temp-path /tmp --cpu 1 --timeout 30s >/dev/null 2>&1) &
+  (
+    cd /tmp &&
+      exec stress-ng --temp-path /tmp --cpu 1 --timeout 30s \
+        >/dev/null 2>&1
+  ) &
   parent=$!
   PARENT_PIDS+=("$parent")
+
   for _ in $(seq 1 50); do
     worker=$(pgrep -P "$parent" -x stress-ng-cpu | head -n 1 || true)
     [[ -n $worker ]] && break
@@ -35,6 +47,7 @@ start_worker() {
   echo "$worker" > "$CG/A/$group/cgroup.procs"
   WORKER_PIDS+=("$worker")
 }
+
 measure_pidstat() {
   local pids
   pids=$(IFS=,; printf '%s' "${WORKER_PIDS[*]}")

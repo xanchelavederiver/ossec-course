@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_exec: log every opened ssh session from a hook script'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need sshd logger grep
+
 HOOK=/usr/local/sbin/login-hook
 cleanup() {
   restore_files

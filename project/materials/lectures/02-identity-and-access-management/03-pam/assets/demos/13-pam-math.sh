@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_math: build, install and wire a custom PAM module (src/pam_math.c)'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need apt-get gcc grep sed runuser
+
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../src" && pwd)"
 MODDIR=/usr/lib/x86_64-linux-gnu/security
 cleanup() {
@@ -17,7 +21,10 @@ apt-get install -y libpam0g-dev >/dev/null
 backup_file /etc/pam.d/sshd
 
 printf '\n--- 1. build and install the module ---\n'
-run gcc -Wall -fPIC -shared "$SRC_DIR/pam_math.c" -o "$DEMO_TMP/pam_math.so" -lpam
+run gcc \
+  -Wall -fPIC -shared "$SRC_DIR/pam_math.c" \
+  -o "$DEMO_TMP/pam_math.so" \
+  -lpam
 run install -m 644 "$DEMO_TMP/pam_math.so" "$MODDIR/"
 
 printf '\n--- 2. test service (use authprint from demo 12 or pamtester) ---\n'

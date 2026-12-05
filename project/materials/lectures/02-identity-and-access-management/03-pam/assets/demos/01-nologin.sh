@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_nologin: deny all logins except root via /etc/nologin'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need sshd grep
+
 cleanup() {
   rm -f /etc/nologin
   remove_user

@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_limits: hard fsize limit and maxlogins session limit'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need sshd grep runuser dd
+
 cleanup() {
   restore_files
   rm -f /tmp/small /tmp/big

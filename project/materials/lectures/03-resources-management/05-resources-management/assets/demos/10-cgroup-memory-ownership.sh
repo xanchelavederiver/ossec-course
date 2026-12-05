@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='cgroup2: process migration does not migrate historical memory charges'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-cleanup() { cg_cleanup; }
+
+cleanup() {
+  cg_cleanup
+}
 cg_init 'memory'
 need python3
 WORKER="$(dirname "${BASH_SOURCE[0]}")/lib/memory_owner_worker.py"
@@ -12,7 +18,9 @@ printf '===== Старые и новые memory charges =====\n'
 mkdir "$CG"
 echo +memory > "$CG/cgroup.subtree_control"
 mkdir "$CG/A" "$CG/B"
-python3 "$WORKER" "$DEMO_TMP/allocate-more" > "$DEMO_TMP/worker.log" 2>&1 & PID=$!
+python3 "$WORKER" "$DEMO_TMP/allocate-more" \
+  >"$DEMO_TMP/worker.log" 2>&1 &
+PID=$!
 echo "$PID" > "$CG/A/cgroup.procs"
 for _ in $(seq 1 100); do
   grep -q 'allocated_initial=64' "$DEMO_TMP/worker.log" 2>/dev/null && break

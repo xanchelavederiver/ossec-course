@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='safe editing: backup, pamtester per stack, key and password paths, a typo that locks everyone out'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need sshd pamtester ssh-keygen grep sed
+
 RULE='pam_listfile.so onerr=fail item=user sense=deny file=/etc/denyusers'
 cleanup() {
   restore_files
@@ -20,7 +24,10 @@ install -m 600 -o "$DEMO_USER" -g "$DEMO_USER" "$DEMO_TMP/key.pub" "/home/$DEMO_
 echo "$DEMO_USER" > /etc/denyusers
 key_login() {
   printf '\n$ ssh -i <key> %s@127.0.0.1 id\n' "$DEMO_USER"
-  ssh -i "$DEMO_TMP/key" -o StrictHostKeyChecking=accept-new "$DEMO_USER@127.0.0.1" id || true
+  ssh \
+    -i "$DEMO_TMP/key" \
+    -o StrictHostKeyChecking=accept-new \
+    "$DEMO_USER@127.0.0.1" id || true
 }
 
 printf '\n--- 1. deny rule in the auth stack ---\n'

@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='cgroup2: create, migrate, pids.max, remove'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-cleanup() { cg_cleanup; }
+
+cleanup() {
+  cg_cleanup
+}
 cg_init 'cpu memory pids'
 
 printf '===== Создание группы управления =====\n'
@@ -36,7 +42,8 @@ set -e
 grep -Eq '^max [1-9][0-9]*$' "$CG/pids.events" || die 'pids.max was not enforced'
 
 printf '===== Удаление группы =====\n'
-sleep 200 & SP=$!
+sleep 200 &
+SP=$!
 echo "$SP" > "$CG/cgroup.procs"
 expect_status 1 rmdir "$CG"
 echo 1 > "$CG/cgroup.kill"

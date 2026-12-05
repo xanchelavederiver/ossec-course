@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_faillock and a complete password policy based on FSTEC IAF.3'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need chage faillock grep sed
+
 cleanup() {
   restore_files
   faillock --user "$DEMO_USER" --reset 2>/dev/null
@@ -14,7 +18,9 @@ echo "$DEMO_USER:Winter#2026x" | chpasswd
 backup_file /etc/security/faillock.conf /etc/security/pwquality.conf \
   /etc/security/pwhistory.conf /etc/pam.d/common-auth /etc/pam.d/common-password
 
-sed -i 's/^#\? \?deny = .*/deny = 5/; s/^#\? \?unlock_time = .*/unlock_time = 900/' /etc/security/faillock.conf
+sed -i \
+  's/^#\? \?deny = .*/deny = 5/; s/^#\? \?unlock_time = .*/unlock_time = 900/' \
+  /etc/security/faillock.conf
 run grep -E '^(deny|unlock_time)' /etc/security/faillock.conf
 
 # preauth before pam_unix, authfail after it; the pam_unix success jump grows

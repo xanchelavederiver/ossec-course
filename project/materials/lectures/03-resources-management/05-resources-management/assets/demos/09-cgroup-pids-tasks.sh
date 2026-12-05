@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='cgroup2: pids counts threads and limits subsequent task creation'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-cleanup() { cg_cleanup; }
+
+cleanup() {
+  cg_cleanup
+}
 cg_init 'pids'
 need python3
 WORKER="$(dirname "${BASH_SOURCE[0]}")/lib/threaded_worker.py"
 
 printf '===== Потоки занимают места в pids =====\n'
 mkdir "$CG"
-python3 "$WORKER" "$DEMO_TMP/create-thread" > "$DEMO_TMP/worker.log" 2>&1 & PID=$!
+python3 "$WORKER" "$DEMO_TMP/create-thread" \
+  >"$DEMO_TMP/worker.log" 2>&1 &
+PID=$!
 for _ in $(seq 1 100); do
   grep -q 'threads_ready=4' "$DEMO_TMP/worker.log" 2>/dev/null && break
   sleep 0.1

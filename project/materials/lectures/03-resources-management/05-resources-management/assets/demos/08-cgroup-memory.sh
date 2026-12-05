@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='cgroup2: memory.high backpressure and memory.max memcg OOM'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
-cleanup() { cg_cleanup; }
+
+cleanup() {
+  cg_cleanup
+}
 cg_init 'memory'
 need python3
 ALLOCATOR="$(dirname "${BASH_SOURCE[0]}")/lib/memory_allocate.py"
@@ -16,7 +22,8 @@ echo $((64 * 1024 * 1024)) > "$CG/high/memory.high"
 echo $((96 * 1024 * 1024)) > "$CG/high/memory.max"
 run cat "$CG/high/memory.high" "$CG/high/memory.max"
 printf '$ python3 memory_allocate.py 80\n'
-python3 "$ALLOCATOR" 80 3 > "$DEMO_TMP/high.log" & PID=$!
+python3 "$ALLOCATOR" 80 3 >"$DEMO_TMP/high.log" &
+PID=$!
 echo "$PID" > "$CG/high/cgroup.procs"
 for _ in $(seq 1 100); do
   grep -q 'allocated 80 MiB' "$DEMO_TMP/high.log" 2>/dev/null && break
@@ -42,7 +49,8 @@ echo 0 > "$CG/max/memory.swap.max"
 echo 1 > "$CG/max/memory.oom.group"
 run cat "$CG/max/memory.max" "$CG/max/memory.swap.max"
 printf '$ python3 memory_allocate.py 96\n'
-python3 "$ALLOCATOR" 96 10 > "$DEMO_TMP/max.log" 2>&1 & PID=$!
+python3 "$ALLOCATOR" 96 10 >"$DEMO_TMP/max.log" 2>&1 &
+PID=$!
 echo "$PID" > "$CG/max/cgroup.procs"
 run cat "/proc/$PID/cgroup"
 set +e

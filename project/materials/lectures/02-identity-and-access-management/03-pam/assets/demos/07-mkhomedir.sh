@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_mkhomedir: create the home directory at first login (pam-auth-update profile)'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need sshd pam-auth-update getent
+
 export DEBIAN_FRONTEND=noninteractive
 cleanup() {
-  if [[ ${PROFILE_ENABLED:-0} == 1 ]]; then pam-auth-update --disable mkhomedir; fi
+  if [[ ${PROFILE_ENABLED:-0} == 1 ]]; then
+    pam-auth-update --disable mkhomedir
+  fi
   # userdel -r also removes the home directory created by pam_mkhomedir.
   remove_user
 }

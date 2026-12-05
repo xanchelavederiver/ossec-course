@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='ulimit: resource exhaustion (nofile, nproc, fsize, as, cpu)'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
+
 cleanup() {
   local status=0
   cg_cleanup || status=1
@@ -22,7 +26,8 @@ mkdir "$CG"
 (
   echo "$BASHPID" > "$CG/cgroup.procs"
   as "$U1" 'ulimit -u 200; :(){ :|:& };: ; sleep 6'
-) > "$DEMO_TMP/bomb.log" 2>&1 & LAUNCH=$!
+) >"$DEMO_TMP/bomb.log" 2>&1 &
+LAUNCH=$!
 expect_status 0 wait "$LAUNCH"
 head -n 8 "$DEMO_TMP/bomb.log"
 grep -q 'Resource temporarily unavailable' "$DEMO_TMP/bomb.log" || die 'Expected fork failure was not observed'

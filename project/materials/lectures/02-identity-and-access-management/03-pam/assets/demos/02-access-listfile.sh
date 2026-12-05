@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
+
 DEMO_DESCRIPTION='pam_access (deny rule, allow-list) and pam_listfile: who may log in over ssh'
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 demo_init "$@"
 need sshd grep sed
+
 cleanup() {
   restore_files
   rm -f /etc/denyusers
   remove_user
-  if [[ ${GROUP_CREATED:-0} == 1 ]]; then groupdel ossec-admins; fi
+  if [[ ${GROUP_CREATED:-0} == 1 ]]; then
+    groupdel ossec-admins
+  fi
 }
 new_user
 echo "$DEMO_USER:Winter#2026x" | chpasswd
